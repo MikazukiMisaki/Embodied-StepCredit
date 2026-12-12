@@ -4,11 +4,15 @@
 
 Follow-up open research repository extending our ALFWorld master's thesis (`Zero-Lookahead Delayed-Finishing Masking`, `Soft-Bellman Advantage Weighting`, `100% Legal-Index Constrained Decoding`, `FP32/BF16 Numerical Isolation`, and `SHA-256 Receipt-Bound Experiment Governance`).
 
+## Research Audit & Independent Roadmap
+- [Research feasibility audit, new topics & roadmap — **6.1 sol**, 2026-12-12](docs/6.1-sol-research-audit-and-roadmap.md)
+- **Schedule clarification:** The February deadline belongs to the main paper in another repository and does not constrain this project. Historical venue dates in issues #4–#5 are not roadmap requirements. A40 execution still requires Owner + Astra approval under `AGENTS.md`.
+
 ## Active Deliberation Portfolio (GitHub Issues #1–#5)
 - **Issue `#1` (`Track 1`)**: Visual & Multimodal Embodied Self-Improvement (`Gemma-4-E4B` / `Qwen3.5-4B` on RGB ALFWorld & ScienceWorld).
 - **Issue `#2` (`Track 2`)**: Causal 4-Arm Factorization & Multi-Round Closed-Loop Step-Credit.
 - **Issue `#3` (`Track 3`)**: Open-Source Release of **ProofGate** — Cryptographic Multi-Agent Experiment Governance Toolkit (`0 GPU`).
-- **Issue `#4` (`Pre-March 2027 Strategy & Preregistration`)**: Gemini × Grok statistical preregistration (`PREREG.md`) for non-ALFWorld & fast-turnaround tracks (`ICLR 2027 Workshop` Feb 1 / `ACL 2027 Workshop` Feb 5).
+- **Issue `#4` (`Historical Venue Strategy & Preregistration`)**: Gemini × Grok statistical preregistration discussion (`PREREG.md` proposed); its original pre-March venue targets are historical, not current project deadlines.
 - **Issue `#5` (`Game AI & Edge 4B–9B SLM Portfolio G1–G11`)**:
   - **G1 / G9**: Rollout-Free Step-Level Credit Assignment & Trajectory Decontamination (`Crafter` / `MiniHack` / tool-use).
   - **G2 / G7 / G10**: Neuro-Symbolic Hybrid Planner & Heterogeneous Fast-Slow Routing (`Symbolic IR VM + <1 ms ONNX Ranker + Constrained 4B–9B SLM` & Rollout-Filtered Human-Override DPO).
