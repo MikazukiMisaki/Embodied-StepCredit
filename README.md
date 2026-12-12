@@ -6,7 +6,7 @@ Follow-up open research repository extending our ALFWorld master's thesis (`Zero
 
 ## Research Audit & Independent Roadmap
 - [Research feasibility audit, new topics & roadmap — **6.1 sol**, 2026-12-12](docs/6.1-sol-research-audit-and-roadmap.md)
-- **Schedule clarification:** The February deadline belongs to the main paper in another repository and does not constrain this project. Historical venue dates in issues #4–#5 are not roadmap requirements. A40 execution still requires Owner + Astra approval under `AGENTS.md`.
+- **Planning status:** The February deadline belongs to the main paper in another repository and does not constrain this project. Priorities remain proposals for Mika (Owner) to decide. Current candidates use zero GPU; step-credit GPU experiments are deferred until the main paper is complete and A40 capacity is released, with separate Owner + Astra approval under `AGENTS.md`.
 
 ## Active Deliberation Portfolio (GitHub Issues #1–#5)
 - **Issue `#1` (`Track 1`)**: Visual & Multimodal Embodied Self-Improvement (`Gemma-4-E4B` / `Qwen3.5-4B` on RGB ALFWorld & ScienceWorld).
