@@ -1,0 +1,2 @@
+# Keep downloaded PDFs local; track metadata and scripts in git.
+*.pdf
