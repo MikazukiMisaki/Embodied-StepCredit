@@ -1,0 +1,1581 @@
+{
+  "provenance": {
+    "script": "leduc_cpu_gate.py",
+    "script_sha256": "6442225a83006768b826a9e00b41e7c75f9133e5f83d6862c884cfbffa061b12",
+    "python_version": "3.13.13",
+    "platform": "Linux-5.4.0-139-generic-x86_64-with-glibc2.35",
+    "cpu_count": 64,
+    "cuda_visible_devices": "",
+    "game": "leduc_poker(players=2,suit_isomorphism=True)",
+    "pyspiel_path": "/home/lizening/.venvs/esc-cpu/lib/python3.13/site-packages/pyspiel.so",
+    "policy_hashes": {
+      "self_ref": "c637f3df1e782faa3de983a47a24daa9a1e54fc95ee9da2468d826d0f6cbe641",
+      "handcrafted": "c9f95d50b9bc9b932796026b53cacdd3f44474dfa7a2557472dc168f9373fcbb",
+      "mccfr_101": "4d734cdb1fd126d91ab92dee5a744b9ce522c4509c6e4f78a3d804e0cc47de94"
+    }
+  },
+  "verification_checks": {
+    "infosets_suit_isomorphism_true": {
+      "total": 288,
+      "seat0": 144,
+      "seat1": 144,
+      "passed": true
+    },
+    "infosets_suit_isomorphism_false": {
+      "total": 936,
+      "passed": true
+    },
+    "hidden_card_invariance_passed": true,
+    "probability_conservation": {
+      "seat0_terminal_mass": 0.9999999999999997,
+      "seat1_terminal_mass": 1.0000000000000007,
+      "max_belief_norm_err": 2.220446049250313e-16,
+      "passed": true
+    },
+    "analytical_counterexample": {
+      "payoffs": {
+        "J": {
+          "fold": -5.0,
+          "call": 9.0,
+          "call_minus_fold": 14.0
+        },
+        "Q": {
+          "fold": -5.0,
+          "call": -9.0,
+          "call_minus_fold": -4.0
+        }
+      },
+      "threshold_p_star": 0.2222222222222222,
+      "R16_p012_q027": 1.221693,
+      "R512_p012_q027": 1.828763,
+      "passed": true
+    },
+    "no_future_action_control_01_eq_00": {
+      "n_no_future_infosets": 90,
+      "max_abs_diff": 0.0,
+      "passed": true
+    }
+  },
+  "throughput": {
+    "cfr_1000_iters_sec": 3.668,
+    "mccfr_5x10000_iters_sec": 2.8587,
+    "exact_q_both_seats_sec": 0.0329,
+    "single_core_rollouts_per_sec": 88970.9,
+    "gate_total_games_evaluated": 16384,
+    "gate_eval_sec": 3.4545,
+    "games_marginal_lik_per_sec": 4742.8,
+    "total_wall_sec": 10.1865
+  },
+  "cpu_entropy_gate": {
+    "library_models_K4": [
+      "uniform",
+      "call_biased",
+      "raise_biased",
+      "self_ref"
+    ],
+    "n_batches_per_opponent": 8,
+    "horizons": [
+      16,
+      64,
+      256
+    ],
+    "opponents": {
+      "cfr_temp_0.5": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.001351,
+            "norm_entropy_median": 0.000288,
+            "norm_entropy_min": 2.6e-05,
+            "norm_entropy_max": 0.007195,
+            "map_weight_mean": 0.999774,
+            "map_weight_median": 0.999964,
+            "map_weight_min": 0.998696,
+            "map_weight_max": 0.999997,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.001351,
+              "map_weight_mean": 0.999774
+            },
+            "64": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.040582,
+              "map_weight_mean": 0.989266
+            },
+            "64": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.242576,
+              "map_weight_mean": 0.906699
+            },
+            "64": {
+              "norm_entropy_mean": 0.000626,
+              "map_weight_mean": 0.999914
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.705867,
+              "map_weight_mean": 0.631576
+            },
+            "64": {
+              "norm_entropy_mean": 0.075851,
+              "map_weight_mean": 0.97831
+            },
+            "256": {
+              "norm_entropy_mean": 3e-06,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.910386,
+              "map_weight_mean": 0.445502
+            },
+            "64": {
+              "norm_entropy_mean": 0.348598,
+              "map_weight_mean": 0.855378
+            },
+            "256": {
+              "norm_entropy_mean": 0.003012,
+              "map_weight_mean": 0.999512
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.242576,
+            "map_weight_mean": 0.906699
+          },
+          "64": {
+            "norm_entropy_mean": 0.035095,
+            "map_weight_mean": 0.991471
+          },
+          "256": {
+            "norm_entropy_mean": 0.000557,
+            "map_weight_mean": 0.999926
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.004683,
+            "map_weight_mean": 0.998999,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.0,
+            "map_weight_mean": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "map_weight_mean": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.461893,
+          "mean_exact_regret_chips_per_decision": 0.14803
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.385413,
+            "exact_regret_chips_per_decision": 0.312425
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.544432,
+            "exact_regret_chips_per_decision": 0.310933
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.524852,
+            "exact_regret_chips_per_decision": 0.288068
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.461893,
+            "exact_regret_chips_per_decision": 0.14803
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.425683,
+            "exact_regret_chips_per_decision": 0.250058
+          }
+        }
+      },
+      "cfr_temp_2.0": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.085889,
+            "norm_entropy_median": 0.014966,
+            "norm_entropy_min": 0.001776,
+            "norm_entropy_max": 0.385241,
+            "map_weight_mean": 0.965868,
+            "map_weight_median": 0.997057,
+            "map_weight_min": 0.826642,
+            "map_weight_max": 0.999735,
+            "frac_map_ge_099": 0.625,
+            "frac_norm_entropy_le_010": 0.75,
+            "map_model_counts": {
+              "self_ref": 4,
+              "uniform": 4
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.031045,
+            "norm_entropy_median": 1e-06,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.247609,
+            "map_weight_mean": 0.986431,
+            "map_weight_median": 1.0,
+            "map_weight_min": 0.891552,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 0.875,
+            "frac_norm_entropy_le_010": 0.875,
+            "map_model_counts": {
+              "self_ref": 7,
+              "uniform": 1
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.085889,
+              "map_weight_mean": 0.965868
+            },
+            "64": {
+              "norm_entropy_mean": 0.031045,
+              "map_weight_mean": 0.986431
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.252723,
+              "map_weight_mean": 0.882548
+            },
+            "64": {
+              "norm_entropy_mean": 0.057346,
+              "map_weight_mean": 0.966317
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.540418,
+              "map_weight_mean": 0.715268
+            },
+            "64": {
+              "norm_entropy_mean": 0.117399,
+              "map_weight_mean": 0.934278
+            },
+            "256": {
+              "norm_entropy_mean": 0.000107,
+              "map_weight_mean": 0.999986
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.858506,
+              "map_weight_mean": 0.47302
+            },
+            "64": {
+              "norm_entropy_mean": 0.333755,
+              "map_weight_mean": 0.809744
+            },
+            "256": {
+              "norm_entropy_mean": 0.02412,
+              "map_weight_mean": 0.993826
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.95651,
+              "map_weight_mean": 0.362833
+            },
+            "64": {
+              "norm_entropy_mean": 0.581914,
+              "map_weight_mean": 0.653605
+            },
+            "256": {
+              "norm_entropy_mean": 0.149594,
+              "map_weight_mean": 0.941657
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.540418,
+            "map_weight_mean": 0.715268
+          },
+          "64": {
+            "norm_entropy_mean": 0.269766,
+            "map_weight_mean": 0.850536
+          },
+          "256": {
+            "norm_entropy_mean": 0.095525,
+            "map_weight_mean": 0.967172
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.26861,
+            "map_weight_mean": 0.802781,
+            "map_model_counts": {
+              "self_ref": 4,
+              "uniform": 1,
+              "slack_mix": 3
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.013198,
+            "map_weight_mean": 0.996161,
+            "map_model_counts": {
+              "self_ref": 7,
+              "slack_mix": 1
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 4e-06,
+            "map_weight_mean": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.094826,
+          "mean_exact_regret_chips_per_decision": 0.014134
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.303195,
+            "exact_regret_chips_per_decision": 0.175578
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.144153,
+            "exact_regret_chips_per_decision": 0.098026
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.28907,
+            "exact_regret_chips_per_decision": 0.160222
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.094826,
+            "exact_regret_chips_per_decision": 0.014134
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.207971,
+            "exact_regret_chips_per_decision": 0.105583
+          }
+        }
+      },
+      "mccfr_101": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.124211,
+            "norm_entropy_median": 0.036254,
+            "norm_entropy_min": 9.1e-05,
+            "norm_entropy_max": 0.41177,
+            "map_weight_mean": 0.936763,
+            "map_weight_median": 0.991347,
+            "map_weight_min": 0.744475,
+            "map_weight_max": 0.99999,
+            "frac_map_ge_099": 0.625,
+            "frac_norm_entropy_le_010": 0.625,
+            "map_model_counts": {
+              "self_ref": 7,
+              "uniform": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.000672,
+            "norm_entropy_median": 8e-06,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.005308,
+            "map_weight_mean": 0.999884,
+            "map_weight_median": 0.999999,
+            "map_weight_min": 0.999079,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.124211,
+              "map_weight_mean": 0.936763
+            },
+            "64": {
+              "norm_entropy_mean": 0.000672,
+              "map_weight_mean": 0.999884
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.254142,
+              "map_weight_mean": 0.857376
+            },
+            "64": {
+              "norm_entropy_mean": 0.015454,
+              "map_weight_mean": 0.995696
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.478516,
+              "map_weight_mean": 0.724309
+            },
+            "64": {
+              "norm_entropy_mean": 0.10013,
+              "map_weight_mean": 0.96256
+            },
+            "256": {
+              "norm_entropy_mean": 1e-06,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.812298,
+              "map_weight_mean": 0.50282
+            },
+            "64": {
+              "norm_entropy_mean": 0.354945,
+              "map_weight_mean": 0.810383
+            },
+            "256": {
+              "norm_entropy_mean": 0.005185,
+              "map_weight_mean": 0.999039
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.940933,
+              "map_weight_mean": 0.381193
+            },
+            "64": {
+              "norm_entropy_mean": 0.60069,
+              "map_weight_mean": 0.643326
+            },
+            "256": {
+              "norm_entropy_mean": 0.084852,
+              "map_weight_mean": 0.973769
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.478516,
+            "map_weight_mean": 0.724309
+          },
+          "64": {
+            "norm_entropy_mean": 0.285677,
+            "map_weight_mean": 0.857983
+          },
+          "256": {
+            "norm_entropy_mean": 0.042992,
+            "map_weight_mean": 0.988656
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.237073,
+            "map_weight_mean": 0.838502,
+            "map_model_counts": {
+              "self_ref": 7,
+              "slack_mix": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.051264,
+            "map_weight_mean": 0.959362,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "map_weight_mean": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.415961,
+          "mean_exact_regret_chips_per_decision": 0.088994
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.625817,
+            "exact_regret_chips_per_decision": 0.362987
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.443171,
+            "exact_regret_chips_per_decision": 0.157743
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.469401,
+            "exact_regret_chips_per_decision": 0.327369
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.415961,
+            "exact_regret_chips_per_decision": 0.088994
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.531736,
+            "exact_regret_chips_per_decision": 0.283745
+          }
+        }
+      },
+      "mccfr_102": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.118549,
+            "norm_entropy_median": 0.010319,
+            "norm_entropy_min": 7.9e-05,
+            "norm_entropy_max": 0.498446,
+            "map_weight_mean": 0.913843,
+            "map_weight_median": 0.99802,
+            "map_weight_min": 0.535951,
+            "map_weight_max": 0.999991,
+            "frac_map_ge_099": 0.625,
+            "frac_norm_entropy_le_010": 0.75,
+            "map_model_counts": {
+              "self_ref": 7,
+              "uniform": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.053356,
+            "norm_entropy_median": 1e-06,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.426826,
+            "map_weight_mean": 0.965164,
+            "map_weight_median": 1.0,
+            "map_weight_min": 0.721316,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 0.875,
+            "frac_norm_entropy_le_010": 0.875,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.118549,
+              "map_weight_mean": 0.913843
+            },
+            "64": {
+              "norm_entropy_mean": 0.053356,
+              "map_weight_mean": 0.965164
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.211288,
+              "map_weight_mean": 0.866971
+            },
+            "64": {
+              "norm_entropy_mean": 0.061852,
+              "map_weight_mean": 0.951779
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.439305,
+              "map_weight_mean": 0.753709
+            },
+            "64": {
+              "norm_entropy_mean": 0.106158,
+              "map_weight_mean": 0.932546
+            },
+            "256": {
+              "norm_entropy_mean": 0.000362,
+              "map_weight_mean": 0.999947
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.811124,
+              "map_weight_mean": 0.518514
+            },
+            "64": {
+              "norm_entropy_mean": 0.343264,
+              "map_weight_mean": 0.813423
+            },
+            "256": {
+              "norm_entropy_mean": 0.032926,
+              "map_weight_mean": 0.990415
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.944141,
+              "map_weight_mean": 0.386273
+            },
+            "64": {
+              "norm_entropy_mean": 0.61004,
+              "map_weight_mean": 0.645413
+            },
+            "256": {
+              "norm_entropy_mean": 0.160528,
+              "map_weight_mean": 0.933707
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.439305,
+            "map_weight_mean": 0.753709
+          },
+          "64": {
+            "norm_entropy_mean": 0.26926,
+            "map_weight_mean": 0.855894
+          },
+          "256": {
+            "norm_entropy_mean": 0.106834,
+            "map_weight_mean": 0.960184
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.154859,
+            "map_weight_mean": 0.922703,
+            "map_model_counts": {
+              "self_ref": 6,
+              "slack_mix": 2
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.016029,
+            "map_weight_mean": 0.994793,
+            "map_model_counts": {
+              "self_ref": 7,
+              "slack_mix": 1
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.021595,
+            "map_weight_mean": 0.990587,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.281511,
+          "mean_exact_regret_chips_per_decision": 0.08095
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.526014,
+            "exact_regret_chips_per_decision": 0.381553
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.357942,
+            "exact_regret_chips_per_decision": 0.167924
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.473381,
+            "exact_regret_chips_per_decision": 0.340174
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.281511,
+            "exact_regret_chips_per_decision": 0.08095
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.411011,
+            "exact_regret_chips_per_decision": 0.279307
+          }
+        }
+      },
+      "mccfr_103": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.236432,
+            "norm_entropy_median": 0.226153,
+            "norm_entropy_min": 0.005306,
+            "norm_entropy_max": 0.493394,
+            "map_weight_mean": 0.830244,
+            "map_weight_median": 0.872552,
+            "map_weight_min": 0.56824,
+            "map_weight_max": 0.999122,
+            "frac_map_ge_099": 0.375,
+            "frac_norm_entropy_le_010": 0.5,
+            "map_model_counts": {
+              "uniform": 6,
+              "self_ref": 2
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.007426,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.058298,
+            "map_weight_mean": 0.998017,
+            "map_weight_median": 1.0,
+            "map_weight_min": 0.984295,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 0.875,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.236432,
+              "map_weight_mean": 0.830244
+            },
+            "64": {
+              "norm_entropy_mean": 0.007426,
+              "map_weight_mean": 0.998017
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.351627,
+              "map_weight_mean": 0.759623
+            },
+            "64": {
+              "norm_entropy_mean": 0.038154,
+              "map_weight_mean": 0.984363
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.60872,
+              "map_weight_mean": 0.626713
+            },
+            "64": {
+              "norm_entropy_mean": 0.106799,
+              "map_weight_mean": 0.948363
+            },
+            "256": {
+              "norm_entropy_mean": 8e-06,
+              "map_weight_mean": 0.999999
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.884351,
+              "map_weight_mean": 0.432428
+            },
+            "64": {
+              "norm_entropy_mean": 0.342219,
+              "map_weight_mean": 0.816171
+            },
+            "256": {
+              "norm_entropy_mean": 0.008969,
+              "map_weight_mean": 0.998146
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.964384,
+              "map_weight_mean": 0.343538
+            },
+            "64": {
+              "norm_entropy_mean": 0.611146,
+              "map_weight_mean": 0.64667
+            },
+            "256": {
+              "norm_entropy_mean": 0.108462,
+              "map_weight_mean": 0.964204
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.60872,
+            "map_weight_mean": 0.626713
+          },
+          "64": {
+            "norm_entropy_mean": 0.269624,
+            "map_weight_mean": 0.860234
+          },
+          "256": {
+            "norm_entropy_mean": 0.058956,
+            "map_weight_mean": 0.983239
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.237317,
+            "map_weight_mean": 0.867374,
+            "map_model_counts": {
+              "slack_mix": 6,
+              "self_ref": 2
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.061085,
+            "map_weight_mean": 0.96817,
+            "map_model_counts": {
+              "self_ref": 6,
+              "slack_mix": 2
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "map_weight_mean": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.237027,
+          "mean_exact_regret_chips_per_decision": 0.067791
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.445562,
+            "exact_regret_chips_per_decision": 0.372585
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.272142,
+            "exact_regret_chips_per_decision": 0.163702
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.401702,
+            "exact_regret_chips_per_decision": 0.30629
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.237027,
+            "exact_regret_chips_per_decision": 0.067791
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.346069,
+            "exact_regret_chips_per_decision": 0.267853
+          }
+        }
+      },
+      "mccfr_104": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.067372,
+            "norm_entropy_median": 0.003959,
+            "norm_entropy_min": 3.1e-05,
+            "norm_entropy_max": 0.490958,
+            "map_weight_mean": 0.946427,
+            "map_weight_median": 0.999298,
+            "map_weight_min": 0.581433,
+            "map_weight_max": 0.999997,
+            "frac_map_ge_099": 0.875,
+            "frac_norm_entropy_le_010": 0.875,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.00064,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.005119,
+            "map_weight_mean": 0.99989,
+            "map_weight_median": 1.0,
+            "map_weight_min": 0.999116,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.067372,
+              "map_weight_mean": 0.946427
+            },
+            "64": {
+              "norm_entropy_mean": 0.00064,
+              "map_weight_mean": 0.99989
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.133732,
+              "map_weight_mean": 0.919633
+            },
+            "64": {
+              "norm_entropy_mean": 0.012059,
+              "map_weight_mean": 0.996354
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.345445,
+              "map_weight_mean": 0.821971
+            },
+            "64": {
+              "norm_entropy_mean": 0.053337,
+              "map_weight_mean": 0.977906
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.76446,
+              "map_weight_mean": 0.56864
+            },
+            "64": {
+              "norm_entropy_mean": 0.242175,
+              "map_weight_mean": 0.883552
+            },
+            "256": {
+              "norm_entropy_mean": 0.001451,
+              "map_weight_mean": 0.999781
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.929583,
+              "map_weight_mean": 0.412359
+            },
+            "64": {
+              "norm_entropy_mean": 0.517817,
+              "map_weight_mean": 0.721721
+            },
+            "256": {
+              "norm_entropy_mean": 0.051189,
+              "map_weight_mean": 0.986391
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.345445,
+            "map_weight_mean": 0.821971
+          },
+          "64": {
+            "norm_entropy_mean": 0.17691,
+            "map_weight_mean": 0.918754
+          },
+          "256": {
+            "norm_entropy_mean": 0.021639,
+            "map_weight_mean": 0.995176
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.117105,
+            "map_weight_mean": 0.921328,
+            "map_model_counts": {
+              "self_ref": 7,
+              "slack_mix": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.006082,
+            "map_weight_mean": 0.998222,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "map_weight_mean": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.38698,
+          "mean_exact_regret_chips_per_decision": 0.112061
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.56453,
+            "exact_regret_chips_per_decision": 0.407764
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.398918,
+            "exact_regret_chips_per_decision": 0.175817
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.382097,
+            "exact_regret_chips_per_decision": 0.346803
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.38698,
+            "exact_regret_chips_per_decision": 0.112061
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.458848,
+            "exact_regret_chips_per_decision": 0.311468
+          }
+        }
+      },
+      "mccfr_105": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.235607,
+            "norm_entropy_median": 0.207328,
+            "norm_entropy_min": 0.02108,
+            "norm_entropy_max": 0.532239,
+            "map_weight_mean": 0.880818,
+            "map_weight_median": 0.912141,
+            "map_weight_min": 0.619203,
+            "map_weight_max": 0.995424,
+            "frac_map_ge_099": 0.25,
+            "frac_norm_entropy_le_010": 0.5,
+            "map_model_counts": {
+              "call_biased": 1,
+              "self_ref": 6,
+              "uniform": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.002023,
+            "norm_entropy_median": 2e-06,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.007774,
+            "map_weight_mean": 0.999633,
+            "map_weight_median": 1.0,
+            "map_weight_min": 0.998573,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.235607,
+              "map_weight_mean": 0.880818
+            },
+            "64": {
+              "norm_entropy_mean": 0.002023,
+              "map_weight_mean": 0.999633
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.450719,
+              "map_weight_mean": 0.746393
+            },
+            "64": {
+              "norm_entropy_mean": 0.034022,
+              "map_weight_mean": 0.989551
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.643041,
+              "map_weight_mean": 0.592487
+            },
+            "64": {
+              "norm_entropy_mean": 0.137535,
+              "map_weight_mean": 0.940112
+            },
+            "256": {
+              "norm_entropy_mean": 0.000231,
+              "map_weight_mean": 0.999967
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.849591,
+              "map_weight_mean": 0.428083
+            },
+            "64": {
+              "norm_entropy_mean": 0.403086,
+              "map_weight_mean": 0.778637
+            },
+            "256": {
+              "norm_entropy_mean": 0.028722,
+              "map_weight_mean": 0.992141
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.9438,
+              "map_weight_mean": 0.348098
+            },
+            "64": {
+              "norm_entropy_mean": 0.647579,
+              "map_weight_mean": 0.608992
+            },
+            "256": {
+              "norm_entropy_mean": 0.165219,
+              "map_weight_mean": 0.934698
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.643041,
+            "map_weight_mean": 0.592487
+          },
+          "64": {
+            "norm_entropy_mean": 0.327736,
+            "map_weight_mean": 0.828047
+          },
+          "256": {
+            "norm_entropy_mean": 0.106247,
+            "map_weight_mean": 0.96255
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.345963,
+            "map_weight_mean": 0.773353,
+            "map_model_counts": {
+              "slack_mix": 2,
+              "self_ref": 6
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.099109,
+            "map_weight_mean": 0.94189,
+            "map_model_counts": {
+              "slack_mix": 2,
+              "self_ref": 6
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.005257,
+            "map_weight_mean": 0.998425,
+            "map_model_counts": {
+              "self_ref": 8
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.136967,
+          "mean_exact_regret_chips_per_decision": 0.125374
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.369633,
+            "exact_regret_chips_per_decision": 0.426875
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.18719,
+            "exact_regret_chips_per_decision": 0.174029
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.313493,
+            "exact_regret_chips_per_decision": 0.376403
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.136967,
+            "exact_regret_chips_per_decision": 0.125374
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.246616,
+            "exact_regret_chips_per_decision": 0.301445
+          }
+        }
+      },
+      "handcrafted": {
+        "standard_bayes_K4": {
+          "16": {
+            "norm_entropy_mean": 0.126526,
+            "norm_entropy_median": 0.051061,
+            "norm_entropy_min": 0.004589,
+            "norm_entropy_max": 0.487606,
+            "map_weight_mean": 0.928404,
+            "map_weight_median": 0.98583,
+            "map_weight_min": 0.61853,
+            "map_weight_max": 0.99922,
+            "frac_map_ge_099": 0.5,
+            "frac_norm_entropy_le_010": 0.625,
+            "map_model_counts": {
+              "uniform": 6,
+              "self_ref": 1,
+              "call_biased": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 2e-06,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "uniform": 8
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.0,
+            "norm_entropy_median": 0.0,
+            "norm_entropy_min": 0.0,
+            "norm_entropy_max": 0.0,
+            "map_weight_mean": 1.0,
+            "map_weight_median": 1.0,
+            "map_weight_min": 1.0,
+            "map_weight_max": 1.0,
+            "frac_map_ge_099": 1.0,
+            "frac_norm_entropy_le_010": 1.0,
+            "map_model_counts": {
+              "uniform": 8
+            }
+          }
+        },
+        "tempered_K4": {
+          "eta_1.0": {
+            "16": {
+              "norm_entropy_mean": 0.126526,
+              "map_weight_mean": 0.928404
+            },
+            "64": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.5": {
+            "16": {
+              "norm_entropy_mean": 0.28524,
+              "map_weight_mean": 0.845132
+            },
+            "64": {
+              "norm_entropy_mean": 0.000368,
+              "map_weight_mean": 0.999944
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.25": {
+            "16": {
+              "norm_entropy_mean": 0.550823,
+              "map_weight_mean": 0.689297
+            },
+            "64": {
+              "norm_entropy_mean": 0.018008,
+              "map_weight_mean": 0.995747
+            },
+            "256": {
+              "norm_entropy_mean": 0.0,
+              "map_weight_mean": 1.0
+            }
+          },
+          "eta_0.1": {
+            "16": {
+              "norm_entropy_mean": 0.854619,
+              "map_weight_mean": 0.465149
+            },
+            "64": {
+              "norm_entropy_mean": 0.277904,
+              "map_weight_mean": 0.896055
+            },
+            "256": {
+              "norm_entropy_mean": 0.000645,
+              "map_weight_mean": 0.999901
+            }
+          },
+          "eta_0.05": {
+            "16": {
+              "norm_entropy_mean": 0.953727,
+              "map_weight_mean": 0.360561
+            },
+            "64": {
+              "norm_entropy_mean": 0.649969,
+              "map_weight_mean": 0.676355
+            },
+            "256": {
+              "norm_entropy_mean": 0.030645,
+              "map_weight_mean": 0.992686
+            }
+          }
+        },
+        "tempered_inv_sqrt_T_K4": {
+          "16": {
+            "norm_entropy_mean": 0.550823,
+            "map_weight_mean": 0.689297
+          },
+          "64": {
+            "norm_entropy_mean": 0.174239,
+            "map_weight_mean": 0.941553
+          },
+          "256": {
+            "norm_entropy_mean": 0.011062,
+            "map_weight_mean": 0.997686
+          }
+        },
+        "slack_convex_mix_K5": {
+          "16": {
+            "norm_entropy_mean": 0.397727,
+            "map_weight_mean": 0.71999,
+            "map_model_counts": {
+              "uniform": 6,
+              "slack_mix": 1,
+              "call_biased": 1
+            }
+          },
+          "64": {
+            "norm_entropy_mean": 0.239874,
+            "map_weight_mean": 0.816858,
+            "map_model_counts": {
+              "uniform": 7,
+              "slack_mix": 1
+            }
+          },
+          "256": {
+            "norm_entropy_mean": 0.1483,
+            "map_weight_mean": 0.86709,
+            "map_model_counts": {
+              "uniform": 7,
+              "slack_mix": 1
+            }
+          }
+        },
+        "exact_oracle_diagnostic_T256_map": {
+          "mean_misrank_reach_mass": 0.215403,
+          "mean_exact_regret_chips_per_decision": 0.384283
+        },
+        "per_library_model_exact_diagnostic": {
+          "uniform": {
+            "misrank_reach_mass": 0.215403,
+            "exact_regret_chips_per_decision": 0.384283
+          },
+          "call_biased": {
+            "misrank_reach_mass": 0.158778,
+            "exact_regret_chips_per_decision": 0.212432
+          },
+          "raise_biased": {
+            "misrank_reach_mass": 0.202925,
+            "exact_regret_chips_per_decision": 0.313873
+          },
+          "self_ref": {
+            "misrank_reach_mass": 0.124497,
+            "exact_regret_chips_per_decision": 0.159145
+          },
+          "slack_mix": {
+            "misrank_reach_mass": 0.091418,
+            "exact_regret_chips_per_decision": 0.175396
+          }
+        }
+      }
+    }
+  }
+}
