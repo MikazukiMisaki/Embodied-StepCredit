@@ -8,7 +8,7 @@
 | `nashdreamer2026_2609.01549.pdf` | Holeček & Lisý (2026), *NashDreamer: Model-Based Reinforcement Learning for Zero-Sum Imperfect-Information Games*, 44 pp. | `f1647ba3889e8043fd6537d8bfb1d0069525ce4dca46f6b6479222383c9ad50b` |
 | `aguilarmartin2026coverage_2607.14169.pdf` | Aguilar Martín (2026), *When a Verified World Model Still Loses: Play-Adequacy vs Prediction-Accuracy in LLM-Synthesized Code World Models*, 43 pp. | `192794c6459487ce732b026453b3573b52fa5a626f85b0da7935132c95ebb074` |
 | `milec2025adapting_2501.10464.pdf` | Milec, Kovařík & Lisý (2025), *Adapting Beyond the Depth Limit: Counter Strategies in Large Imperfect Information Games*, 9 pp. | `8c7de89a62d646226ee6598705f61cfb07b96b1f22f65b0b54e5ab181799cad5` |
-| `ge24b.pdf` | Ge, Xu, Ding, Meng, An, Li & Gao (ICML 2024), *Safe and Robust Subgame Exploitation in Imperfect Information Games*, 16 pp. | `62407ed4ca84543931c51ae4de30c0605be007ed7efb03800166fa6f932c724f` |
+| `ge24b.pdf` | Zhenxing Ge, Zheng Xu, Tianyu Ding, Linjian Meng, Bo An, Wenbin Li & Yang Gao (ICML 2024), *Safe and Robust Subgame Exploitation in Imperfect Information Games*, 16 pp. | `62407ed4ca84543931c51ae4de30c0605be007ed7efb03800166fa6f932c724f` |
 
 ---
 
