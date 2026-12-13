@@ -24,6 +24,11 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-14 · 第四轮 Step 2，六个公开种子的四格逐动作归因
+
+- Step 1 已推送 `e9a6dbe`。[设计](docs/mccfr-local-design.md)、[结果与数据接口](docs/mccfr-local-results.md)、[收据](results/mccfr_local_2026-12-14.json)，SHA-256 `5ee461fe57c244e123c768c345a75125be4ffb870e40f7cdf7ab0ca7b65e3856`。`src/leduc_mccfr_local.py` 补齐 101–105 的三格。`.\.venv\Scripts\python.exe scripts\verify_mccfr_local.py` 独立复核 96 张表、每表 288 集 × 共 672 个动作项，最大偏差 `5.33e-15`。
+- A11 六个种子都退化，101 的 A01 也退化。前十信息集留一覆盖中位数 73.12%，共同前十只有两个，未通过至少五个的开发描述门槛。共同动作均为 J 的再加注。I1 访问频繁，I19 的日志行稀少且后续损失大。排序对替换顺序有部分敏感性，条件数单独不足以筛查。后续仅设计使用可见信息的自适应预算方案并更新 v4 稿，独立评价继续封存。
+
 ### 2026-12-14 · 第四轮 Step 1，交互、可识别性与样本界
 
 - [完整证明](paper/interaction-proofs.md)和[三篇逐定理比对](paper/interaction-priority.md)。Nguyen 等渐近等价为定理 2。Guo 附录命题 1、4 已给全策略等价反例、收益零空间判据。保留双干预反转、四格归因的构造和具体 Leduc 计算，放弃一般工具的首创声明。按本地原文修正三条 BibTeX。
