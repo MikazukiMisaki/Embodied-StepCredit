@@ -7,7 +7,7 @@
 - 研究主线为 Leduc 中对手模型误设如何改变模拟预算的价值。目标和验收条件见[路线图](docs/paper-roadmap.md)。论文、收据索引及构建方式见[复现说明](paper/README.md)。
 - [预注册草案](PREREG.md)的唯一确认性主对比为三档 Flat MC 中 24→384 的家族等权 `H = D11 − D00`。正值表示收益被削弱。要主张追加计算带来平均退化，须检查相应预算区间的 `D11` 本身。
 - 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
-- 工作区为 Windows，`main` 基线为 `ba40809`（origin/main）。接手时已有本地修改和未跟踪的论文、脚本与收据。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
+- 工作区为 Windows，Step 0 归档提交 `65c3af7` 已核对远端。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
 
 ## 快速核验
 
@@ -23,6 +23,12 @@ git status --short --branch
 ```
 
 ## 工作记录
+
+### 2026-12-14 · 第四轮 Step 1，交互、可识别性与样本界
+
+- [完整证明](paper/interaction-proofs.md)和[三篇逐定理比对](paper/interaction-priority.md)。Nguyen 等渐近等价为定理 2。Guo 附录命题 1、4 已给全策略等价反例、收益零空间判据。保留双干预反转、四格归因的构造和具体 Leduc 计算，放弃一般工具的首创声明。按本地原文修正三条 BibTeX。
+- `.\.venv\Scripts\python.exe scripts\verify_interaction_rank.py` 逐字节复核 [JSON](results/interaction_rank_2026-12-14.json)，SHA-256 `0d9259841b44b497fed6df4553eb00bad2bd9f419b4b9956283e6fa043edbd92`。分数精确核对双信号与四格、逆矩阵和奇数预算。公开 seed 1、两席 288 个信息集最大误差 `6.54e-15`。五个固定设计各 60,000 次 CPU 模拟通过。
+- 零摊牌指所有局隐藏对手牌及终局收益，按弃牌筛局会产生选择偏差。方差界要求局部无偏，一般估计器给截断 minimax MSE。稀有行需有对应逆矩阵列放大。旧 Nanami 收据的 `357.8` 是确定性上界，原文件 CRLF 哈希与交接吻合，Git LF 版本字节不同。下一步是六个公开种子的逐信息集与动作定位。
 
 ### 2026-12-14 · 第四轮补录，Step 0 核验结果
 
