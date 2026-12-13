@@ -4,7 +4,9 @@ Mathematical supplement · 14 December 2026 · [local comparisons](interaction-p
 
 An evaluator with a known opponent can replace one part of a simulator at a time. An observer with enough play data may already know which action to take. What can that observer say about **which repair would work**? Replacing the response module leaves the simulator in cell 10, replacing the belief tracker leaves it in 01. Those two deployments can have opposite budget slopes despite identical observations of real play. This matters when one module is costly or must be retained in a different environment. Transport to a new signal process also changes the weights on hidden responses. Observational success here supplies no invariance assumption for that change.
 
-## 6. A strict reversal invisible to both single interventions
+Theorems 1–4 correspond to the archived checks for Propositions 6–9. We use the receipt's world labels below. The earlier text interchanged B and C.
+
+## Theorem 1. A strict reversal invisible to both single interventions
 
 At a fixed decision, let $b_0=b,b_1=\hat b$ be distributions over hidden histories and $r_0=r,r_1=\hat r$ the conditional expected return vectors for one action under fixed continuation. Write $Q_{ij}=b_i^\top r_j$, $\delta b=\hat b-b$, $\delta r=\hat r-r$. Expansion and centering give
 
@@ -16,7 +18,7 @@ $$
 
 Indeed $\delta b^\top\mathbf1=0$. Subtract the midpoint of the extreme entries of $\delta r$, then apply Hölder with $\|\delta b\|_1=2{\rm TV}$. Both constants are attained below. A constant translation of $\delta r$ preserves the first bound and can increase the second. These are bounds on an action mean. Cell-specific downstream replanning generally violates the fixed-continuation premise.
 
-**Proposition 6.** A finite imperfect-information game and one fixed simulator admit identical rollout-return and recommendation laws in 00, 10 and 01 for every sample count. For every pair of increasing positive odd counts per action, true expected payoff strictly increases in those cells and strictly decreases in 11.
+**Theorem 1.** A finite imperfect-information game and one fixed simulator admit identical rollout-return and recommendation laws in 00, 10 and 01 for every positive sample count. With fair ties, whenever $\lceil n_1/2\rceil<\lceil n_2/2\rceil$ for the per-action counts, true expected payoff strictly increases in those cells and strictly decreases in 11.
 
 **Proof.** Let $z=(x,y)$ range over two independent uniform signs before a public signal. Work at signal $+1$. For $0<a<1/4$, $0<d<1/3$, take
 
@@ -38,19 +40,25 @@ $$
 F_{n+2}(q)-F_n(q)={2m-1\choose m}[q(1-q)]^m(2q-1).
 $$
 
-The executed value is $1/2+ad F_n(Q_{ij})$. Strict ordering follows by summation. At $a=d=1/5$ the means are $.54,.54,.54,.46$. The interaction is $-.08$. The statement concerns fixed-depth, independent Flat MC. General payoff distributions need more than equal means. ∎
+With $2m$ draws, deleting a uniformly chosen draw leaves a strict majority unchanged and resolves a tie fairly. Exchangeability therefore gives
 
-## 7. Observationally identical play, four different repair decisions
+$$F_{2m}(q)=\Pr\{\mathrm{Bin}(2m,q)>m\}+\tfrac12\Pr\{\mathrm{Bin}(2m,q)=m\}=F_{2m-1}(q).$$
 
-**Proposition 7.** There are four fixed opponents in one game and a common simulator. All player policies, including adaptive experiments over any number of hands, induce identical visible laws across worlds. Both true action values and the unique optimal action are identified at both signals by the collection of visible laws. Yet the pair of signs of the 10 and 01 budget slopes has Bayes success exactly $1/4$ under the uniform prior.
+The executed value is $1/2+ad F_n(Q_{ij})$. Strict ordering follows by summation. At $a=d=1/5$ the means are $.54,.54,.54,.46$. The interaction is $-.08$. ∎
+
+**Scope.** Equal means can hide different variances and higher moments for multivalued payoffs such as Leduc chips. Common random numbers (CRN) across actions can alter the joint law even with identical marginals. The witness has deterministic Stop, so sharing a particle with Stop alone has no effect. Dependence across repeated Play draws would require a new sampling argument.
+
+## Theorem 2. Observationally identical play, four different repair decisions
+
+**Theorem 2.** There are four fixed opponents in one game and a common simulator. Draw $z=(x,y)$ independently afresh every hand and never reveal it, including at termination. All player policies, including adaptive experiments over any number of hands, induce identical visible laws across worlds. Both true action values and the unique optimal action are identified at both signals by the collection of visible laws. Under the uniform prior the two slope signs have joint Bayes accuracy $1/4$ and each marginal has accuracy exactly $1/2$ for count pairs as in Theorem 1.
 
 **Proof.** Draw fresh $z$ as above, let $u=(x,y,xy)$ and code the two signals by $s=\pm1$ (original 1 and 0). Given $z$, the opponent sends $s$ with probability $(1+s\beta^\top u)/2$. After Play the observable success probability is $1/2+s\gamma^\top u$. Stop remains deterministic. Use $\hat\beta=(.15,.15,.15)$, $\hat\gamma=-\hat\beta$ throughout. Each row gives the true coefficients.
 
 | World | $5\beta$ | $5\gamma$ | $Q_{10}$ | $Q_{01}$ | single repair with positive slope |
 |---|---|---|---:|---:|---|
 | A | (−1,−1,1) | (0,0,1) | .53 | .53 | either |
-| B | (−1,−1,1) | (−1,0,0) | .47 | .53 | belief |
-| C | (1,1,−1) | (1,0,0) | .53 | .47 | response |
+| B | (1,1,−1) | (1,0,0) | .53 | .47 | response |
+| C | (−1,−1,1) | (−1,0,0) | .47 | .53 | belief |
 | D | (1,1,−1) | (0,0,−1) | .47 | .47 | neither |
 
 All signal perturbations before division by two have magnitude at most $.6$, all response perturbations at most $.45$. Since $E u=0$ and $E uu^\top=I$, each signal has probability $1/2$ and posterior $(1+s\beta^\top u)/4$. For either sign,
@@ -59,18 +67,18 @@ $$Q_{ij}(s)=1/2+s^2\beta_i^\top\gamma_j=1/2+\beta_i^\top\gamma_j.$$
 
 Thus $Q_{00}=.54$, $Q_{11}=.4325$ and the two mixed means are as displayed. Conditional on any previous transcript and learner randomization, write $t_s$ for the probability of Play. The joint probabilities at signal $s$ of Stop, Play-failure, Play-success are respectively $(1-t_s)/2, .46t_s/2, .54t_s/2$. The signal, action, observed move and payoff exhaust the transcript. These kernels coincide at **both** signals. Induction yields equality on every finite cylinder and hence on infinite transcripts, including stopping rules and additional simulations from the common model. Oracle access to the mixed cells would change the observation protocol.
 
-Sampling Play at both signals identifies the true mean and hence the optimal rule. A policy always stopping would supply no such coverage. The majority formula gives both slope signs for every odd increment because the true Play advantage is $.04$. The joint label is bijective with the world. The likelihood of any transcript is common, so posterior masses remain $1/4$. Any rule returning one label has success $1/4$ averaged over the prior, attained even by guessing. For arbitrary priors the optimum is their largest mass. This bound concerns both signs together. ∎
+Sampling Play at both signals identifies the true mean and hence the optimal rule. A policy always stopping would supply no such coverage. Theorem 1's majority calculation gives both slope signs because the true Play advantage is $.04$. The joint label is bijective with the world. The likelihood of any transcript is common, so posterior masses remain $1/4$. Any rule returning one pair has success $1/4$ averaged over the prior. For arbitrary priors the optimum is their largest mass. Each single sign is balanced. Even choosing just one module using the transcript restores a positive slope with probability exactly $1/2$. Both single repairs fail in D. This criterion concerns the sign of the budget change within a repaired simulator, distinct from its level relative to 11. ∎
 
-## 8. A rank criterion and its specialization to Leduc
+## Theorem 3. A rank criterion and its specialization to Leduc
 
-**Proposition 8.** In a finite perfect-recall game with one fixed unknown opponent, let $y$ be its realization weights in $Y=\{y\ge0:Ey=e\}$, removing coordinates forced to zero. Stack the observation rows from the allowed collection policies as $M$. A target is identified exactly when it is constant on every feasible fiber $Y\cap\{My=m\}$. For a linear target $Cy$ this is equivalent to
+**Theorem 3.** In a finite perfect-recall game with one fixed unknown opponent, let $y$ be its realization weights in $Y=\{y\ge0:Ey=e\}$, removing coordinates forced to zero. Stack the observation rows from the allowed collection policies as $M$. A target is globally identified over $Y$ exactly when it is constant on every feasible fiber $Y\cap\{My=m\}$. For a linear target $Cy$ this is equivalent to
 
 $$\ker [E;M]\subseteq\ker C,\qquad
 \operatorname{rank}[E;M;C]=\operatorname{rank}[E;M]$$
 
 where brackets stack rows. Full column rank identifies all realization weights and all action probabilities on positive parent support. The criterion for nonlinear hybrids is fiber constancy, with full rank sufficient on that support.
 
-**Proof.** Each visible outcome sums known chance and player factors times an opponent sequence weight over compatible histories. This gives the rows of $M$ (Nguyen et al., §2 and Eq. 7). A common observation yields a unique target exactly under constancy. Differences of compatible plans satisfy both homogeneous systems. Conversely choose a strictly positive feasible point by averaging one feasible witness per remaining coordinate. Any joint null direction admits small perturbations in both signs there. A linear functional varying along it fails identification. Row-space duality gives the rank equality. For a fixed boundary point use only feasible differences. Behavioral probabilities are child-to-parent ratios. This specializes the residual-space argument of Guo, App. A.5, Prop. 4. In §7 the signal realization and its success child have only their sums over types observed, giving nonzero feasible null directions. The table supplies the additional, essential proof that the hybrid signs vary on this fiber. ∎
+**Proof.** Each visible outcome sums known chance and player factors times an opponent sequence weight over compatible histories. This gives the rows of $M$ (Nguyen et al., §2 and Eq. 7). A common observation yields a unique target exactly under constancy. Differences of compatible plans satisfy both homogeneous systems. Conversely choose a strictly positive feasible point by averaging one feasible witness per remaining coordinate. Any joint null direction admits small perturbations in both signs there. A linear functional varying along it fails identification. Row-space duality gives the rank equality. At a fixed boundary point $y_*$ use only differences $d$ with $y_*+d\in Y$ and $Md=0$. Behavioral probabilities are child-to-parent ratios. This specializes the residual-space argument of Guo, App. A.5, Prop. 4. In Theorem 2 the signal realization and its success child have only their sums over types observed, giving nonzero feasible null directions. The table proves that the hybrid signs vary on this fiber. ∎
 
 **Leduc corollary.** Use the two-seat, six-card game with two copies per rank, suit-isomorphic strategies, known rules and stationary independent hands. Log own rank, seat, all public action prefixes and any public card. Discard every opponent-card label and every terminal payoff. Include hands regardless of ending. For each prefix of interest require positive known player sequence probabilities for each own rank and positive opponent parent realization weights for the recovered behaviors. These conditions suffice without any showdown information.
 
@@ -90,9 +98,11 @@ Multiplication verifies the inverses. For $A_1,A_c,M_c$, respectively, determina
 
 Zero revealed labels allow 100% censoring of the opponent card. Filtering for actual folds can select on the target action, even exclude terminal calls, and invalidate the identity. Literal all-fold play cannot cover all behaviors. A fixed passive logger with full support suffices under masking. The independent tree traversal uses a uniform logger and the smoothed public MCCFR seed 1. The 18 first-round and 270 second-round sets have maximum errors $4.45\times10^{-16}$ and $6.54\times10^{-15}$ or smaller.
 
-## 9. Finite data under a full-rank observation channel
+**Distinct cards.** If the log distinguishes physical own and public cards, the conditional chance matrices without suit isomorphism are $(J_6-I_6)/5$ before the board and $(J_5-I_5)/4$ on the five cards remaining after removing the public card. Here $J_k=\mathbf1\mathbf1^\top$. Since $J_k^2=kJ_k$, the inverses are $J_6-5I_6$ and $J_5-4I_5$. The constant direction has eigenvalue one and its orthogonal complement has eigenvalue $-1/(k-1)$, giving spectral condition numbers 5 and 4. The second-round board marginal is positive on the remaining rows. Suit aggregation reduces dimension while preserving invertibility.
 
-**Proposition 9.** Consider a binary action at a covered prefix. Conditional on row counts $n_i=T\pi_i>0$, observe independent Bernoulli draws with means $q=A\theta$, where $A$ is a known invertible row-stochastic matrix and $\theta$ the vector of type-specific probabilities. Unused trials are uninformative. Write $D=\mathrm{diag}(\pi)$, $B=A^{-1}D^{-1/2}$, $L=\|B\|_2$. At $\theta_0=\mathbf1/2$ any locally unbiased estimator (mean and derivative correct there) satisfies
+## Theorem 4. Finite data under a full-rank observation channel
+
+**Theorem 4.** Consider a binary action at a covered prefix. Either fix integer counts $n_i=T\pi_i>0$ or draw independent observed row indices with known probabilities $\pi_i>0$ and null probability $1-\sum_i\pi_i\ge0$. The design is independent of $\theta$. Given the rows, observe independent Bernoulli draws with means $q=A\theta$, where $A$ is a known invertible row-stochastic matrix and $\theta$ the vector of type-specific probabilities. Unused trials are uninformative. Write $D=\mathrm{diag}(\pi)$, $B=A^{-1}D^{-1/2}$, $L=\|B\|_2$. At $\theta_0=\mathbf1/2$ any locally unbiased estimator (mean and derivative correct there) satisfies
 
 $$\mathrm{Cov}_{0}(\hat\theta)\succeq BB^\top/(4T).$$
 
@@ -101,11 +111,21 @@ For arbitrary, possibly biased estimators,
 $$\inf_{\hat\theta}\sup_{\theta\in[1/4,3/4]^k} E_\theta\|\hat\theta-\theta\|_2^2
 \ge {1\over256}\min\{1,L^2/T\}.$$
 
-Both bounds also hold for independent random row selection with fixed probabilities $\pi_i$, recording the selected row and allowing a null event. Here $T\pi_i$ denotes an expected count.
+For random rows $T\pi_i$ is the expected count. The inequalities average over the design.
 
 **Proof.** The score at the center is $S=4\sum A_{i\cdot}^\top(Y-1/2)$ over sampled rows and responses. Its covariance is $J=4TA^\top DA$. Differentiate the finite likelihood to obtain $E[(\hat\theta-\theta_0)S^\top]=I$. Nonnegativity of the covariance of $\hat\theta-J^{-1}S$ gives the bound. In fixed design $A^{-1}\bar Y$ attains it at the center, allowing estimates outside the simplex.
 
-Take a unit left singular vector $u$ of $B$ for $L$, so $\|D^{1/2}Au\|_2=1/L$. Compare $\theta_\pm=\theta_0\pm h u$ with $h=\min\{1/4,L/(8\sqrt T)\}$. For $|x|\le1/4$ the Bernoulli KL between means $1/2\pm x$ is bounded by the chi-square divergence $4x^2/(1/4-x^2)\le64x^2/3$. Row stochasticity gives $|h(Au)_i|\le1/4$. Summing conditional KLs gives at most $64Th^2/(3L^2)\le1/3$ even with the random design. Pinsker gives TV below $1/2$. Nearest-point decoding errs with average probability at least $(1-\mathrm{TV})/2\ge1/4$ and error implies Euclidean distance at least $h$. Thus maximum risk is at least $h^2/4$ as required. ∎
+For random rows the centered Horvitz–Thompson estimator is
+
+$$\hat q=\tfrac12\mathbf1+T^{-1}D^{-1}\sum_{t:I_t\ne\varnothing} e_{I_t}(Y_t-1/2),\qquad \hat\theta=A^{-1}\hat q.$$
+
+Each summand has mean $D(q-\mathbf1/2)$ and at the center has covariance $D/4$. Hence the estimator is globally unbiased even with empty rows and attains the center covariance without conditioning on counts.
+
+Take a unit left singular vector $u$ of $B$ for $L$, so $\|D^{1/2}Au\|_2=1/L$. Compare $\theta_\pm=\theta_0\pm h u$ with $h=\min\{1/4,L/(8\sqrt T)\}$. Write $x_i=h(Au)_i$, so $|x_i|\le1/4$ by row stochasticity. For each observed row,
+
+$$\mathrm{KL}(\mathrm{Ber}(\tfrac12+x_i)\|\mathrm{Ber}(\tfrac12-x_i))\le\chi^2=\frac{(2x_i)^2}{1/4-x_i^2}\le\frac{64}{3}x_i^2.$$
+
+Summing conditional KLs and averaging row counts gives at most $64Th^2/(3L^2)\le1/3$ even with the random design. Pinsker gives TV below $1/2$. Nearest-point decoding errs with average probability at least $(1-\mathrm{TV})/2\ge1/4$ and error implies Euclidean distance at least $h$. Thus maximum risk is at least $h^2/4$ as required. ∎
 
 **Where the shorthand rate applies.** For a rarest row $i_*$,
 
@@ -115,4 +135,6 @@ For $A_1$ each squared column norm is 17 versus spectral norm squared 25. For $A
 
 For a reached Leduc prefix with known previous opponent reach $w$, the **actual** conditional design is $A=\mathrm{diag}(Mw)^{-1}M\mathrm{diag}(w)$ for $M=A_1$ or $M_c$. Row frequencies include seat, rank, own actions and $(Mw)_i$. The clean $A_1,A_c$ rates apply directly for constant positive $w$. With general positive $w$ use $B$ above. A last binary fold/call decision with masked payoffs embeds this experiment in the game. Holding other decisions fixed, all other observations are ancillary for this local parameter. Earlier actions may yield additional information downstream. Showdown labels or payoffs also change the experiment. The joint inverse norm $25/\min w$ bounds deterministic amplification with a **known** denominator and unit input perturbation. It is neither a variance nor the cost of estimating an unknown denominator.
 
-The [prior receipt](../results/astra_theory_verification_nanami_2026-12-13.json) records $T=256$, 128 hands per seat, first-action raise counts $(8,41,33)$ and clipped/renormalized mean L1 errors .6194 and .8088. On the check/check, board Q, check line the seed-1 minimum previous reach .0699 gives a reported bound 357.8. These are individual observations. In the separate fixed-design check at $(8,64,64)$ the top-direction variance is .56097 and the empirical value .55839 across 60,000 trials. The gap motivates pooling and regularization. It does not force any particular estimator or imply search losses from rare visits alone.
+**Oracle reduction.** Fix any admissible positive upstream reach vector $w$ for the masked last decision. Restricting the supremum to this submodel and giving the estimator $w$ for free can only lower minimax risk. With no further informative labels the oracle experiment is precisely the row experiment above. Its lower bound therefore holds in the original unknown-$w$ problem for each such submodel. It need not apply with downstream labels.
+
+In the fixed-design check at $T=256$ with counts $(8,64,64)$ the top-direction variance is .56097 and the empirical value .55839 across 60,000 trials. The gap motivates pooling and regularization. It does not force any particular estimator or imply search losses from rare visits alone.

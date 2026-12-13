@@ -1,687 +1,690 @@
-#set document(title: "When Opponent Model Errors Interact: Identifiability and Search Degradation in Imperfect-Information Games")
-#set page(paper: "a4", margin: (x: 24mm, top: 25mm, bottom: 23mm),
-  header: context [#text(size: 8pt, tracking: .7pt, fill: rgb("31596c"))[GAME AI   /   DEVELOPMENT STUDY   /   V4] #h(1fr) #text(size: 8pt)[14 December 2026]],
-  footer: context [#text(size: 8pt, fill: rgb("46606c"))[Working paper   ·   Independent evaluation pending] #h(1fr) #counter(page).display()])
-#set text(font: "Libertinus Serif", size: 11pt, lang: "en")
-#set par(justify: true, leading: .64em)
-#set heading(numbering: "1.")
+#import "v5-data.typ": *
+#let title = "When Opponent Model Errors Interact: Identifiability and Search Degradation in Imperfect-Information Games"
+#set document(title: title)
 #let ink = rgb("16394b")
 #let teal = rgb("006b68")
-#let red = rgb("b34a27")
-#show heading: it => block(above: 1.25em, below: .7em, text(fill: ink, it))
-#set table(stroke: none, inset: (x: 6pt, y: 5pt), fill: (x, y) => if y == 0 { ink } else if calc.odd(y) { rgb("edf3f5") })
+#let red = rgb("ad4527")
+#let colors = (teal, rgb("43689d"), rgb("90619b"), red)
+#set page(paper: "a4", margin: (x: 24mm, top: 24mm, bottom: 22mm),
+  header: [#text(size: 8pt, tracking: .65pt, fill: ink)[GAME AI   /   DEVELOPMENT STUDY   /   V5] #h(1fr) #text(size: 8pt)[14 December 2026]],
+  footer: [#text(size: 8pt, fill: ink)[Working paper   ·   Independent evaluation pending] #h(1fr) #context counter(page).display()])
+#set text(font: "Libertinus Serif", size: 11pt, lang: "en")
+#set par(justify: true, leading: .63em, spacing: .88em)
+#set heading(numbering: "1.1")
+#show heading: it => block(above: 1.12em, below: .68em, sticky: true, text(fill: ink, it))
+#show heading.where(level: 1): set text(size: 16pt)
+#show heading.where(level: 2): set text(size: 13pt)
+#set table(stroke: none, inset: (x: 5pt, y: 4.4pt), fill: (x,y) => if y == 0 { ink } else if calc.odd(y) { rgb("edf3f5") })
 #show table.cell.where(y: 0): set text(fill: white, weight: "bold")
-#let run = json("../results/rehearsal_v1_2026-12-13/receipt.json")
-#assert(run.status == "DEVELOPMENT_ONLY")
-#let panel = run.primary_panel
-#let scores = panel.estimate
-#let local-study = json("../results/local_effects_2026-12-13.json")
-#assert(local-study.status == "DEVELOPMENT_ONLY")
-#let true-local = local-study.panel.at("00")
-#let fit-local = local-study.panel.at("11")
-#let likelihood = json("../results/likelihood_audit_2026-12-13.json")
-#let extension = json("../results/budget_audit_2026-12-13.json")
-#let mixtures = json("../results/mixture_audit_2026-12-13.json")
-#let search = json("../results/search_extension_2026-12-13.json")
-#let rounds = json("../results/round_budgets_2026-12-13.json")
-#let rule = json("../results/round_allocation_2026-12-13.json")
-#let replan = json("../results/replanning_2026-12-13.json")
-#let transfer = json("../results/continuation_transfer_2026-12-13.json")
-#let crossed = json("../results/continuation_cells_2026-12-13.json")
-#let dice-check = json("../results/dice_continuation_2026-12-13.json")
-#let sensitivity = json("../results/continuation_seeds_2026-12-13.json")
-#let theory = json("../results/interaction_rank_2026-12-14.json")
-#let localization = json("../results/mccfr_local_2026-12-14.json")
-#assert(theory.status == "DEVELOPMENT_ONLY" and theory.p7.uniform_bayes == "1/4")
-#assert(localization.status == "DEVELOPMENT_ONLY" and not localization.sealed_opponents_touched)
-#let loc = localization.concentration.aligned_forward.info
-#assert(loc.common == (1, 19) and not loc.passes)
-#for data in (likelihood, extension, mixtures, search, rounds, rule, replan, transfer, crossed, dice-check, sensitivity) {
-  assert(data.status == "DEVELOPMENT_ONLY" and not data.sealed_opponents_touched)
+#let fmt(x, n: 5) = {
+  let s = str(int(calc.round(calc.abs(x) * calc.pow(10,n))))
+  s = "0" * calc.max(0,n + 1 - s.len()) + s
+  (if x < 0 { "−" } else { "" }) + s.slice(0,-n) + "." + s.slice(-n)
 }
-#let hand = likelihood.opponents.handcrafted
-#let curve = extension.opponents.handcrafted.curve
-#let bounds = mixtures.lower_bounds
-#assert(extension.opponents.handcrafted.model == "uniform")
-#assert(mixtures.max_certified_percent_on_grid == 39)
-#let fmt(x, digits: 4) = {
-  let s = str(int(calc.round(calc.abs(x) * calc.pow(10, digits))))
-  s = "0" * calc.max(0, digits + 1 - s.len()) + s
-  (if x < 0 { "−" } else { "" }) + s.slice(0, -digits) + "." + s.slice(-digits)
+#let f(x) = fmt(x)
+#let f2(x) = fmt(x,n:2)
+#let f4(x) = fmt(x,n:4)
+#let pct(x) = f2(100*x) + "%"
+#let plus(x) = (if x > 0 {"+"} else {""}) + f(x)
+#let ci(a) = "[" + f(a.first()) + ", " + f(a.last()) + "]"
+#let tab(n, size: 9.6pt, ..args) = text(size: size, table(columns: (1fr,) + (auto,)*(n - 1), align: (left,) + (right,)*(n - 1), ..args))
+#let note(body) = block(above: .55em, below: .85em, text(size: 9.5pt, fill: ink, body))
+#let result(body) = block(width: 100%, inset: 9pt, fill: rgb("eef6f5"), stroke: (left: 2pt + teal), body)
+#let marker(name) = context metadata((name: name, page: here().page()))
+#marker("1")
+#block[#set par(justify: false, leading: .55em)
+#text(size: 22pt, fill: ink, weight: "bold")[When Opponent Model Errors Interact:] \
+#text(size: 17pt, fill: ink)[Identifiability and Search Degradation \
+in Imperfect-Information Games]]
+#block(inset: (y: 4pt))[
+*Abstract.* A search agent may use one opponent model twice. It infers the hidden state from past actions and simulates the opponent’s next move. We construct a game in which either substitution alone preserves every rollout and choice distribution, while using both reverses the value of additional samples. In a second game the collection of visible experiments identifies the best move yet leaves the effects of the two repairs ambiguous. In Leduc poker, dealing without replacement permits recovery of covered behavior even without showdown labels. We quantify the statistical cost of that recovery. An exact analysis of finite sampling and repeated play locates losses at two recurring reraises across six public solver seeds. With finite histories, five candidate models agree on a budget increase that loses chips in every batch against one hand-written opponent. All empirical findings concern development opponents.]
+
+= Introduction
+Suppose a poker agent sees a bet and decides to raise. Is it overestimating the chance that the bettor holds a weak hand, or the chance that the bettor will fold to a raise? More simulations can make the agent more certain of either mistake. A third possibility is harder to diagnose. A small error in each prediction can put too much weight on precisely those hands for which the simulated reply is wrong.
+
+We ask when that interaction can reverse the effect of search, and whether a player who observes only its own games can tell which component to repair. We make three contributions.
+
++ *A finite-sample reversal.* We give a sharp bound on the interaction in an action mean and exhibit a game attaining it. The direction of the budget effect changes only under joint substitution.
++ *Limits of attribution.* We construct four observationally identical worlds with different repair decisions. We then identify a passive observation channel in Leduc, derive its inverse, and bound estimation error under uneven visitation.
++ *A test in actual play.* We separate single-decision regret from whole-hand return, trace the effect of additional simulations through later decisions, and test a budget rule on fresh histories. The rule fails against a simple randomized comparison.
+
+Al Mamun et al. @almamun2026when study model placement, Nguyen et al. @nguyen2026scalable establish convergence to observational equivalence, and Guo @guo2026safe gives indistinguishability and residual-space criteria. Our question is whether the *signs of two specific repair effects* can be recovered inside an observational equivalence class.
+
+#pagebreak()
+#marker("2")
+= Problem Setup & Factorial Intervention Framework
+Consider a finite two-player zero-sum game with perfect recall, known chance laws and a fixed opponent. At an information set $I$, let $b_0$ be the posterior over compatible hidden histories and $b_1$ the posterior computed from the fitted opponent’s past action probabilities. The player’s own sequence probability is constant across those histories and cancels in Bayes’ rule. Use positive support wherever we condition.
+
+== Two uses of a model
+For a fixed action and own continuation $rho$, let $r_j$ list expected returns across hidden histories under true ($j=0$) or fitted ($j=1$) future responses. The simulator mean is $Q_(i j)^rho (I,a)=b_i^top r_j$. We integrate over hidden histories before maximizing. Each cell defines an intervention at every decision. The two mixed cells can require access to the true opponent and serve as diagnostics.
+
+#tab(3, [Posterior at root], [True future responses], [Fitted future responses],
+  [True], [*00*  Matched], [*01*  Repair belief],
+  [Fitted], [*10*  Repair responses], [*11*  Deploy fit])
+#note[*Figure 1.* Starting in 11, a repair replaces one fitted component by truth. Starting in 00, the same mixed cell represents a single error in the other component.]
+
+*Reference continuation (R).* Simulations return control to a fixed policy $rho$ after the root action. During actual play the agent replans at every decision. *Aligned continuation (A).* For each cell and budget $N$, compute recommendation distributions in reverse depth order. At later simulated decisions use the distribution already computed for that information set, cell and budget. This integrates the randomness of fresh inner searches. It changes the action values targeted by simulation. The outer sample count stays fixed and precomputation costs are separate.
+
+== Integrating the sampling law
+Flat Monte Carlo (MC) draws $n=N/k$ independent terminal returns per action for $k$ legal actions. Let $p_a (s)$ be the mass of sum $s$ from the $n$-fold convolution of the integer return law. Write $G_b (s)$ for the probability of a sum strictly below $s$. Uniform ties give the recommendation probability
+$ P_N (a | I)=sum_s p_a (s) integral_0^1 product_(b != a) (G_b (s)+t p_b (s)) dif t. $
+In the product expansion a tie with $j$ rivals has weight $integral_0^1 t^j dif t=1/(j+1)$. Thus convolution evaluates a specified random planner exactly in arithmetic. We use floating-point evaluation and check terminal probabilities independently. Adaptive searchers require separate simulation because their per-action counts depend on past returns.
+
+== What does a budget change measure?
+For reference play let $Q=Q_(00)^rho$ and normalize the reach of each information set within its seat to obtain $w_s (I)$. With equal seats the reference simple regret in chips per decision is
+$ R_(i j) (N) = 1/2 sum_s sum_(I in s) w_s (I) (max_a Q(I,a)-sum_a P_(i j,N) (a|I) Q(I,a)). $
+For the primary window set $D_(i j)=R_(i j) (384)-R_(i j) (24)$ and $H=D_(11)-D_(00)$. Positive $H$ indicates attenuation of a gain under truth. Average deterioration under the fit requires $D_(11)>0$. For whole-hand expected return $V$ against the real opponent we use $Delta V=V("high")-V("low")$. Here a *negative* sign indicates harm.
+
+#pagebreak()
+#marker("3")
+= Theory: Error Interaction, Non-Identifiability, and Finite-Sample Limits
+== Two harmless substitutions can reverse the budget effect
+Fix a root and continuation. Write $delta b=b_1-b_0$ and $delta r=r_1-r_0$ for changes in belief and conditional action return. The error in the model’s estimate separates into two first-order terms and an interaction,
+$ Q_(11)-Q_(00)=(delta b)^top r_0 + b_0^top delta r + (delta b)^top delta r. $
+The first two terms can vanish even when the third changes the preferred action. More strongly, a planner can fail to detect either single substitution from its entire vector of sample returns.
+
+#result[*Theorem 1 (interaction and strict reversal).* For fixed continuation,
+$ abs(Q_(11)-Q_(10)-Q_(01)+Q_(00)) &= abs((delta b)^top delta r) \
+ &<= "TV"(b_0,b_1) "span"(delta r) <= 2 "TV"(b_0,b_1) norm(delta r)_infinity. $
+Both inequalities can be tight in one game. With a single fixed simulator, cells 00, 10 and 01 can have identical return and recommendation laws at every count. Whenever $ceil(n_1/2)<ceil(n_2/2)$, true expected payoff strictly increases in those three cells and strictly decreases in 11 under independent Flat MC with fair ties.]
+
+The witness has a public signal and two hidden independent signs. At either signal the player may Stop for one half or Play for the indicator of an observed opponent move. A belief error changes the weight on the second sign. A response error changes the payoff predicted for the same sign. Individually each change integrates to zero. Together they shift the Play mean from above Stop to below it.
+
+#let example = theory.p6.play_by_odd_samples
+#tab(5, [Play probability], [1 draw], [3 draws], [7 draws], [15 draws],
+  ..(("00, 10, 01", "27/50"), ("11", "23/50")).map(((label,q)) => (label, ..("1","3","7","15").map(n => f4(example.at(q).at(n))))).flatten())
+#note[*Table 1.* Independent samples per action. At the parameters in Appendix A the simulated win probabilities are 0.54 and 0.46 respectively. Execution always faces a win probability of 0.54.]
+
+The true return increases with the probability of Play. The table’s two rows therefore have opposite slopes even though the search procedure is identical. The proof uses a majority calculation, including the equality between each even count and the preceding odd count. In a game with multivalued payoffs a match of means alone need not imply the first row’s distributional equality.
+
+The bound controls a single *mean* under a common continuation. Both the argmax over noisy estimates and changes in the distribution of visited states intervene before a payoff is realized. In particular, a four-cell contrast in closed-loop return can include changes in the agent’s own later actions. We keep these three objects separate throughout.
+
+#pagebreak()
+== Knowing the right action can leave the repair unidentified
+Assume the learner knows the rules, the observation partition and the simulator. It can experiment adaptively across hands, observe its own actions, all public opponent actions and rewards, and simulate from the common model. Define success of a single repair as restoring a positive return slope when the budget increases as in Theorem 1. This asks a different question from whether a repair increases return at one budget.
+
+#result[*Theorem 2 (observational equivalence of repair signs).* In one game with four possible fixed opponents, draw $z=(x,y)$ independently afresh each hand from two fair signs. There is no showdown or terminal revelation of $z$. Every adaptive policy has the same transcript law in all four worlds. The collection of visible experiments identifies both true action values and the unique optimal move at either signal. Under a uniform prior on worlds, exact joint accuracy for the two mixed-cell signs is 25%, and marginal accuracy for either sign is exactly 50%. Even choosing just one module to repair restores a positive slope with probability exactly 50%.]
+
+Set $u=(x,y,x y)$ and let the opponent send $s in {+1,-1}$ with probability $(1+s beta^top u)/2$. After Play the observable success probability is $1/2+s gamma^top u$. Stop pays one half. Use the same $hat(beta)=(.15,.15,.15)$ and $hat(gamma)=-hat(beta)$ in all worlds. Orthogonality gives $Q_(i j)=1/2+beta_i^top gamma_j$ for either signal, where subscript one selects a fitted coefficient.
+
+#let worlds = (("A","−1, −1, 1","0, 0, 1","Either"),("B","1, 1, −1","1, 0, 0","Response"),("C","−1, −1, 1","−1, 0, 0","Belief"),("D","1, 1, −1","0, 0, −1","Neither"))
+#tab(6, [World], [$5 beta$], [$5 gamma$], [$Q_(10)$], [$Q_(01)$], [Effective repair],
+  ..worlds.map(((w,b,g,repair)) => {
+    let q = theory.p7.cells.at(w).at("1")
+    (w,b,g,q.at("10"),q.at("01"),repair)
+  }).flatten())
+#note[*Table 2.* At both signals the true Play mean is 0.54 and the fitted mean is 0.4325. Repairing the response leaves the fitted belief in 10. In D both single repairs fail.]
+
+The learner can estimate the real value of Play by trying it at both signals. For a fixed policy, the chance of observing any given visible outcome depends only on the frequency of Play and its true mean. Thus even a player who knows the best action cannot use its transcript to distinguish rows of Table 2. A choice between the two repairs still matters when only one component can be replaced. Changing the signal process would also change how the responses are weighted.
+
+This impossibility depends on the observation protocol. Revealing the hidden signs at termination, reusing a persistent type across hands, or granting an oracle that evaluates the mixed cells would change the experiment. The next result asks exactly which observed frequencies distinguish opponent plans under a specified protocol.
+
+#pagebreak()
+== When passive logs recover hidden behavior
+Let $y$ list opponent sequence realization weights in a finite perfect-recall game. Each visible terminal outcome or prefix has probability linear in $y$ once chance and the collection policy are fixed. Stack those linear maps over allowed loggers in $M$. In particular, all possible active experiments in Theorem 2 leave the four opponents in a common observation fiber.
+
+#result[*Theorem 3 (global identification).* Delete structurally zero coordinates of $Y={y>=0: E y=e}$. A target is identified globally over $Y$ exactly when it is constant on each nonempty fiber $Y ∩ {y:M y=m}$. For a linear target $C y$ this is equivalent to
+$ ker [E;M] subset.eq ker C, quad "rank"[E;M;C] = "rank"[E;M], $
+where brackets stack rows. At a given boundary point $y_0$ only feasible differences $d$ with $y_0+d in Y$ and $M d=0$ count.]
+
+This is the residual-space argument of Guo (App. A.5, Prop. 4) applied to realization plans. For a nonlinear target such as a hybrid recommendation, a change along a payoff-null direction needs its own demonstration. Table 2 supplies one. Full rank of the stacked flow and observation rows suffices for the plan and for behavior at positive parent reach.
+
+*Leduc corollary.* Deal without replacement from two copies each of J, Q and K. Assume rank-based policies and independent hands against a stationary opponent. Record the seat, own rank, betting sequence and any board card. Mask the opponent card *and payoff on every hand*. A single passive logger with known positive sequence probabilities for all own ranks identifies covered opponent action rows with positive parent reach.
+
+Fix an opponent decision prefix and action $a$. Conditional on own rank $i$, divide the probability of that prefix and action by the logger’s own realization factor. Stack these probabilities as $v_a$. For opponent rank $j$ let $w_j$ be its upstream sequence reach and $p_(j a)$ the next-action probability. With chance block $K$ we obtain
+$ v_a=K "diag"(w) p_a, quad sum_a v_a=K w. $
+Before the board $K=(2 bold(1) bold(1)^top-I)/5$. After board $c$, its entries are $(2-[i=j])(2-[i=c]-[j=c])/20$. Both matrices are invertible. Invert the joint flows in the population and divide by the recovered parent sums. No assumption of uniform private cards after betting is needed.
+
+Filtering for folded hands could discard terminal calls and bias these frequencies. We retain every ending. On public MCCFR seed 1, independent enumeration recovered all #local.infos.len() rows across both seats with maximum error below $6.54 times 10^(-15)$. This check uses population probabilities. The small counts in an observed log lead to a separate estimation question.
+
+#pagebreak()
+== How much information survives at finite reach?
+For a binary opponent move write $theta$ for its probabilities across private types. With type-mixture matrix $A$ and observed row $i$, success has probability $(A theta)_i$. Even a full-rank mixture can leave some directions difficult to estimate. A rare row matters most when the inverse matrix amplifies its sampling noise.
+
+#result[*Theorem 4 (local covariance and minimax error).* Let $A$ be known, invertible and row-stochastic. Either fix positive integer row counts $n_i=T pi_i$, or draw rows independently on each trial with known probabilities $pi_i>0$ and a null event of probability $1-sum_i pi_i>=0$. The observed design is parameter-independent. Outcomes given the rows are independent Bernoulli draws. Null trials are uninformative. Put $D="diag"(pi)$, $B=A^(-1)D^(-1/2)$ and $L=norm(B)_2$. At $theta_0=bold(1)/2$, locally unbiased estimators satisfy
+$ "Cov"_0 (hat(theta)) ⪰ (B B^top)/(4T). $
+For arbitrary estimators, including biased ones,
+$ inf_(hat(theta)) sup_(theta in [1/4,3/4]^k) EE_theta norm(hat(theta)-theta)_2^2 >= 1/256 min(1,L^2/T). $]
+
+*Proof of the risk bound.* Choose a unit left singular vector $u$ of $B$ for $L$. Then $norm(D^(1/2) A u)_2=1/L$. Take $theta_±=theta_0 ± h u$ with $h=min(1/4,L/(8 sqrt(T)))$. Explicitly, $x_i=h(A u)_i$ and $abs(x_i)<=1/4$. The two means differ by $2x_i$. For each observed row,
+$ "KL"("Ber"(1/2+x_i) parallel "Ber"(1/2-x_i)) <= chi^2 = (2x_i)^2/(1/4-x_i^2) <= 64/3 x_i^2. $
+Summing with fixed or expected counts bounds total divergence by $64T h^2/(3L^2)<=1/3$. Pinsker’s inequality gives total variation below one half. A nearest-point test must err at least one quarter of the time on average, incurring squared error at least $h^2$ on each error. Appendix A gives the covariance proof, attainability and scope of the rate.
+
+*Oracle reduction for the second round.* At a reached prefix the actual channel is $A="diag"(K w)^(-1) K "diag"(w)$. Row probabilities include seat, rank, logger actions and $(K w)_i$. Fix any feasible positive $w$ at a last binary fold/call decision with masked labels and payoffs. Giving the true upstream $w$ to the estimator for free can only reduce minimax risk. The remaining observations supply no further information on this action. The oracle lower bound therefore applies when $w$ is unknown. Downstream observations or revealed cards can add information at other decisions.
+
+#let noise = theory.noise.designs.first()
+At $T=#noise.T$ with counts (8, 64, 64), the center variance in the worst direction is #f(noise.variance), against #f(noise.empirical) across #theory.noise.trials simulated repetitions. This motivates shrinkage. A covariance bound on unbiased estimates alone cannot predict a regularized planner’s chip loss.
+
+#pagebreak()
+#marker("4")
+= Empirical Mechanism in Leduc Poker
+== Small budgets attenuate improvement on the development panel
+We use two-player rank-isomorphic Leduc in OpenSpiel @openspiel2019. The reference averages 1,000 iterations of counterfactual regret minimization (CFR) @cfr2007 with 5% legal-uniform smoothing. The library contains uniform, call-biased, raise-biased and reference play. Bias adds 0.70 to a legal preferred action on top of a 0.30 uniform component, reverting to uniform when unavailable.
+
+We weight three families equally. The two CFR temperature variants split one share. A smoothed external-sampling MCCFR @mccfr2009 average after 10,000 iterations (seed 1) and a hand-written policy each receive another share. We report the fold stress case and two matched controls separately. Each opponent provides #run.batches independent batches of #run.hands_per_batch reference hands alternating seats. MAP selects the most likely library model under equal prior weights. We sum over hidden cards on folds and use revealed ranks at showdown. The choice stays fixed within a batch.
+
+#tab(5, [Cell], [24], [96], [384], [Change],
+  ..cells.map(c => (c, ..("24","96","384").map(n => f(scores.at("R"+c+"_"+n))), plus(scores.at("D"+c)))).flatten())
+#note[*Table 3.* Exact finite-sampling regret in chips per reference decision, averaged over the observed histories. Every cell improved. The fitted gain was smaller by #f(scores.H), with a fixed-panel Hoeffding interval of #ci(panel.H_hoeffding_95).]
+
+#let effects(name,r) = (name, ..("D11","belief","response","interaction","H").map(k => f4(r.at(k))))
+#tab(6, [Opponent], [$D_(11)$], [Belief], [Response], [Interaction], [$H$],
+  ..names.enumerate().map(((i,n)) => effects(labels.at(i),run.opponents.at(n).scores)).flatten(),
+  ..effects([*Family mean*],scores))
+#note[*Table 4.* Belief and response subtract $D_(00)$ from $D_(10)$ and $D_(01)$ respectively. Interaction is the remainder of $H$. Only the first four opponents enter the family mean.]
+
+Leaving out the hand-written opponent reduces $H$ to #f(panel.leave_one_family_out.handwritten.H). The fold stress case changes its sign. Both that opponent and its uniform fit ignore rank, leaving the posterior unchanged. The response term accounts for the gap. Despite its steeper decline, fitted regret at 384 remains higher than under truth.
+
+#let fit-local = evidence.local_effects.panel.at("11")
+An average improvement also hides local harm. Taking signs before averaging over models and information sets, fitted regret increases on #pct(fit-local.harm_mass) of reference reach. Gross losses of #f(fit-local.gross_harm) are offset by gains of #f(fit-local.gross_benefit) chips per decision.
+
+#pagebreak()
+== A likelihood winner that plays poorly with more search
+To separate uncertainty about the fit from search noise, we fix the population likelihood winner for the hand-written opponent. Uniform has the smallest visible-hand KL divergence and the largest greedy regret in the original library. Adding the row-wise average of the four models narrows the KL gap without changing the population winner.
+
+#let models = ("uniform","call_biased","raise_biased","self_ref","slack_mix")
+#let model-labels = ("Uniform","Call-biased","Raise-biased","Reference","Row mixture")
+#tab(6,[Simulator],[KL (nats)],[$R(24)$],[$R(96)$],[$R(384)$],[$R(infinity)$],
+  ..models.enumerate().map(((i,m)) => (model-labels.at(i), f4(hand.visible_KL_nats_per_hand.at(m)),
+    ..("24","96","384").map(n => f4(hand.finite_regret.at(m).at(n))), f4(hand.greedy_regret.at(m)))).flatten())
+#note[*Table 5.* KL per visible hand under reference collection and simple regret per decision. The row mixture is an extra candidate. The greedy column uses the model’s exact maximizer.]
+
+The distinction matters even with arbitrarily many fitting hands. By Lemma B.1, the posterior concentrates on uniform under repeated reference collection. The planner then samples from the wrong payoff distribution with increasing precision. A finite search can still choose an action that the fitted model ranks lower and the true opponent rewards more.
+
+#let budget-row(n) = {
+  let r = curve.at(str(n))
+  (str(n), f(r.root_regret), f(r.gain_vs_greedy), f(r.loss_vs_greedy), f(r.closed_loop_chips))
 }
-#let label(t) = text(size: 9pt, fill: ink, t)
-#let note(t) = block(above: .6em, below: .9em, text(size: 9.5pt, fill: ink, t))
+#tab(5,[Root samples],[Regret],[Gain vs greedy],[Loss vs greedy],[Chips/hand], ..search.budgets.map(budget-row).flatten())
+#note[*Table 6.* Flat MC under joint substitution. Gains and losses split deviations from the uniform model’s greedy action by their true sign at each root. The return column integrates repeated planning over the entire hand.]
 
-#block[#set par(justify: false)
-#text(size: 21pt, weight: "bold", fill: ink)[When Opponent Model Errors Interact: Identifiability and Search Degradation in Imperfect-Information Games]]
-#v(5pt)
-#line(length: 100%, stroke: 1.2pt + teal)
+The best sampled regret on this grid occurs at 768. At larger budgets beneficial deviations become rarer. The difference between gross gains and gross losses shrinks, raising regret even as simulation error decreases. Lemmas B.2–B.3 quantify this difference and its persistence in mixtures drawn once per hand.
 
-#block(fill: rgb("eff6f5"), inset: 11pt, width: 100%)[
-  *Abstract.* Errors in a search agent's hidden-state posterior and opponent responses can jointly reverse the benefit of more simulations even when either substitution alone preserves the entire recommendation law. We construct four opponents that agree on every visible experiment yet disagree on which single repair restores a positive budget effect. In two-player rank-only Leduc, the player's own card supplies enough variation to recover covered behavior without observing showdown cards or payoffs. We quantify the finite-sample cost of weak coverage. Against six public MCCFR opponents, increasing aligned search from 768 to 12,288 simulations reduced whole-hand returns in every jointly misspecified case. Two decisions recurred among the ten largest losses for all six. Independent evaluation remains pending.
-]
-
-= Motivation
-More rollouts reduce sampling noise. Whether they help the player depends on which action the simulator favors. In poker an observed raise affects both the distribution of the opponent's private card and the likely response to a subsequent bet. An inferred policy can be useful for one prediction and poor for the other. Comparing only the final reward obscures these two roles.
-
-Knowing the best action in this game may suffice for direct play. A developer who can replace only one module also needs to know which repair will help. Changing the signal process can reweight the same hidden responses in a new game. We first separate these questions in explicit constructions. We then test the budget effect at fixed continuation and under repeated decisions. The earlier development study retains its original proposition numbers 1–5 as supporting results, with no priority claim.
-
-== A local counterexample
-Consider a final-round decision with two actions. Folding pays $-5$. Calling pays $+9$ against a bluff and $-9$ otherwise. For true bluff probability $p$, the advantage of calling is $g = 18p - 4$. With $n$ simulated calls at assumed probability $q$, the sampled call wins the comparison when $18 X > 4n$ for $X tilde "Binomial"(n,q)$. For $n$ not divisible by nine there are no ties. Expected regret is then
-$ R_n = max(0,g) - g Pr(18 X > 4n). $
-At $p=0.12$ and $q=0.27$, regret increases from 1.222 at 16 sampled calls to 1.829 at 512. The example uses a known fold value. How often this behavior matters under play depends on the reach and cost of affected decisions.
+The comparison from 768 to 12,288 was selected after examining this curve. We fixed it before testing the next two planners. The smaller 24 to 384 comparison remains the sole window for the prospective primary analysis.
 
 #pagebreak()
-== When two harmless interventions reverse a budget effect
-Let $b_0,b_1$ denote true and fitted beliefs and $r_0,r_1$ true and fitted conditional return vectors for Play, with a common continuation. Put $Q_(i j)=b_i^top r_j$, $delta b=b_1-b_0$ and $delta r=r_1-r_0$. The factorial contrast is elementary. Since $delta b$ sums to zero, subtracting the midpoint of the range of $delta r$ gives
-$ abs(Q_(11)-Q_(10)-Q_(01)+Q_(00)) = abs((delta b)^top delta r)
-  <= "TV"(b_0,b_1) "span"(delta r) <= 2 "TV"(b_0,b_1) norm(delta r)_infinity. $
+== Does the reversal survive adaptive search?
+Root-UCB1 allocates samples at the root and uses the reference afterward. Information-set UCT also learns at later player nodes, expanding at most one new player information set per rollout before reverting to the reference. Both sample a fresh hidden history each time, scale payoffs to the unit interval, use an exploration bonus $0.5 sqrt(ln(t)/n_a)$ and recommend the largest sample mean with a random tie order.
 
-*Proposition 6.* Both single substitutions can preserve the full return and choice laws, yet joint substitution makes every increase in odd per-action sample count strictly harmful.
-
-*Proof.* Draw two independent fair signs $x,y$. At a positive public signal let
-$ b_0=(1+2a x)/4, quad b_1=b_0+a y/2, quad r_0=1/2+d x/2, quad r_1=r_0-d y. $
-Take $0<a<1/4$ and $0<d<1/3$. The opponent sends the positive signal with probability $2 b_i(x,y)$. At the negative signal reverse the deviations from uniform and one half. Stop pays one half. Play pays the indicator of an observed binary response. At either signal orthogonality gives $Q_(00)=Q_(10)=Q_(01)=1/2+a d$ and $Q_(11)=1/2-a d$. Both bounds above are tight. Each independent Play return redraws the hidden state, so the mean fixes its Bernoulli law. With $n=2m-1$ draws per action, Play wins a majority with probability $F_n(q)$. Conditioning on the two central totals gives the classical increment [24]
-$ F_(n+2)(q)-F_n(q) = binom(2m-1,m) (q(1-q))^m (2q-1). $
-Executed value is $1/2+a d F_n(Q_(i j))$, proving both strict signs. #h(1fr) $square$
-
-== Which module should be repaired?
-*Proposition 7.* The pair of single-repair slope signs can have uniform-prior Bayes accuracy of exactly 25% even when visible experiments identify true action values.
-
-*Proof.* Set $u=(x,y,x y)$ and $s in {+1,-1}$. The probability of signal $s$ is $(1+s beta^top u)/2$ given type. Play then succeeds with probability $1/2+s gamma^top u$. Fix $hat(beta)=(.15,.15,.15)$ and $hat(gamma)=-hat(beta)$. All kernels below are interior.
-
-#text(size: 9.5pt)[#table(columns: (auto, 1fr, 1fr, auto, auto, 1fr),
-  [World], [5β], [5γ], [10], [01], [Repair],
-  [A], [(−1,−1,1)], [(0,0,1)], [.53], [.53], [Either],
-  [B], [(−1,−1,1)], [(−1,0,0)], [.47], [.53], [Belief],
-  [C], [(1,1,−1)], [(1,0,0)], [.53], [.47], [Response],
-  [D], [(1,1,−1)], [(0,0,−1)], [.47], [.47], [Neither])]
-
-Since $EE u=0$ and $EE u u^top$ is the identity, each signal has mass one half, posterior $(1+s beta^top u)/4$ and Play mean $1/2+beta_i^top gamma_j$ in cell $i j$. Both signals yield .54 in 00 and .4325 in 11. If the probability of Play given the signal and past is $t$, the joint masses at that signal of Stop, failure and success are $(1-t,.46t,.54t)/2$. The kernels agree for every choice of $t$, so induction gives identical laws for all adaptive transcripts. Play is uniquely optimal. The majority formula gives four different sign pairs. The posterior on worlds stays uniform. #h(1fr) $square$
-
-#pagebreak()
-== Which observations distinguish the modules?
-*Proposition 8.* Let $E y=e$ encode opponent realization flow, $M y$ the available observation law, and remove structurally zero coordinates. A linear target $C y$ is identified over the feasible plans exactly when $ker E ∩ ker M ⊆ ker C$. A general target must be constant on each feasible observation fiber.
-
-*Proof.* Each visible event sums a known player and chance factor times an opponent realization weight over compatible histories [22]. Differences of equivalent plans lie in both kernels. Conversely, averaging a feasible witness for each coordinate gives a strictly positive feasible plan. Small perturbations along any joint null direction are feasible in both signs. This proves the linear criterion, extending the payoff application in [23, Proposition 4]. In Proposition 7 observed type sums leave the two hybrid signs free to vary. #h(1fr) $square$
-
-*Leduc application.* Retain own rank, public cards and all public prefixes for every hand. Mask the opponent card and terminal payoff even at showdown. Filtering for folds would select on the actions. For a fixed prefix, condition on own rank and divide out the positive probability of the player's action sequence. The vector of joint prefix and next-action probabilities becomes $v_a=M "diag"(w) p_a$, where $w$ is earlier opponent reach by type and $p_a$ the next behavior row by type. Thus $sum_a v_a=M w$. Invert and normalize wherever $w>0$.
-
-Each rank occurs twice. The pre-board matrix has diagonal $1/5$ and off-diagonal $2/5$. Its inverse has diagonal $-3$ and off-diagonal 2. With board rank $c$ ordered first on both axes, drawing without replacement gives
-$ M_c=1/20 mat(0,2,2; 2,2,4; 2,4,2), quad M_c^(-1)=mat(-15,5,5; 5,-5,5; 5,5,-5). $
-Row normalization before betting gives the conditional deal matrix. Its inverse infinity norm is 7, as in round one, versus 25 for the joint matrix. The strong law gives consistency with positive support. In a population replay against seed 1, all 288 behaviors were recovered within $7 times 10^(-15)$.
-
-== Identification and finite data
-*Proposition 9.* At a binary decision, suppose independent outcomes in observed row $i$ have mean $(A theta)_i$ for known invertible stochastic $A$, with counts $T pi_i >0$. Let $D="diag"(pi)$, $B=A^(-1)D^(-1/2)$ and $L=norm(B)_2$. At the all-half vector, locally unbiased estimators have covariance bounded below in positive semidefinite order by $B B^top/(4T)$. For all estimators the minimax squared Euclidean risk on $[1/4,3/4]^k$ is at least $min(1,L^2/T)/256$.
-
-*Proof.* Fisher information at the center is $4T A^top D A$. The covariance bound follows by subtracting the inverse-information-weighted score from the estimator and using local unbiasedness. For a top left singular vector $u$ of $B$, compare perturbations $plus.minus h u$, $h=min(1/4,L/(8 sqrt(T)))$. Each mean shift $x$ has magnitude at most $1/4$. The Bernoulli KL is at most $4x^2/(1/4-x^2)$. The total is at most $64 T h^2/(3L^2) <= 1/3$. Pinsker bounds total variation below one half, so nearest-point decoding incurs average squared loss at least $h^2/4$. #h(1fr) $square$
-
-For rarest row $i$, $L^2 >= norm(A^(-1)e_i)^2/pi_i$. Each first-round squared column norm is 17. After betting use $A="diag"(M w)^(-1) M "diag"(w)$ for known parent weights. This local experiment excludes extra information from later actions or labels. See the mathematical supplement for the random-design argument and its limits.
-
-#pagebreak()
-= Experimental design
-We use two-player Leduc in OpenSpiel [1] with suit isomorphism. The continuation policy is the average of 1,000 counterfactual regret minimization iterations [2] mixed with 5% uniform random play. The four library models are uniform, call-biased, raise-biased and the continuation itself. When legal, a biased action receives an additional 0.7 probability on top of the 0.3 uniform component. When unavailable, all actions are equally likely.
-
-For each opponent we sample 128 independent batches of 256 hands alternating seats. A uniform prior over library models yields a maximum a posteriori (MAP) choice by maximizing visible-hand likelihood. We sum over compatible opponent cards after folds and condition on the revealed card at showdown. The player's own action probabilities cancel. The selected model remains fixed within the evaluation of a batch.
-
-== Four simulator interventions
-At information set $I$, let $b$ be the true distribution of hidden histories and $pi$ the opponent's true response policy. Cell $i j$ uses the fitted posterior if $i=1$ and fitted responses if $j=1$. The mixed cells are diagnostic interventions. All cells use the same exact true action values $Q(I,a)$ under the fixed continuation. We integrate over hidden histories before maximizing.
-
-Let $A_(i j,N)$ be the selected action. Regret $R_(i j)(N)$ averages $max_a Q(I,a) - Q(I,A_(i j,N))$ over sampling randomness and the reference reach distribution against the true opponent. Normalize reach within each seat and then average seats. Each history receives equal weight within opponent. We average opponents within family and weight families equally. The primary contrast is
-$ D_(i j) = R_(i j)(384) - R_(i j)(24), quad H = D_(11) - D_(00). $
-Positive $H$ means attenuation. Average deterioration under the fitted model requires $D_(11)>0$. The belief contribution is $D_(10)-D_(00)$, the response contribution is $D_(01)-D_(00)$, and their interaction is $D_(11)-D_(10)-D_(01)+D_(00)$.
-
-== Integrating the finite sampling law
-Each root has $k in {2,3}$ legal actions. Budgets 24, 96 and 384 permit exactly $N/k$ independent samples per action. For each action $a$, convolving its integer payoff mass function $N/k$ times gives the distribution $p_a$ of its sample sum. Write $G_b (s)$ for the probability that action $b$ has sum strictly below $s$. The probability of choosing $a$ under uniform tie breaking is
-$ sum_s p_a (s) integral_0^1 product_(b != a) (G_b (s) + t p_b (s)) dif t. $
-Expanding the product, a term with $j$ tied rivals gets weight $integral_0^1 t^j dif t = 1/(j+1)$. This identity includes all ties. It computes a finite-budget expectation even when exact greedy action rankings differ. The evaluation cost of this calculation is separate from the planner's nominal budget.
-
-#pagebreak()
-= Development results
-Three development families comprise two CFR temperature variants (0.5 and 2), external-sampling MCCFR [3] after 10,000 iterations with seed 1, and a hand-written policy. We also test a fold-biased opponent and two matched controls. Out-of-library policies include 5% legal-uniform smoothing.
-
-#let colors = (teal, rgb("536f9e"), rgb("95701d"), red)
-#let cells = ("00", "10", "01", "11")
-#let descriptions = ("True", "Fitted belief", "Fitted response", "Both fitted")
-#let xpos(j) = (34 + 131*j) * 1pt
-#let ypos(r) = (133 - 400*r) * 1pt
-#align(center, block(width: 432pt, height: 157pt)[
-  #for j in range(4) {
-    let y = ypos(j / 10)
-    place(top + left, dx: 7pt, dy: y - 4pt, label(fmt(j/10, digits: 1)))
-    place(top + left, line(start: (xpos(0),y), end: (xpos(2),y), stroke: 0.5pt + rgb("c9d7db")))
+#let plot(alg,key,title,cap) = block(width: 210pt,height: 111pt)[
+  #let xx(i) = (22 + 18.5*calc.log(search.budgets.at(i)/24,base:2))*1pt
+  #let yy(x) = (89 - 69*x/cap)*1pt
+  #place(top+left,dx:22pt,text(size:9pt,weight:"bold",fill:ink,title))
+  #for v in (0,cap/2,cap) {
+    place(top+left,line(start:(xx(0),yy(v)),end:(xx(7),yy(v)),stroke:.45pt+rgb("bfcfd8")))
+    place(top+left,dy:yy(v)-4pt,text(size:7.5pt,str(v)))
   }
-  #for (j, n) in (24, 96, 384).enumerate() {
-    place(top + left, dx: xpos(j) - 6pt, dy: 140pt, label(str(n)))
-  }
-  #for (i, c) in cells.enumerate() {
-    let ys = (24,96,384).map(n => ypos(scores.at("R" + c + "_" + str(n))))
-    for j in range(2) {
-      place(top + left, line(start: (xpos(j),ys.at(j)), end: (xpos(j+1),ys.at(j+1)), stroke: 1.6pt + colors.at(i)))
-    }
-    for j in range(3) {
-      place(top + left, dx: xpos(j) - 2.6pt, dy: ys.at(j) - 2.6pt, circle(radius: 2.6pt, fill: colors.at(i)))
-    }
-    place(top + left, dx: 305pt, dy: ys.last() - 4pt, text(size: 9pt, fill: colors.at(i), c + "  " + descriptions.at(i)))
-  }
-])
-#note[*Figure 1.* Expected regret in chips per decision versus root budget on a base-four log scale. The family weights are one third each. The true simulator and the fitted simulator both benefit from more samples.]
-
-#let names = ("cfr_temp_0.5", "cfr_temp_2.0", "dev_mccfr_1", "dev_handcrafted_v1", "dev_fold_biased", "call_biased", "raise_biased")
-#let labels = ("CFR, 0.5", "CFR, 2.0", "MCCFR", "Hand-written", "Fold stress", "Call control", "Raise control")
-#let fields = ("D11", "belief", "response", "interaction", "H")
-#let row(name, data) = (name,) + fields.map(k => fmt(data.at(k)))
-#text(size: 10pt)[#table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right),
-  [Opponent], [$D_(11)$], [Belief], [Response], [Interaction], [$H$],
-  ..names.enumerate().map(pair => row(labels.at(pair.first()), run.opponents.at(pair.last()).scores)).flatten(),
-  ..row([*Family mean*], scores))]
-#note[*Table 1.* Change from 24 to 384 and its decomposition. The family mean uses the first four rows. Displayed contributions may differ from their sum by rounding.]
-
-The family-weighted gap of #fmt(scores.H) represents #fmt(-100*scores.H/scores.D00, digits: 1)% of the true simulator's gain. Removing the hand-written family reduced the gap to #fmt(panel.leave_one_family_out.handwritten.H) and brought the belief and response contributions within 0.001 chips of each other.
-
-The fold-biased opponent and the fitted uniform model both ignore card strength, so their actions leave the card posterior unchanged. The response term explains the entire negative gap. Despite the steeper improvement, fitted regret at 384 was 0.3451 versus 0.0122 under truth.
-
-== Local losses within an average gain
-We split conditional expected changes by sign at each information set and model before averaging. In this exploratory analysis, increases above $10^(-10)$ accounted for #fmt(100*fit-local.harm_mass, digits: 2)% of reference reach under the fitted simulator and #fmt(100*true-local.harm_mass, digits: 2)% under truth. For the fitted simulator, gross increases of #fmt(fit-local.gross_harm) and decreases of #fmt(fit-local.gross_benefit) chips per decision yielded a net improvement of #fmt(-scores.D11).
-
-#pagebreak()
-= Robustness and interpretation
-== Variation across fitted histories
-Two of the 512 main-panel batches selected a different library model from the other batches for the same opponent. For fixed opponent $o$, let $L_o$ denote the range of $H$ across all library models. A weighted Hoeffding bound [4] gives a conservative two-sided 95% interval with half-width
-$ sqrt((ln 40)/2 sum_o (w_o^2 L_o^2)/128), $
-where $w_o$ is the opponent's family-adjusted weight. The resulting interval is [#fmt(panel.H_hoeffding_95.first()), #fmt(panel.H_hoeffding_95.last())]. It quantifies history variation for the fixed panel. Development opponents were inspected during method design.
-
-Every one of the sixteen main-panel opponent–model combinations had positive $H$. Even selecting the minimum separately for each opponent gives a family-weighted gap of #fmt(panel.H_single_model_bounds.first()). This constrains the explanation. A different history-based selector restricted to the same four models cannot reverse the sign while keeping one model per batch. The calculation does not cover state-dependent switching or policies updated outside the library.
-
-== Replanning during play
-For each fitted history we sampled 64 deals with the player in each seat. The four methods shared deals and separate streams of uniforms for opponent and player actions. Each decision drew from its integrated choice distribution. A second calculation evaluated the induced behavioral policies over the entire game tree. The estimates below concern full-hand play. The nominal 96-sample budget allows 576 samples per hand, and neither seat had more than four decisions.
-
-#let methods = ("0", "24", "96", "384")
-#text(size: 10pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Chips per hand], [Reference], [24], [96], [384],
-  [Seat-paired sample], ..methods.map(m => fmt(scores.at("chips_" + m))),
-  [Full-tree expectation], ..methods.map(m => fmt(scores.at("expected_chips_" + m))))]
-#note[*Table 2.* Each method attempted 114,688 hands across all seven opponents. The table reports the same family weighting as Figure 1, using 65,536 hands per method.]
-
-Increasing the fitted planner's budget improved paired returns by #fmt(scores.chips_change) chips per hand. Its full-tree expected improvement was #fmt(scores.expected_chips_change). The expected return at 96 remained below the reference return on this panel. The change in returns cannot be inferred by scaling the root contrast, since replanning changes subsequent actions and the reach distribution.
-
-== Numerical checks
-An independent terminal-path calculation reconstructed the distributions used by the recursive solver. Across nine distinct policies it checked visible-history probabilities, hidden-card beliefs, reach, action values and payoff distributions. The largest absolute discrepancy was $5.33 times 10^(-15)$. All 90 information sets without a subsequent opponent decision had identical payoff distributions in cells 00 and 01. Both implementations share the OpenSpiel rules and policy tables.
-
-#pagebreak()
-= When prediction and decisions disagree
-We revisited the original eight public opponents in a separate exploratory analysis. The panel shares both CFR variants and the hand-written opponent with Section 3. It replaces MCCFR seed 1 with seeds 101–105. Here we fix the population likelihood winner, allowing us to vary simulation budget independently of the history length.
-
-== Posterior concentration under misspecification
-*Proposition 1 (finite-library specialization of misspecified Bayes [15]).* Let $P_s$ and $P_(s,m)$ denote the true and candidate distributions of a visible hand in seat $s$ under the same fixed reference player. Suppose hands are independent, seats alternate, the finite library has positive priors and all distributions have common finite support within each seat. Write $K_m = 1/2 sum_(s=0)^1 D_("KL")(P_s || P_(s,m))$. If $u$ uniquely minimizes $K_m$, then the posterior mass on $u$ tends to one almost surely.
-
-*Proof.* For each $m != u$, log posterior odds of $m$ against $u$ equal log prior odds plus the sum of visible log likelihood ratios. Own action probabilities cancel. Applying the strong law within each seat and dividing by the total hand count gives limit $K_u - K_m < 0$. Each odds ratio vanishes, and the library is finite. #h(1fr) $square$
-
-We aggregated terminal paths into 792 visible records per seat, summing over hidden cards on folds. Against the hand-written opponent the log odds against the nearest rival grow in favor of uniform at #fmt(hand.visible_KL_nats_per_hand.self_ref - hand.visible_KL_nats_per_hand.uniform, digits: 6) nats per hand asymptotically. The result concerns a fixed observation policy. It need not hold for histories collected by the replanning player.
-
-#let model-names = ("uniform", "call_biased", "raise_biased", "self_ref", "slack_mix")
-#let model-labels = ("Uniform", "Call-biased", "Raise-biased", "Reference", "Row mixture")
-#text(size: 10pt)[#table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right),
-  [Simulator], [Visible KL], [$R_(24)$], [$R_(96)$], [$R_(384)$], [$R_infinity$],
-  ..model-names.enumerate().map(pair => {
-    let m = pair.last()
-    (model-labels.at(pair.first()), fmt(hand.visible_KL_nats_per_hand.at(m)),
-      ..("24", "96", "384").map(n => fmt(hand.finite_regret.at(m).at(n))), fmt(hand.greedy_regret.at(m)))
-  }).flatten())]
-#note[*Table 3.* Hand-written opponent. KL is in nats per visible hand. Regret is in chips per decision. The last row averages the four policy rows at each information set and only enters an expanded library.]
-
-Uniform won all eight original 256-hand batches. Its largest residual posterior mass on the other three models was $8.49 times 10^(-33)$ or less. It had the greatest greedy regret. Adding the row mixture narrowed the population KL gap to #fmt(hand.visible_KL_nats_per_hand.slack_mix - hand.visible_KL_nats_per_hand.uniform, digits: 6) and changed one batch winner. For each of the seven other opponents, the reference minimized both KL and greedy regret in the original library.
-
-#pagebreak()
-= Why finite simulation can help
-*Proposition 2.* At each root $I$ let $g_I$ be the unique action maximizing the model mean and let $d_(I a) = Q(I,a) - Q(I,g_I)$ use true action values. Let $p_N (a | I)$ be the finite-budget choice probability and $w_I$ the normalized true reach. Define
-$ G_N = sum_(I,a) w_I p_N (a | I) max(d_(I a),0), quad L_N = sum_(I,a) w_I p_N (a | I) max(-d_(I a),0). $
-Then $R_N - R_infinity = L_N - G_N$. A finite budget beats the limit exactly when the expected gains from deviating from the model maximizer exceed the expected losses.
-
-*Proof.* With bounded independent samples per action, sample means converge almost surely to model means. Strict gaps and finitely many actions imply eventual selection of $g_I$ along increasing equal allocations. Bounded convergence gives the greedy risk limit. Subtracting the two risks cancels the best true value at every root. Splitting the remaining differences by sign gives the identity. #h(1fr) $square$
-
-The smallest uniform-model gap was #fmt(likelihood.minimum_model_Q_gap.uniform, digits: 6) chips. At 768, beneficial deviations outweighed harmful ones by #fmt(curve.infinity.root_regret - curve.at("768").root_regret) chips per decision. Beyond this point both terms shrank on our grid, with the gains falling faster in absolute terms. The identity uses oracle quantities for diagnosis.
-
-We computed the extended grid by zero-padded FFT convolution on each payoff lattice. At the three original budgets, the largest choice-probability discrepancy from direct convolution was below $8.1 times 10^(-14)$. The largest mass correction across the grid was below $1.5 times 10^(-11)$.
-
-#let budgets = extension.budgets.map(n => str(n)) + ("infinity",)
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Root budget], [Gain $G_N$], [Loss $L_N$], [Regret], [Chips per hand],
-  ..budgets.map(n => {
-    let r = curve.at(n)
-    (if n == "infinity" { [Greedy limit] } else { n }, fmt(r.gain_vs_greedy), fmt(r.loss_vs_greedy), fmt(r.root_regret), fmt(r.closed_loop_chips))
-  }).flatten())]
-#note[*Table 4.* Uniform simulator against the hand-written opponent. The last column integrates repeated planning with fresh samples at each decision. The best observed budget is specific to this exploratory grid.]
-
-The other opponents illustrate two boundaries. With CFR temperature 0.5, regret rose slightly from 0.15514 at 768 to 0.15590 at 3,072 despite agreement of the KL and greedy winners. Against MCCFR seed 101, regret fell from 0.12008 at 1,536 to 0.11010 at 12,288 while returns fell from −0.04256 to −0.05181 chips per hand. The two metrics use different reach distributions and continuations.
-
-#pagebreak()
-= Sensitivity to opponent mixtures
-We let a hidden type be drawn independently at the start of each hand and held fixed until the hand ends. The type distribution is the same for both seats. This creates a family of related opponents using the eight previously examined policies. The planner receives no type label. We fix the uniform simulator and check the condition for it to remain the unique population likelihood winner.
-
-*Proposition 3.* Consider the convex hull of the hand-written policy as a pure type and seven distributions assigning fraction $f$ to one other type and $1-f$ to the hand-written type. Visible KL differences and expected closed-loop payoff differences for fixed planners are affine in the mixture. For two fixed choice laws $p$ and $q$, let $A_s$ be the unnormalized seat regret difference and $B_s > 0$ the total reference reach in seat $s$. Both are affine in type weights, and the normalized risk difference is
-$ R(p) - R(q) = (A_0 B_1 + A_1 B_0)/(2 B_0 B_1). $
-For vertices $i,j$, define $C_(i j) = A_(0 i) B_(1 j) + A_(1 i) B_(0 j)$ and $E_(i j) = 2 B_(0 i) B_(1 j)$. A lower bound throughout the hull is
-$ min_(i,j) (C_(i j) + C_(j i))/(E_(i j) + E_(j i)). $
-
-*Proof.* The true entropy cancels in a KL difference, leaving the expectation of a fixed log ratio. Conditioning on type gives linearity for this expectation and for full-hand returns. In the root contrast, the best true value cancels. Multiplying the conditional action value by reach gives an unconditional weighted payoff for forcing that action, so its numerator also mixes linearly. Expand the displayed ratio using vertex weights $lambda_i$. Average the expansion with its transpose. Over all ordered pairs, the result is a weighted average of the symmetrized ratios with weights proportional to $lambda_i lambda_j (E_(i j)+E_(j i))$. #h(1fr) $square$
-
-== A region of simultaneous reversals
-At $f=0.39$ the smallest KL advantage over a rival was #fmt(bounds.KL_self_ref_minus_uniform, digits: 6) nats per hand. Uniform had at least 0.0481 more greedy regret than each rival. Increasing its budget from 768 to 12,288 raised root regret by at least 0.0243 chips per decision and reduced expected return by at least 0.0477 chips per hand. The greedy limit exceeded the 768-sample risk by at least 0.0345. These conservative decimal bounds use floating-point enumeration.
-
-At 40% weight on CFR temperature 0.5, reference overtook uniform by #fmt(-mixtures.next_percent_bounds.KL_self_ref_minus_uniform, digits: 6) nats per hand. This boundary depends on the library and the available perturbations. All mixtures share the original policies, so they supply sensitivity evidence only. Resampling a type at each action would change the distribution of histories.
-
-#pagebreak()
-= Adaptive allocation and model selection
-#let ucb = json("../results/ucb_sensitivity_2026-12-13.json")
-#assert(ucb.status == "DEVELOPMENT_ONLY")
-We checked whether the development result depends on dividing samples equally. Our exploratory Root-UCB1 variant draws once per action, then maximizes the empirical mean normalized from $[-13,13]$ to $[0,1]$ plus $0.5 sqrt(ln(t)/n_a)$, with $n_a$ the current count. At each budget it recommends the largest empirical mean. A single random permutation resolves ties throughout each repetition. We condition on the rehearsal's empirical MAP frequencies, using 256 independent repetitions per information set and selected model, with paired uniforms across cells.
-
-The family-weighted contrast was #fmt(ucb.panel.H) chips per decision (Monte Carlo standard error #fmt(ucb.panel.H_mc_se)). The fold-biased contrast was #fmt(ucb.opponents.dev_fold_biased.H). The main-panel result is consistent in direction with equal allocation. For the softer CFR opponent alone, the estimate of #fmt(ucb.opponents.at("cfr_temp_2.0").H) was only about 1.45 simulation standard errors from zero. This check isolates adaptive root allocation. It leaves search depth and the continuation policy fixed.
-
-== Can logged outcomes select a better model?
-#let selector = json("../results/value_selector_2026-12-13.json")
-#assert(selector.status == "DEVELOPMENT_ONLY" and not selector.sealed_opponents_touched)
-We used the same 128 batches per opponent as in Section 3. For each budget and library model, we precomputed the root action distribution $p$ using only the model and reference player. Given a logged information set $I$, own action $a$, known reference propensity $b(a | I)$ and final return $Y$, we scored a single deviation using the doubly robust estimator [14]
-$ sum_x p(x | I) V(I,x) + (p(a | I))/(b(a | I)) (Y - V(I,a)). $
-Here $V$ is the action value under reference self-play. The propensity correction recovers the conditional value of the candidate decision followed by reference play. We averaged over decisions within seat, then over seats, and selected the highest-scoring simulator per batch. The random decision denominator and maximization can introduce finite-sample bias. The score targets a single decision, while the evaluation also measures repeated planning.
-
-#let selection-row(n, method) = {
-  let data = selector.results.at(n)
-  (n, method, fmt(data.panel.risk.at(method)), fmt(data.panel.chips.at(method)), fmt(data.opponents.dev_handcrafted_v1.risk.at(method)))
-}
-#text(size: 9.5pt)[#table(columns: (auto, 1fr, auto, auto, auto), align: (left, left, right, right, right),
-  [Budget], [Selector], [Panel regret], [Panel chips/hand], [Hand-written regret],
-  ..selection-row("96", "MAP"), ..selection-row("96", "DR"),
-  ..selection-row("384", "MAP"), ..selection-row("384", "DR"))]
-#note[*Table 5.* History-only selection. DR denotes the doubly robust score. Evaluation integrates choice noise and whole-hand play. Nominal rollout counts match. Precomputing the library tables and baseline cost an additional #fmt(selector.precomputation_cpu_seconds, digits: 2) CPU seconds in the development implementation.]
-
-At both budgets DR improved on MAP against the hand-written opponent but raised regret for the other six, including both matched controls. Fixed call-biased simulation had lower panel regret than either selector at both budgets.
-
-#let guard = json("../results/switch_pilot_2026-12-13.json")
-#assert(guard.status == "DEVELOPMENT_ONLY" and not guard.sealed_opponents_touched)
-#let high = guard.results.at("384").panel.risk
-We then reused the batches to switch only when the estimated DR advantage over MAP exceeded two standard errors. We linearized each seat’s ratio of score to decision count, clustering by hand. This is a heuristic after selection. At 384, panel regret was #fmt(high.guarded) versus #fmt(high.random) for randomly accepting the same number of proposed switches within each opponent. Both matched controls deteriorated relative to MAP. The small gain on reused histories warrants independent testing before deployment.
-
-#pagebreak()
-= Selecting a budget from visible play
-#let allocation = json("../results/budget_selector_2026-12-13.json")
-#let comparison = json("../results/budget_comparison_2026-12-13.json")
-#for data in (allocation, comparison) {
-  assert(data.status == "DEVELOPMENT_ONLY" and not data.sealed_opponents_touched)
-}
-We used fresh histories for the seven development opponents, with 128 batches of 256 hands each. Within each batch we fitted MAP and compared two action distributions under that model. The rule selects 768 samples when the estimated advantage over 12,288 samples is positive, using the paired difference of the scores in Section 8.1. Otherwise it selects 12,288. It sets a single budget before play and uses that budget at every decision. The two options were chosen after viewing the curve in Table 4.
-
-== Matching expected root samples
-The low budget was chosen in #fmt(100*allocation.panel_fraction_low, digits: 2)% of batches by family weight. This corresponds to a mean of 6,003 nominal samples per decision. A random rule selects the low budget with that probability independently of history. A second comparator selects 6,000 or 6,006 with equal probability, allowing equal allocation at both two- and three-action roots. Both comparisons draw once per batch. We integrate over these draws.
-
-#let alloc = allocation.panel
-#let near-r = comparison.panel.root_regret.near_constant
-#let near-c = comparison.panel.closed_loop_chips.near_constant
-#let alloc-row(name, cost, key) = (name, cost, fmt(alloc.root_regret.at(key), digits: 5), fmt(alloc.closed_loop_chips.at(key), digits: 5))
-#text(size: 10pt)[#table(columns: (1fr, auto, auto, auto), align: (left, right, right, right),
-  [Budget rule], [Mean samples], [Root regret], [Chips per hand],
-  ..alloc-row("Fixed low", "768", "low"), ..alloc-row("Fixed high", "12,288", "high"),
-  ..alloc-row("Random endpoints", "6,003", "random"),
-  [Near constant], [6,003], fmt(near-r.mean, digits: 5), fmt(near-c.mean, digits: 5),
-  ..alloc-row("History-based", "6,003", "selected"))]
-#note[*Table 6.* Development families weighted as in Table 1. The three matched rules have equal average nominal root counts on this sample. Whole-hand costs depend on how often the planner acts. Precomputing the full library grid and reference values took #fmt(allocation.precomputation_cpu_seconds, digits: 2) CPU seconds.]
-
-Relative to near-constant allocation, the history rule reduced regret by #fmt(-near-r.selected_minus_comparator, digits: 5) chips per decision and increased return by #fmt(near-c.selected_minus_comparator, digits: 5) chips per hand. The paired 95% percentile interval for the signed regret difference was [#fmt(near-r.percentile_95.first(), digits: 5), #fmt(near-r.percentile_95.last(), digits: 5)]. We resampled batches within each opponent 10,000 times, holding the near-constant comparator fixed. This interval covers history variation on the inspected panel. It excludes the choice of budgets and opponents.
-
-The root improvement was about 1% against the stronger matched baseline. The method uses model-specific action distributions precomputed by enumerating the small game. Its practicality in larger games and any advantage at equal wall time remain open.
-
-#pagebreak()
-= Exploratory transfer checks
-#let tree = json("../results/tree_pilot_2026-12-13.json")
-#let dice = json("../results/dice_transfer_2026-12-13.json")
-#for data in (tree, dice) {
-  assert(data.status == "DEVELOPMENT_ONLY" and not data.sealed_opponents_touched)
-}
-== Planning beyond the root
-We sampled a hidden history from the root posterior for each simulation and used UCT at subsequent player information sets. Each search shared visit counts across hidden histories with the same player information. Opponent and chance moves were sampled. On the first unexpanded player node we initialized counts, selected an unvisited action and followed the reference policy thereafter. Selection used the same exploration constant and payoff scale as Root-UCB1, with randomized action priority per node. Each root recommendation maximized the empirical mean. We scored it against the original fixed-continuation action values, even though tree search adapts the simulated continuation.
-
-#let th = tree.opponents.dev_handcrafted_v1
-#let uh = ucb.opponents.dev_handcrafted_v1
-#text(size: 10pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Planner], [Fitted 24], [Fitted 384], [$H$], [MC s.e.],
-  [Flat MC], fmt(curve.at("24").root_regret), fmt(curve.at("384").root_regret), fmt(run.opponents.dev_handcrafted_v1.scores.H), [Integrated],
-  [Root-UCB1], fmt(uh.R11.first()), fmt(uh.R11.last()), fmt(uh.H), fmt(uh.H_mc_se),
-  [Tree UCT], fmt(th.R11.first()), fmt(th.R11.last()), fmt(th.H), fmt(th.H_mc_se))]
-#note[*Table 7.* Hand-written opponent. The standard errors describe simulation variation for the contrast. Tree UCT used 32 repetitions per root, including #th.counts_00_11.last().below_root_uct_decisions fitted search decisions below the root in total.]
-
-The matched call-biased control yielded zero contrast. This pilot motivated a separate larger-budget experiment with new streams and paired whole-hand evaluation (Section 11).
-
-== A different information structure
-In two-player OpenSpiel Liar’s Dice with one three-sided die each, we assumed both dice were revealed after every challenge. A chain-rule calculation sums the opponent’s action KL weighted by its reference-play reach to select the population model. We used uniform play, challenge bias, minimum legal action bias and reference play. The biased rules use the same 0.70 preference weight as in Leduc. CFR and MCCFR use the iteration counts and smoothing of Section 3. We included forced moves among 192 information sets. Each action has binary payoffs, so we compared binomial win counts with uniform ties for one to six actions.
-
-From 60 to 960 rollouts the fitted regret fell for all opponents. The gaps $H$ were #fmt(dice.opponents.at("cfr_temp_0.5").H, digits: 5) and #fmt(dice.opponents.at("cfr_temp_2.0").H, digits: 5) for CFR temperatures 0.5 and 2, and #fmt(dice.opponents.mccfr_1.H, digits: 5) for MCCFR seed 1. The matched challenge control gave zero. With different observations, action counts, budgets and payoff scale, this pilot tests the analysis procedure and provides no consistent direction across games.
-
-#pagebreak()
-= Large budgets in adaptive search
-We chose the 768 to 12,288 comparison after inspecting Flat MC and before running this extension. We kept the hand-written opponent and uniform fit. For each searcher and cell, #search.repeats independent repetitions produced complete action tables at eight checkpoints. Each root had its own random stream with a common prefix across budgets and the same starting seed across cells and searchers. We integrated returns over both seats, deals and opponent actions. An information set occurs at most once in a hand, so independent row draws reproduce fresh search in expectation.
-
-#let fitted(alg) = search.results.at(alg).at("11").metrics
-#let f5(x) = fmt(x, digits: 5)
-#let ci(a) = "[" + f5(a.first()) + ", " + f5(a.last()) + "]"
-#let effect-row(alg, name, endpoint, label) = {
-  let m = fitted(alg).at(endpoint)
-  (name, label, f5(m.delta), f5(m.mc_se), ci(m.interval))
-}
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, left, right, right, right),
-  [Planner], [Outcome], [Change], [MC s.e.], [Adjusted interval],
-  [Flat MC], [Regret], f5(curve.at("12288").root_regret - curve.at("768").root_regret), [Integrated], [—],
-  [Flat MC], [Return], f5(curve.at("12288").closed_loop_chips - curve.at("768").closed_loop_chips), [Integrated], [—],
-  ..effect-row("root", "Root-UCB1", "regret", "Regret"), ..effect-row("root", "Root-UCB1", "chips", "Return"),
-  ..effect-row("tree", "Tree UCT", "regret", "Regret"), ..effect-row("tree", "Tree UCT", "chips", "Return"))]
-#note[*Table 8.* High minus low under the fitted simulator. Regret is in chips per reference decision, return in chips per hand. Paired two-sided $t$ intervals use 511 degrees of freedom and a Bonferroni correction over the four simulated contrasts for approximate 95% joint coverage of search noise.]
-
-Returns declined for all three planners. For Root-UCB1 the interval for regret also supports deterioration. The UCT regret interval spans zero. UCT adapts its simulated continuation during search, whereas the regret criterion still scores a single decision followed by reference play.
-
-== What changes when only one component is fitted?
-#let delta(alg, c, key) = f5(search.results.at(alg).at(c).metrics.at(key).delta)
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Simulator], [UCB regret], [UCB return], [UCT regret], [UCT return],
-  ..cells.enumerate().map(pair => {
-    let c = pair.last()
-    (c + "  " + descriptions.at(pair.first()), ..("root", "tree").map(alg => (delta(alg,c,"regret"), delta(alg,c,"chips"))).flatten())
-  }).flatten())]
-#note[*Table 9.* Same endpoints by cell. The mixed cells are descriptive. With this opponent, replacing both components reversed the sign of the return change relative to each single substitution.]
-
-For fitted UCT the largest observed mean return among these eight budgets was #f5(fitted("tree").chips.means.at(5)) at 3,072. Increasing only the budget from 768 to 3,072 thus gave a different answer from the planned endpoint contrast. The archive provides the complete curves. Terminal-path projection checked all 32,768 adaptive policy tables against the recursive evaluation. The maximum discrepancy in the checked statistics was $1.22 times 10^(-15)$.
-
-#let budget-plot(alg, key, title, ceiling) = block(width: 108pt, height: 91pt)[
-  #let xx(j) = (14 + 9 * calc.log(search.budgets.at(j)/24, base: 2)) * 1pt
-  #let yy(v) = (72 - 52*v/ceiling) * 1pt
-  #place(top + left, dx: 14pt, dy: 1pt, text(size: 8.5pt, weight: "bold", fill: ink, title))
-  #for y in (0, ceiling/2, ceiling) {
-    place(top + left, line(start: (xx(0), yy(y)), end: (xx(7), yy(y)), stroke: .4pt + rgb("c9d7db")))
-    if y != ceiling/2 { place(top + left, dy: yy(y)-3pt, text(size: 7pt, str(y))) }
-  }
-  #for j in (0,3,7) {
-    place(top + left, dx: xx(j)-5pt, dy: 76pt, text(size: 7pt, str(search.budgets.at(j))))
-  }
+  #for i in (0,1,2,3,5,7) { place(top+left,dx:xx(i)-6pt,dy:94pt,text(size:7.5pt,str(search.budgets.at(i)))) }
   #for (j,c) in cells.enumerate() {
-    let a = search.results.at(alg).at(c).metrics.at(key).means
-    for i in range(7) {
-      place(top + left, line(start: (xx(i),yy(a.at(i))), end: (xx(i+1),yy(a.at(i+1))), stroke: 1.1pt + colors.at(j)))
-    }
-    for i in range(8) {
-      place(top + left, dx: xx(i)-1.4pt, dy: yy(a.at(i))-1.4pt, circle(radius: 1.4pt, fill: colors.at(j)))
-    }
+    let v = search.results.at(alg).at(c).metrics.at(key).means
+    for i in range(7) { place(top+left,line(start:(xx(i),yy(v.at(i))),end:(xx(i+1),yy(v.at(i+1))),stroke:1.25pt+colors.at(j))) }
+    for i in range(8) { place(top+left,dx:xx(i)-1.55pt,dy:yy(v.at(i))-1.55pt,circle(radius:1.55pt,fill:colors.at(j))) }
   }
 ]
-#align(center, grid(columns: 4, gutter: 4pt,
-  budget-plot("root", "regret", "Root-UCB1 regret", .5), budget-plot("tree", "regret", "UCT regret", .5),
-  budget-plot("root", "chips", "Root-UCB1 return", 1.2), budget-plot("tree", "chips", "UCT return", 1.2)))
-#align(center)[#for (i,c) in cells.enumerate() {
-  text(size: 8.5pt, weight: "bold", fill: colors.at(i), c + "  " + descriptions.at(i))
-  if i < 3 { h(12pt) }
+#align(center,grid(columns:2,gutter:6pt,
+  plot("root","regret","Root-UCB1   /   regret per decision",.5),plot("tree","regret","UCT   /   regret per decision",.5),
+  plot("root","chips","Root-UCB1   /   chips per hand",1.2),plot("tree","chips","UCT   /   chips per hand",1.2)))
+#align(center)[#for (i,v) in ("00   True", "10   Fitted belief", "01   Fitted response", "11   Both fitted").enumerate() {
+  text(size:9pt,weight:"bold",fill:colors.at(i),v)
+  if i < 3 { h(15pt) }
 }]
-#note[*Figure 2.* Hand-written opponent. Mean outcomes across eight root budgets on a log scale.]
+#note[*Figure 2.* Hand-written opponent. The horizontal axis gives root samples on a log scale. Each point averages #search.repeats searches per information set. The eight budgets share a search prefix.]
+
+#let metric(alg,k) = search.results.at(alg).at("11").metrics.at(k)
+#let changes(alg) = cells.map(c => plus(search.results.at(alg).at(c).metrics.chips.delta))
+#let flat-d = curve.at("12288").root_regret - curve.at("768").root_regret
+#tab(6,[Planner],[ΔV 00],[ΔV 10],[ΔV 01],[ΔV 11],[ΔR 11],
+  [Flat MC], ..cells.map(c => plus(crossed.opponents.dev_handcrafted_v1.cells.at(c).reference.delta)),plus(flat-d),
+  [Root-UCB1], ..changes("root"),plus(metric("root","regret").delta),
+  [UCT], ..changes("tree"),plus(metric("tree","regret").delta))
+#note[*Table 7.* Changes from 768 to 12,288. We integrate terminal paths for each sampled policy. The independent row draws have the expectation of fresh search because each row occurs at most once per hand.]
+
+All three lose chips only in 11. Paired Bonferroni-adjusted intervals for fitted return are #ci(metric("root","chips").interval) for Root-UCB1 and #ci(metric("tree","chips").interval) for UCT. The corresponding regret intervals are #ci(metric("root","regret").interval) and #ci(metric("tree","regret").interval). The latter spans zero. Approximate 95% joint coverage concerns search noise in these four contrasts only.
 
 #pagebreak()
-= Allocating search by betting round
-We crossed low (L, 768) and high (H, 12,288) budgets post hoc. HL uses H at every first-round decision and L at every second-round decision. We reused fitted recommendations from Section 11, always simulating a uniform opponent. Costs sum the samples spent at visited decisions and average over hands, seats and searches.
+== Separating a wrong opponent from a wrong continuation
+Even a correct simulator can lose chips as its budget increases. Against uniform play, let $l,h$ denote low- and high-budget execution laws and $d_x (I)$ unnormalized reach under $x$. With equal seat averaging understood, define
+$ F(x,y)=sum_I d_x (I) sum_a (h(a|I)-l(a|I)) Q_y (I,a). $
+Replacing decisions in chronological order gives $Delta V=F(h,l)$. Each replacement has the high prefix and low suffix. Perfect recall makes the player’s prefix factor common within the information set. Insert $F(rho,rho)$ and $F(h,rho)$ to distinguish the initial gain, changed reach, and the effect of actually continuing with $l$.
 
-#let schedules = rounds.order
-#let schedule-row(name, opp, alg) = (name, ..schedules.map(s => f5(rounds.opponents.at(opp).at(alg).schedules.at(s).chips.mean)))
-#let hc = rounds.opponents.handcrafted.tree
-#let fee(s) = hc.schedules.at(s).expected_rollouts.mean
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Opponent and planner], ..schedules,
-  ..schedule-row("Hand-written, Flat MC", "handcrafted", "flat"),
-  ..schedule-row("Hand-written, Root-UCB1", "handcrafted", "root"),
-  ..schedule-row("Hand-written, UCT", "handcrafted", "tree"),
-  ..schedule-row("Fold stress, UCT", "fold_stress", "tree"),
-  ..schedule-row("Uniform, UCT", "uniform", "tree"),
-  [Hand-written, UCT samples], ..schedules.map(s => str(int(calc.round(fee(s))))))]
-#note[*Table 10.* Chips per hand, with expected simulations per hand in the last row. Opponents affect evaluation and visits. The uniform simulator is correct in the uniform control.]
+#let original = evidence.replanning.scores.reference
+#let aligned = evidence.replanning.scores.aligned
+#let parts(name,r) = (name, ..("reference_gain","reach_shift","continuation_shift","sum").map(k => plus(r.decomposition.at(k))))
+#tab(5,[Simulation],[Reference],[Reach shift],[Suffix shift],[ΔV],..parts("Reference",original),..parts("Aligned",aligned))
+#note[*Table 8.* Uniform opponent and uniform simulator, Flat MC. Each entry is in chips per hand. The reference term uses raw reach. Regret in Table 3 normalizes within seats.]
 
-Against the hand-written policy, switching from LL to HL increased UCT return by #f5(hc.effects.first_at_low_second.mean) (paired MC s.e. #f5(hc.effects.first_at_low_second.mc_se)). Switching from HL to HH then lost #f5(-hc.effects.second_at_high_first.mean) (s.e. #f5(hc.effects.second_at_high_first.mc_se)). HL saved #fmt(100*(1-fee("HL")/fee("HH")),digits: 2)% of HH samples. HH performed best among the four UCT schedules against both other opponents.
+Here the suffix shift alone outweighs the gain under reference play. Recomputing future actions to agree with execution reverses the decline. Alignment also improves the budget slope’s sign in the matched raise control. The effect changes with a misspecified opponent.
 
-== Can visible history identify when to use HL?
-Using new streams, we generated 128 batches of 256 reference hands per opponent and 512 independent UCT tables. For each showdown we scored the opponent's win, tie or loss as 1, ½ or 0. Given our card and the board, we calculated the mean and variance of this score under a uniform draw from the four remaining cards. We summed the residuals and divided by the square root of the summed variances, using zero if the denominator vanished. A score above 2 selected HL for the batch, otherwise HH. We fixed this heuristic before drawing the new histories.
+#let cross-row(label,r,mode) = (label, ..cells.map(c => plus(r.cells.at(c).at(mode).delta)))
+#tab(5,[Opponent and suffix], ..cells,
+  ..names.slice(0,4).enumerate().map(((i,n)) => {
+    let r = crossed.opponents.at(n)
+    (..cross-row(labels.at(i)+"   R",r,"reference"), ..cross-row(labels.at(i)+"   A",r,"aligned"))
+  }).flatten(), ..cross-row("Family mean   R",crossed.panel,"reference"), ..cross-row("Family mean   A",crossed.panel,"aligned"))
+#note[*Table 9.* High minus low return with reference (R) or aligned (A) simulation. Each fit is the modal rehearsal MAP. Both endpoints use the same opponent model.]
 
-We added six variants of one policy family. Given its private card and any board, let $e$ be the expected showdown score against uniformly dealt remaining cards, ignoring betting. For fold, check or call, and raise, respectively, let $a=-1,0,1$. Legal weights were proportional to $exp(beta (2e-1) a)$ before 5% uniform smoothing, with $beta in {plus.minus 1, plus.minus 2, plus.minus 4}$. Negative slopes favor aggression with weak hands. We report these variants separately from the three known opponents.
+#let mc = crossed.opponents.dev_mccfr_1
+For MCCFR 1, the change in budget effect from alignment is #plus(mc.G.at("11")) in 11. Its matched, belief, response and interaction contributions are #plus(mc.matched), #plus(mc.belief), #plus(mc.response) and #plus(mc.interaction). The last two terms are positive for the hand-written opponent. These policy comparisons share only the sign pattern with Theorem 1. Its distributional equalities would require a separate test.
 
 #pagebreak()
-== Comparison at an expected simulation cap
-For each panel we averaged opponents equally. We gave a comparator access to the panel's mean returns and costs. It could randomize once per hand, independently of history and opponent, among constant budgets of 768, 1,536, 3,072, 6,144 and 12,288. A stronger version also admitted LH and HL. We maximized mean return subject to the rule's expected cost cap. With a single cap and probability normalization an optimum uses at most two schedules. We checked the enumeration against linear programming.
+== Where the losses occur across six public MCCFR seeds
+We repeat the factorial intervention with a common fitted reference model. Each seed supplies a different true evaluation policy from the same solver family. For the aligned 11 comparison we charge each action its signed contribution
+$ c(I,a)=1/2 d_h (I) (h(a|I)-l(a|I)) (Q_l (I,a)-max_b Q_l (I,b)). $
+Centering fixes an action-level convention and leaves the sum at $I$ unchanged. Summing over all decisions gives the exact return change. We first aggregate actions at a decision, then sum the negative parts in magnitude to obtain gross loss. Positive contributions are retained separately.
 
-#let trial = rule.opponents
-#let trials = ("handcrafted", "fold_stress", "uniform", "beta_-4", "beta_-2", "beta_-1", "beta_1", "beta_2", "beta_4")
-#let trial-labels = ("Hand-written", "Fold stress", "Uniform", "β = −4", "β = −2", "β = −1", "β = 1", "β = 2", "β = 4")
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right),
-  [Opponent], [HL batches], [HL], [HH], [Rule], [Rule samples],
-  ..trials.enumerate().map(pair => {
-    let r = trial.at(pair.last())
-    (trial-labels.at(pair.first()), str(int(r.fraction_HL*128)), f5(r.schedules.HL.first()), f5(r.schedules.HH.first()), f5(r.rule.first()), str(int(calc.round(r.rule.last()))))
-  }).flatten())]
-#note[*Table 11.* New UCT streams. The middle three columns report expected chips per hand. The last column counts simulations per hand. History generation and the statistic are additional costs.]
+#tab(8,size:8.8pt,[Seed],[A00],[A10],[A01],[A11],[Loss],[Gain],[Held],
+  ..seeds.map(s => {
+    let row = loc.rows.at(s)
+    (s,..cells.map(c => f4(local.seeds.at(s).cells.at(c).aligned.delta)), f4(row.gross_loss),f4(row.gross_gain),pct(row.held_coverage))
+  }).flatten())
+#note[*Table 10.* Effects in chips per hand. Held is the share of gross loss covered by the ten lowest mean contributions on the other five seeds. Seed 101 already deteriorates in 01.]
 
-#let panel-row(label, group, key) = {
-  let r = rule.panels.at(group)
-  let b = r.at(key)
-  (label, f5(r.rule.first()), f5(b.chips), f5(b.delta), ci(b.percentile_95))
+#let contribution(s,i) = {
+  let a = local.seeds.at(s).cells.at("11").aligned.forward
+  local.pairs.enumerate().filter(p => p.last().first() == i).map(p => a.at(p.first())).sum()
 }
-#text(size: 9.2pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Panel and alternatives], [Rule], [Best], [Difference], [Percentiles],
-  ..panel-row("Known, constant", "known", "constant"), ..panel-row("Known, add LH/HL", "known", "scheduled"),
-  ..panel-row("Variants, constant", "tilted", "constant"), ..panel-row("Variants, add LH/HL", "tilted", "scheduled"))]
-#note[*Table 12.* Rule minus the best feasible mixture. Each of 10,000 resamples draws complete search tables jointly across opponents and independently resamples batches within opponent. We recompute the cap and the mixture. Percentiles describe sensitivity on each fixed panel. Changes in the optimizing mixture complicate coverage.]
+#let stripe(s) = {
+  let r = loc.rows.at(s)
+  let x = -contribution(s,1)/r.gross_loss
+  let y = -contribution(s,19)/r.gross_loss
+  assert(x > 0 and y > 0 and x + y <= 1)
+  (text(size:9pt,s), stack(dir:ltr, ..(x,y,1 - x - y).enumerate().map(((i,v)) => rect(width:v*340pt,height:8pt,fill:(teal,red,rgb("dbe5ea")).at(i)))), text(size:9pt,pct(x + y)))
+}
+#align(center,grid(columns:(24pt,340pt,45pt),gutter:5pt,align:(right,left,right),..seeds.map(stripe).flatten()))
+#note[*Figure 3.* Gross loss at #text(fill:teal)[*I1*], #text(fill:red)[*I19*] and all other decisions (grey). Right labels give the combined share of the two recurring decisions.]
 
-The new hand-written HL advantage over HH was #f5(trial.handcrafted.schedules.HL.first()-trial.handcrafted.schedules.HH.first()), yet the rule never chose HL there. On the variants HL alone delivered a higher mean return at fewer samples than the rule. The visible statistic failed to identify where additional computation paid off. The variants share a generator, and the two panels have different payoff distributions. Neither supplies independent confirmation.
+Median held coverage reaches #pct(loc.median_held_coverage). Only I1 and I19 occur in all six top tens, short of the planned minimum of five. Reversing the order uses $d_l,Q_h$ and yields #pct(local.concentration.aligned_reverse.info.median_held_coverage) with the same intersection. At the action level the common entries are the reraises at these two decisions. Both are worse than folding under the low continuation against every seed.
 
-#pagebreak()
-= Replanning under a correct model
-Against a uniform opponent, the uniform simulator correctly models the environment. Yet Flat MC and Root-UCB1 lost chips as their budgets grew. UCT gained in this control. A one-step planner estimates the return from handing control back to a reference policy. During play the same planner acts again. This distinction alone can reverse the direction of the budget effect.
-
-== A two-stage construction
-*Proposition 4.* For every $0 < p < 1/2$ there is a deterministic two-stage decision problem in which increasing the odd sample count per action strictly decreases both first-stage reference regret and the expected return under replanning.
-
-*Proof.* Stop pays $1/2$. Enter leads to two deterministic actions paying 1 and 0. Simulations follow a reference policy that selects 1 with probability $p$. The model is correct. Replanning in the second stage samples each action at least once and always obtains 1. With $n=2m-1$ independent samples per action at the first stage, let $q_n = Pr("Binomial"(n,p) >= m)$. This is the probability of entering. Thus
-$ R_n = (1/2 - p) q_n, quad V_n = 1/2 + q_n/2. $
-Couple the next comparison by adding two draws. An entry is lost only with $m$ initial successes and two failures. An entry is gained only with $m-1$ successes and two further successes. Subtraction gives
-$ q_n - q_(n+2) = binom(2m-1,m) (p(1-p))^m (1-2p) > 0. $
-Both quantities decrease strictly. The law of large numbers gives $q_n -> 0$, hence $R_n -> 0$ and $V_n -> 1/2$. #h(1fr) $square$
-
-#let example(n) = (n, ..replan.two_stage.at(n))
-#text(size: 10pt)[#table(columns: (1fr, auto, auto, auto), align: (left, right, right, right),
-  [Samples per action], [Enter], [Reference regret], [Return],
-  ..example("1"), ..example("3"), ..example("5"), [Limit], [0], [0], [1/2])]
-#note[*Table 13.* Exact fractions for $p=1/4$. Exhaustive enumeration checked all odd $n$ through 9. The two-stage budget counts samples per action. Leduc budgets count total samples at a decision.]
-
-If execution also followed the reference after entry, the return would be $1/2-R_n$ and would rise with the budget. Conversely, if simulation anticipated second-stage replanning, every entry sample would pay 1. The example compares two finite sampling budgets. Classical policy improvement [16,17] compares an exact rollout policy to its base policy, a different comparison.
+These results describe recurring locations within one solver family. Leaving out a seed tests the portability of a ranking across those policies. It supplies no independent opponent family and cannot establish how often a new agent will make the same mistake.
 
 #pagebreak()
-== Accounting for the reversal in Leduc
-Fix the true opponent. Write $l,h$ for the low- and high-budget behavioral policies and $b$ for the reference. Let $d_x(I)$ be unnormalized reach under $x$, and $Q_y$ the true value of an action followed by $y$. With an equal average over seats understood, define
-$ F(x,y) = sum_I d_x(I) sum_a (h(a|I) - l(a|I)) Q_y(I,a). $
-The performance difference identity [18] gives $V(h)-V(l)=F(h,l)$. To see this, replace actions from $l$ to $h$ in chronological order. Each change has a prefix under $h$ and a suffix under $l$. Grouping histories into information sets is valid because perfect recall makes the player's own prefix probability common to the hidden histories in a set. Summing these changes telescopes. Splitting the result gives
-$ F(b,b) + (F(h,b) - F(b,b)) + (F(h,l) - F(h,b)). $
-The first term measures action changes with the reference reach and continuation. The second changes reach, and the third changes the continuation. This ordering fixes how we allocate interactions. All three terms are in chips per hand. The root regret contrast instead normalizes each seat by its expected reference decision count.
+== Visitation and the difficulty of estimating a response
+The two common decisions occur on a single betting line. Player zero holds J, checks, and faces a bet (I1). After a reraise and call, the public card is Q. The player checks and faces another bet (I19). At both decisions, sampling more often favors reraising. The first decision also changes how often the player reaches the second.
 
-#let original = replan.scores.reference
-#let aligned = replan.scores.aligned
-#let terms = ("reference_gain", "reach_shift", "continuation_shift", "sum")
-#let parts-row(label, row) = (label, ..terms.map(k => f5(row.at(k))))
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Flat MC], [Reference], [Reach], [Continuation], [Change],
-  ..parts-row("Seat 0", original.by_seat.first()), ..parts-row("Seat 1", original.by_seat.last()),
-  ..parts-row("Both seats", original.decomposition), ..parts-row("Aligned, both seats", aligned.decomposition))]
-#note[*Table 14.* Uniform opponent and simulator. Each row decomposes the change from 768 to 12,288. The final row changes the simulator's own future decisions at both budgets. The decomposition still uses the same reference policy $b$.]
+#let site(i,k) = {
+  let rows = local.seeds.values().map(r => r.cells.at("11").aligned)
+  let q = avg(rows.map(r => r.low.q.at(k) - r.low.q.at(k - 2)))
+  let visits = ("low","high").map(m => f(avg(rows.map(r => r.at(m).reach.at(i)))))
+  ("I"+str(i), ..("low","high").map(m => f4(rows.first().at(m).p.at(k))), ..visits, f(q), f(avg(seeds.map(s => contribution(s,i)))))
+}
+#tab(7,[Set],[Raise L],[Raise H],[Reach L],[Reach H],[Q gap],[Net],..site(1,4),..site(19,49))
+#note[*Table 11.* Execution reach is conditional on the seat. Q gap subtracts folding from reraising under the low continuation. Net includes every action and the half weight for the seat.]
 
-With reference rollouts, root regret fell from #f5(original.reference_regret.at("768")) to #f5(original.reference_regret.at("12288")). Reach alone preserved the positive contribution of the new decisions. Substituting the low-budget continuation reversed the sign, driven by seat 0. Seat 1 gained overall.
+To ask how well a passive logger might estimate the relevant response, we examine the public prefix immediately before the opponent’s latest move. A reference logger alternates seats for #raw.hands hands. We compute expected own-rank counts $n_i$ and the actual posterior matrix $A$ using the known opponent. Our diagnostic $1/sigma_"min"("diag"(sqrt(n))A)$ equals $L/sqrt(T)$ in Theorem 4. The fixed simulator in this analysis never fits these hypothetical logs.
 
-== Aligning the simulated continuation
-For each budget separately, we visited information sets in reverse depth order. At each root we computed the payoff distributions using the already computed recommendation probabilities at every later player decision. We applied the same finite-sample choice law as in Section 2. This implements a form of nested Monte Carlo search [19,20] by integrating over the inner searches. The simulator uses information sets throughout. The recursion changes what the returns estimate while retaining the same opponent, root belief and nominal sample count.
+#let profile(i) = {
+  let ds = local.seeds.values().map(r => r.diagnostics.at(i))
+  ("I"+str(i), ..range(3).map(j => fmt(avg(ds.map(d => d.counts.at(j))),n:3)), ..("kappa","noise","logger_count").map(k => fmt(avg(ds.map(d => d.at(k))),n:3)))
+}
+#tab(7,[Set],[J],[Q],[K],[Condition],[Weighted inverse],[Visits],..profile(1),..profile(19))
+#note[*Table 12.* Average expected prefix counts by own rank, spectral condition number, weighted inverse norm and expected logger visits to the player’s decision. The last column concerns a later event than the first three columns.]
 
-Recomputing the recommendations using the final aligned tables reproduced every action probability. We checked the expected payoffs and best responses by a separate terminal-path calculation. Computing and rechecking the policies for the four library models took #fmt(transfer.plan_and_recheck_cpu_seconds,digits: 2) process CPU seconds. An online implementation that resampled every inner search would incur additional costs. The comparison measures the effect of changing the continuation in a small enumerable game.
+I19 has little data and a large penalty per mistaken raise. I1 has many more visits and a better conditioned channel. Its smaller per-action penalty accumulates into a larger net loss. Among the #worst.len() top-ten entries with a previous opponent decision, median high-budget reach is #f(med(worst.map(r => r.first()))) versus #f(med(diagnostics.map(r => r.first()))) across #diagnostics.len() comparable entries. Median weighted inverse norm is *lower*, #f2(med(worst.map(r => r.at(1)))) versus #f2(med(diagnostics.map(r => r.at(1)))).
 
-#pagebreak()
-== Transfer across the model library
-The aligned planner gained #f5(aligned.delta) chips per hand against uniform. Its reference regret nevertheless rose from #f5(aligned.reference_regret.at("768")) to #f5(aligned.reference_regret.at("12288")). We then extended the check to all four matched models and five misspecified opponents. For the latter we fixed the most frequent MAP choice in the rehearsal. The hand-written and fold-biased cases use uniform, and the remaining three use the reference model.
-
-#let cases = ("uniform", "call_biased", "raise_biased", "self_ref", "dev_handcrafted_v1", "dev_fold_biased", "cfr_temp_0.5", "cfr_temp_2.0", "dev_mccfr_1")
-#let case-labels = ("Uniform", "Call-biased", "Raise-biased", "Reference", "Hand-written", "Fold stress", "CFR, 0.5", "CFR, 2.0", "MCCFR")
-#text(size: 9.3pt)[#table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right), inset: (x: 4pt, y: 5pt),
-  [Opponent], [Ref. Δ], [Aligned Δ], [Swap L], [Swap H], [BR gap H],
-  ..cases.enumerate().map(pair => {
-    let o = transfer.opponents.at(pair.last())
-    (case-labels.at(pair.first()), f5(o.reference.delta), f5(o.aligned.delta),
-      f5(o.aligned_minus_reference.at("768")), f5(o.aligned_minus_reference.at("12288")),
-      f5(o.best_response - o.aligned.closed_loop_chips.at("12288")))
-  }).flatten())]
-#note[*Table 15.* Chips per hand. The first four rows have a correct simulator. Δ is high minus low with the indicated continuation. Swap is aligned minus reference at a fixed budget. The last column subtracts high-budget aligned return from the exact best response against the true opponent. The uniform row repeats Table 14.]
-
-The budget change was positive with aligned continuations in all four matched cases. The uniform and raise-biased cases had lost chips with reference rollouts. At the higher budget alignment brought each matched planner closer to its best response. These four observations provide no general monotonicity guarantee.
-
-#let mean-v = transfer.panel_chips
-Under misspecification the changes on the hand-written and MCCFR opponents remained negative. For MCCFR the decline increased. On the four main opponents, the family-weighted return went from #f5(mean-v.reference.at("768")) to #f5(mean-v.reference.at("12288")) with reference rollouts and from #f5(mean-v.aligned.at("768")) to #f5(mean-v.aligned.at("12288")) with aligned rollouts. A smaller decline can coexist with lower absolute returns at both endpoints.
-
-== A bound for aligned rollouts
-*Proposition 5.* In this finite perfect-recall game let $u$ be a best response to the correct fixed opponent and $pi$ the aligned policy. At $I$, suppose each of $k_I$ actions receives $n_I$ independent draws with the correct posterior, continuation $pi$ and payoff range of width at most $B$. With fresh searches and equal seat averaging,
-$ 0 <= V(u)-V(pi) <= B sum_I d_u(I) sqrt((ln k_I)/(2n_I)). $
-*Proof.* At one root write $Q_a$ for the true mean under $pi$, $hat(Q)_a$ for its sample mean and $A$ for the empirical maximizer. Since $EE hat(Q)_A >= max_a Q_a$, the loss $max_a Q_a - EE Q_A$ is at most $EE max_a (hat(Q)_a-Q_a)$. Hoeffding's lemma [4] and the exponential maximum bound give $(ln k_I)/t + t B^2/(8n_I)$ for any $t>0$. Minimize in $t$. In the performance difference identity with prefix $u$ and suffix $pi$, the advantage of $u$ at each root is bounded by this local loss. Sum with reach $d_u$. #h(1fr) $square$
-
-The bound tends to zero as all sample counts grow. It allows increases in loss between finite budgets. With a fixed reference suffix, estimates need not target $Q_pi$, as Proposition 4 illustrates.
+Theorem 4 measures estimation difficulty. The contribution identity also depends on the change in choice probabilities, visitation and the payoff gap. A rule based on ill-conditioning alone can overlook expensive mistakes near the start of play. We therefore tested a rule that estimates all three decision quantities from the available history.
 
 #pagebreak()
-== Crossing the two interventions
-We returned to the four main Leduc opponents using the fixed models from Table 15. At each actual decision we applied the same cell's belief rule. Simulated opponent actions used the response component of the cell. In the aligned version, the player's simulated future decisions used the recommendation distribution from the same cell and budget at the later information set. The mixed cells need not correspond to a single opponent policy.
+#marker("5")
+= Why Adaptive Budgeting Fails Under Finite History
+Can a player choose where to spend simulations before it knows the true opponent? We fit a regularized model from #raw.hands visible hands, alternating the roles of two folds for prior selection and estimation. Starting at 768 samples everywhere, the rule upgrades one decision at a time to 12,288. It recomputes reach and future values, requiring a positive predicted gain and an expected whole-hand cost within 12,288 under all five candidates. The candidates are the two priors, two fits and their mean fit. Appendix C gives the algorithm and ablations.
 
-#let cross-row(label, row, mode) = (label, ..cells.map(c => f5(row.cells.at(c).at(mode).delta)))
-#let mc-example = crossed.opponents.dev_mccfr_1
-#let hand-example = crossed.opponents.dev_handcrafted_v1
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto), align: (left, right, right, right, right),
-  [Opponent and continuation], [00], [10], [01], [11],
-  ..cross-row("CFR 0.5, reference", crossed.opponents.at("cfr_temp_0.5"), "reference"),
-  ..cross-row("CFR 0.5, aligned", crossed.opponents.at("cfr_temp_0.5"), "aligned"),
-  ..cross-row("CFR 2.0, reference", crossed.opponents.at("cfr_temp_2.0"), "reference"),
-  ..cross-row("CFR 2.0, aligned", crossed.opponents.at("cfr_temp_2.0"), "aligned"),
-  ..cross-row("MCCFR, reference", mc-example, "reference"), ..cross-row("MCCFR, aligned", mc-example, "aligned"),
-  ..cross-row("Hand-written, reference", hand-example, "reference"), ..cross-row("Hand-written, aligned", hand-example, "aligned"),
-  ..cross-row("Family mean, reference", crossed.panel, "reference"), ..cross-row("Family mean, aligned", crossed.panel, "aligned"))]
-#note[*Table 16.* Return change from 768 to 12,288 in chips per hand. Columns switch the hidden-state posterior (10), the future opponent policy (01) or both (11). The last column repeats the misspecified cases from Table 15.]
+The seven development opponents and five sensitivity seeds contribute #raw.batches fresh batches each, or 393,216 fitting hands in total. We keep the original family weights and report the additional seeds separately. All methods use the same histories within a comparison.
 
-For both MCCFR and the hand-written opponent, only the joint substitution made the budget change negative under either continuation. Let $G$ be the aligned change minus the reference change. For MCCFR, $G_(11) = #f5(mc-example.G.at("11"))$. Its matched, belief, response and interaction terms were #f5(mc-example.matched), #f5(mc-example.belief), #f5(mc-example.response) and #f5(mc-example.interaction), using the contrasts of Section 2. The response and interaction terms account for most of the decline. The same two terms were both positive for the hand-written opponent. These are post hoc contrasts on fixed opponents.
+#let allocation-row(label,v) = (label,f(v.first()),f2(v.at(1)),f(v.at(2)))
+#tab(4,[Allocation with the same fit],[Chips/hand],[Samples/hand],[Root regret],
+  ..allocation-row("Adaptive",means.adaptive), ..allocation-row("Fixed 1,536",means.at("1536")),
+  ..allocation-row("Random endpoints",trial.random.metrics), ..allocation-row("Best constant mixture",trial.constant.metrics),
+  ..allocation-row("Best with round schedules",trial.round.metrics))
+#note[*Table 13.* The random baseline chooses the high table with probability #f(trial.random.rate) before play, matched retrospectively to actual mean simulations. Both optimized mixtures use true panel averages. The fixed 1,536 rule needs neither quantity.]
 
-== Matched controls in Liar’s Dice
-We repeated the continuation check on the game and four library opponents from Section 10.2. Each opponent was its own simulator. We integrated binary payoff samples with ties and retained forced moves. Early and late changes use the intervals 60 to 960 and 960 to 3,840, respectively.
+*The allocation loses value.* Relative to random endpoints the change is #f(trial.random.delta) chips per hand, with a paired 95% bootstrap interval of #ci(trial.random.percentile95). Fixed 1,536 also wins more while spending fewer samples. Including fitting, planning and selection, adaptive precomputation costs #fmt(dev.main_cpu_per_fit,n:3) CPU seconds per batch versus #fmt(dev.constant_cpu_per_fit.at("1536"),n:3) for fixed 1,536. Actual expected cost exceeds the predicted cap in #dev.over_cap/#dev.total development batches and #sens.over_cap/#sens.total sensitivity batches.
 
-#let dice-labels = ("Uniform", "Challenge", "Minimum", "Reference")
-#text(size: 9pt)[#table(columns: (1fr, auto, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right, right), inset: (x: 4pt, y: 5pt),
-  [Opponent], [Early R], [Early A], [Late R], [Late A], [Gap R], [Gap A],
-  ..("uniform", "challenge", "minimum", "self_ref").enumerate().map(pair => {
-    let r = dice-check.opponents.at(pair.last())
-    (dice-labels.at(pair.first()), ..("delta", "late_delta", "gap").map(k => (fmt(r.reference.at(k), digits: 6), fmt(r.aligned.at(k), digits: 6))).flatten())
-  }).flatten())]
-#note[*Table 17.* Expected payoff per game with reference (R) and aligned (A) rollouts. Gap is the shortfall from best response at 3,840. The uniform reference gap rounds down to zero.]
+*Agreement can be misleading.* Against the hand-written opponent the mean of the within-batch minimum predicted gain over the all-low table is #plus(replay.min_candidate_gain). Every candidate predicts an improvement in every batch. All #replay.negative_batches/#raw.batches batches lose, averaging #f(loss.delta) #ci(loss.percentile95). Both folds always choose uniform as prior, so candidate agreement includes duplicate opinions. Replaying upgrades in order gives #plus(replay.round_one.at(3)) in round one and #plus(replay.round_two.at(3)) in round two. Four decisions (#four.map(str).join("/")) account for #pct(share) of gross losses. Each involves reraising with J against a Q board or Q against a J board after two first-round checks.
 
-All four matched opponents showed positive changes over both intervals under both continuations. Only the challenge-biased case had a smaller final gap under alignment. Thus the Leduc sign reversals did not recur in this small transfer check.
+*Estimation and allocation differ.* Across the seven opponents, only #f2(dev.covered_of_96) of 96 public prefixes per fold on average cover all three rows. This illustrates the gap between Theorems 3 and 4. On the main panel, local shrinkage minus fixed $kappa=20$ gives #plus(trial.paired.at("adaptive-fixed").delta) chips per hand. Removing showdown labels costs #f(trial.paired.at("adaptive-masked").delta). At fixed high budget the regularized fit gains #plus(trial.paired.at("12288-map_12288").delta) over library MAP, but reference regret falls #pct(reduction), below the 10% development threshold. We discontinue this allocation rule.
 
 #pagebreak()
-== Where additional simulations cost chips
-The fitted simulator is fixed across six public MCCFR seeds. We extend the factorial comparison to the other five seeds and integrate each of 96 policies over terminal paths. For each aligned policy, let $D$ here denote the change in whole-hand return. The four columns below show why the aggregate sign alone cannot diagnose a module.
+#marker("6")
+= Related Work, Limitations, and Conclusion
+== What is identified by earlier results?
+*Placement and effort.* Al Mamun, Ameen and Islam @almamun2026when (pp. 4–5, E2, Fig. 4) cross an own-action prior with tree placement under time limits. Our first switch changes the posterior over hidden histories. Fixed sample counts remove latency, and Theorem 1 equates three complete sampling laws. Nguyen and Ramanujan @nguyen2024lookahead give a direct precedent for lookahead pathology. The present construction isolates two uses of the same opponent model.
 
-#let public-seeds = ("1", "101", "102", "103", "104", "105")
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right, right),
-  [Seed], [00], [10], [01], [11], [Loss], [Held (%)],
-  ..public-seeds.map(s => {
-    let r = localization.seeds.at(s)
-    let position = loc.rows.at(s)
-    (s, ..cells.map(c => f5(r.cells.at(c).aligned.delta)), f5(position.gross_loss), fmt(100 * position.held_coverage, digits: 1))
-  }).flatten())]
-#note[*Aligned budget effects.* Loss sums the negative parts of information-set contributions in 11. Held gives the fraction covered by the ten worst mean contributions in the other five seeds. All policies share one solver family.]
+*Equivalence and estimation.* Nguyen, Seo and Wang @nguyen2026scalable (Eq. 7, Thm. 2, Cor. 1) relate realization weights to observation probabilities, establish convergence under coverage and likelihood conditions, and control response regret when utility is observed. Theorem 2 leaves the optimal action identified even with exact observational equivalence. The remaining ambiguity concerns the signs of counterfactual repairs. Guo @guo2026safe (Prop. 1 and App. A.5, Props. 4–6) gives all-policy indistinguishability and linear residual criteria. We use these ideas directly. Our specific results are the four different repair labels and the explicit passive Leduc blocks with all showdown labels masked. Guo’s reveal probes and adaptive testing bounds (Thms. 3, 6) address a different observation design.
 
-Seed 101 already loses chips under response substitution alone. Its interaction in the alignment contrast $G$ is positive, whereas the other five interactions are negative. Proposition 6 gives a possible mechanism. Its distributional equalities are stronger than the sign pattern tested here.
+*Which component is modeled?* Ge et al. @ge2024safe (Thms. 4.3–4.6) use estimates of entry reach in OX-Search while protecting against optimal replies inside the subgame. Milec, Kovařík and Lisý @milec2025adapting (Prop. 5) incorporate a given opponent beyond a depth limit to compute a restricted Nash response under a portfolio condition. We assess the finite sampling law when errors can enter at both points. We provide no exploitability guarantee.
 
-For high and low execution laws $h,l$, charge action $a$ at $I$ the contribution
-$ 1/2 d_h(I) (h(a|I)-l(a|I)) (Q_l(I,a)-max_b Q_l(I,b)). $
-Subtracting a common baseline leaves each information-set total unchanged. The half weights seats equally. Across 288 information sets, the median held coverage was #fmt(100*loc.median_held_coverage, digits: 2)%. Only two sets were among the ten worst in all six seeds, below the five specified in the development design. Reversing the substitution order uses $d_l,Q_h$ and gives #fmt(100*localization.concentration.aligned_reverse.info.median_held_coverage, digits: 2)% with the same two sets.
+*Which part of the game is unknown?* Holeček and Lisý @nashdreamer2026 (pp. 3–4, Thms. 1–2) analyze how decentralized modeling can confound environment dynamics with an opponent policy. Aguilar Martín @aguilarmartin2026coverage (Props. 1–3, Thms. 1–2) studies validation coverage of play-critical rules. In particular, Prop. 5 on p. 33 observes that full-state transition tuples omit the observation mask. Observation-to-observation records could constrain that mask. In Theorem 2 the game rules and information partition are already known. Even complete adaptive observation–action transcripts, including observed rewards, leave the hybrid signs unidentified.
 
-Both decisions involve the first player holding a jack after checking and facing a bet. In round one the probability of reraising rises from .4965 to .8110. On the line where that raise is called and the board is a queen, the second-round reraise probability rises from .6322 to .9415. Against every seed, reraising has lower value than folding at both decisions under the low-budget continuation. The mean contributions of the two information sets are −.02940 and −.02112 chips per hand. Gains elsewhere partially offset these losses.
-
-== What could a logger learn?
-Under the reference logger and 256 alternating hands, the three expected own-rank counts just before the opponent's bet are (38.22, 11.38, 10.53) in the early case and (.283, .153, 1.336) in the late case, averaged over seeds. The corresponding mean values of $L/sqrt(T)$ from Proposition 9 are 1.51 and 15.09. The late decision is difficult to estimate, while the early one carries more visits. Among comparable top-ten entries the median weighted inverse norm was 8.54 versus 12.73 across all eligible entries. Conditioning alone would miss important losses. The simulator was fixed, so this diagnostic cannot attribute the losses to noise in a fitted sample.
-
-Our next development test will combine regularized EM on complete visible histories with a budget choice based on estimated action gaps, visits and support across plausible models. It must charge fitting, planning and diagnostics and compare against fixed and randomized schedules at matched cost. We have no performance result for this proposal.
+*From prediction to choice.* Poker likelihood models @southey2005bayes and misspecified posterior concentration @berk1966limiting explain the role of the logger. Adaptive selection can itself introduce bias @russo2016controlling. We reuse inspected policies across diagnostic experiments, keep the budget window explicit and distinguish a conditional sampling interval from evidence about unseen opponents.
 
 #pagebreak()
-= Relation to previous work and limitations
-Al Mamun et al. [21, E1–E2] vary time, in-tree models and a prior on the player's actions. Our first substitution changes the posterior on hidden histories. Nguyen et al. [22, Theorem 2 and Corollary 1] show asymptotic observational equivalence and vanishing regret under exploration and likelihood conditions. Guo [23, Appendix A, Propositions 1 and 4] already gives all-policy indistinguishability and a residual-space criterion for payoffs. Proposition 7 asks about the signs of two interventions within such a class. Guo's Theorems 3 and 6 use reveal certificates and informative-event rates. Our passive design stratifies by own rank and masks every opponent card.
+== Limits of the evidence
+Theorem 1 is an existence result. Leduc exhibits the sign reversal but has multivalued returns and changing visitation. We did not establish equality of the two single-error return laws there. Theorem 2 concerns a different game from the Leduc recovery result. The latter depends on without-replacement dealing, coverage and known collection probabilities. Its local risk bound concerns a masked binary decision. It does not imply that any particular regularizer must fail.
 
-Bayes' Bluff [5] separates uncertainty in poker dynamics from uncertainty about an opponent's strategy. OX-Search [6] studies robust exploitation in the presence of model errors. Adapting Beyond the Depth Limit [7] uses opponent behavior beyond a search cutoff. Our controlled comparison holds the continuation fixed and asks how posterior and response substitutions change the benefit of an additional root sample budget. It provides no exploitability guarantee. The setting also differs from general input uncertainty in ranking and selection [8] because one fitted policy controls two distinct conditional distributions.
+The samples used to choose a model, the simulated trajectories used to select an action and the opponents in a panel are different sources of variation. The intervals in this study quantify the specified history or search randomness. Solver seeds share training code, and the hand-written diagnostic was selected after a pilot. We have no population sample of games or policies. In a secondary Liar’s Dice experiment the fitted small-budget gap changed sign across opponents. All matched continuation checks in that game gained value with more search. Its independent dice and reveal convention alter the observation channel (Appendix D).
 
-Value-aware model learning [9,10] and control-oriented fitting [11] already distinguish prediction from planning. Prior work also identifies pathology in UCT [12] and calibration problems in value-aware losses [13]. The root comparison here holds depth and continuation fixed. Our tree search and continuation interventions relax these assumptions separately.
-
-Monte Carlo policy improvement [16,17] and nested search [19,20] supply precedents for the two continuation choices. In adversarial UCT, over-exploration can make subtrees harder to distinguish as effort increases [12]. Proposition 4 needs neither an adversary nor adaptive tree selection. It isolates the change in how a later decision is made, with a fixed environment and a closed-form sampling law.
-
-== Scope of the evidence
-Among the five additional MCCFR seeds, only 101 lost value with reference rollouts. All five lost value with aligned rollouts. The shared solver limits generalization.
-
-#let seeds = (101, 102, 103, 104, 105)
-#let seed-row(mode, label) = (label, ..seeds.map(n => f5(sensitivity.opponents.at("mccfr_" + str(n)).at(mode).delta)))
-#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right),
-  [Continuation], ..seeds.map(n => str(n)), ..seed-row("reference", "Reference"), ..seed-row("aligned", "Aligned"))]
-#note[*Table 18.* Cell 11, chips per hand from 768 to 12,288. Section 13.8 adds the component comparisons.]
-
-The primary comparison averages regret over histories. The extended grid fixes the population model. The mixture bound applies to fixed planners with the mixture known to the evaluator.
-
-The extended grid, contrasts and mixture endpoints followed inspection of development results. Only the 24-to-384 family contrast is primary in the draft protocol. Confirmation requires independent policies and public commitments.
+The protocol in `PREREG.md` remains a draft. Its sole prospective primary comparison is family-weighted $H$ for 24 to 384 Flat MC samples. Independent authorship, public commitments and an independent evaluation are pending. Neither the large-budget comparisons nor the budget rule enter that test.
 
 == Conclusion
-Two individually harmless substitutions can jointly make more search harmful. Visible rewards can identify a best response while leaving the remedy undetermined. In rank-only Leduc the deal allows recovery under coverage, yet sparse branches can be hard to estimate. The development results locate two recurring losses and one seed where a single substitution already reverses the budget effect.
+A player can know which action wins while remaining unable to diagnose which simulator component to repair. When the dealing process supplies enough independent observations, the statistical question becomes how frequently those observations occur. The largest chip losses can still arise at common decisions. In this study a better fitted model improved fixed-budget play, yet using its predictions to allocate extra search reduced returns. The practical distinction is between estimating an opponent accurately and predicting the value of changing a decision under the policy that will actually play the rest of the hand.
+
+#block(above:1.6em)[
+  #text(size:12pt,weight:"bold",fill:ink)[Guide to the appendices]
+  #v(.45em)
+  #for (letter,desc) in (("A","Proofs, matrix calculations and sampling assumptions"),("B","Supporting identities and illustrative constructions"),("C","Selection trials, budget comparisons and complete ablations"),("D","Transfer, history sensitivity and matched controls"),("E","Evidence digests, verification and independent protocol")) {
+    block(above:.35em,below:.35em)[#text(fill:teal,weight:"bold")[#letter] #h(1em) #desc #h(1fr) #context counter(page).at(label("app-"+letter)).first()]
+  }
+]
 
 #pagebreak()
-#heading(numbering: none, level: 2)[References]
-#set text(size: 10pt)
-#set par(leading: .58em, spacing: .75em, justify: false)
-[1] M. Lanctot et al. (2019). OpenSpiel: A Framework for Reinforcement Learning in Games. #link("https://arxiv.org/abs/1908.09453")[arXiv 1908.09453].
+#marker("References")
+#heading(numbering:none,outlined:false)[References]
+#note[Preprint versions used for the theorem comparisons (arXiv) are Al Mamun et al. 2612.08749v1, Nguyen et al. 2611.40619v1, Guo 2608.09954v2, Holeček and Lisý 2609.01549, Aguilar Martín 2607.14169 and Milec et al. 2501.10464. Page numbers in §6 count PDF pages from one.]
+#set bibliography(title:none,style:"ieee")
+#block[#set text(size:9.5pt)
+#bibliography(("../references/references.bib","v5-methods.bib"))]
 
-[2] M. Zinkevich et al. (2007). Regret Minimization in Games with Incomplete Information. NeurIPS.
+#pagebreak()
+#counter(heading).update(0)
+#set heading(numbering:"A.1")
+#marker("A")
+= Complete Proofs and Sampling Assumptions <app-A>
+== Proof of Theorem 1
+Since $(delta b)^top bold(1)=0$, subtract the midpoint of the extreme entries of $delta r$ from every entry. The resulting infinity norm is half the span. Hölder’s inequality with $norm(delta b)_1=2 "TV"(b_0,b_1)$ proves the first inequality after expansion. The second follows by bounding both extrema in absolute value. A constant shift preserves the span while the sup norm can increase.
 
-[3] M. Lanctot et al. (2009). Monte Carlo Sampling for Regret Minimization in Extensive Games. NeurIPS.
+Take independent uniform signs $x,y$ and parameters $0<a<1/4$, $0<d<1/3$. At signal $s in {+1,-1}$ define
+$ b_0 (z) &= (1+2s a x)/4, & b_1 (z) &= (1+2s a x+2s a y)/4, \
+  r_0 (z) &= 1/2+(s d x)/2, & r_1 (z) &= 1/2+(s d x)/2-s d y. $
+The informed opponent sends $s$ with conditional probability $2 b_i (z)$ under model $i$. These probabilities sum to one across signals, have marginal one half and induce the stated posteriors. After Play its binary move has probability $r_j (z)$ of success and pays its indicator. Stop pays one half. No type is revealed. All kernels are interior. Using $EE x=EE y=EE(x y)=0$ and $x^2=y^2=1$ gives
+$ Q_(00)=Q_(10)=Q_(01)=1/2+a d, quad Q_(11)=1/2-a d. $
+Here $"TV"=a$, $"span"(delta r)=2d$ and $norm(delta r)_infinity=d$. Both bounds are attained. Table 1 takes $a=d=1/5$. Redraw the hidden history and opponent response independently in each Play sample. The marginal Play law is Bernoulli, hence identical means give identical sample vectors in law. Hidden histories themselves can differ.
 
-[4] W. Hoeffding (1963). Probability Inequalities for Sums of Bounded Random Variables. JASA 58, 13–30.
+For $n=2m-1$ the Play probability is $F_n (q)=Pr("Bin"(n,q)>=m)$. After two more draws only an initial count of $m-1$ followed by two successes or $m$ followed by two failures can change the recommendation. Subtraction gives the classical majority increment @shteingart2020majority
+$ F_(n+2) (q)-F_n (q)=binom(2m-1,m) [q(1-q)]^m (2q-1). $
+Delete a uniformly random draw from $2m$. This preserves any strict majority and breaks a tie fairly. Exchangeability yields
+$ F_(2m) (q)=Pr("Bin"(2m,q)>m)+1/2 Pr("Bin"(2m,q)=m)=F_(2m-1) (q). $
+The true payoff is $1/2+a d F_n (Q_(i j))$. Summing increments proves strict ordering for the stated counts, including even budgets with different half-counts.
 
-[5] F. Southey et al. (2005). Bayes' Bluff: Opponent Modelling in Poker. UAI. #link("https://arxiv.org/abs/1207.1411")[arXiv 1207.1411].
+*Sampling limits.* Equal means for multivalued rewards may hide unequal variances or higher moments. Common random numbers across actions may change their joint sample law. Sharing a draw with deterministic Stop alone is harmless. Dependence across Play draws would require a new argument.
 
-[6] Z. Ge et al. (2024). #link("https://proceedings.mlr.press/v235/ge24b.html")[Safe and Robust Subgame Exploitation in Imperfect Information Games]. ICML.
+#pagebreak()
+== Proof of Theorem 2
+The absolute signal perturbation before division by two is at most 0.6, and the response perturbation at most 0.45. All rows in Table 2 are feasible. Since $EE u=0$ and $EE u u^top=I$, the posterior given $s$ is $(1+s beta^top u)/4$. Averaging the success kernel against it cancels both linear terms. The remaining product is $s^2 beta^top gamma$, yielding the four entries for each world and either signal. The corresponding mixed-cell values straddle Stop in every possible sign combination.
 
-[7] D. Milec, V. Kovařík and V. Lisý (2025). Adapting Beyond the Depth Limit: Counter Strategies in Large Imperfect Information Games. #link("https://arxiv.org/abs/2501.10464")[arXiv 2501.10464].
+Condition on the past and the learner’s randomization. Let $t_s$ be the probability of Play given $s$. At that signal the joint probabilities of Stop, Play-failure and Play-success are respectively
+$ (1-t_s)/2, quad 0.46t_s/2, quad 0.54t_s/2. $
+The signal, action, observed move and reward exhaust the transcript. These probabilities are common to all worlds for both signals. The hidden signs are independently redrawn each hand and never revealed. Induction on hands gives equality on all finite cylinders and hence on infinite transcripts, including stopping rules. Additional samples from a common simulator also have a common conditional law.
 
-[8] D. Wu, Y. Wang and E. Zhou (2024). #link("https://doi.org/10.1287/opre.2022.2375")[Data-Driven Ranking and Selection Under Input Uncertainty]. Operations Research 72, 781–795.
+Sampling Play at each signal identifies its true advantage of 0.04. A policy that always stops would lack this support. The majority formula now assigns the slope signs according to whether the mixed means exceed one half. Each world has one distinct sign pair. The posterior remains the prior, so optimal pair accuracy equals the largest prior mass. With a uniform prior it is one quarter. For either component the sign is balanced. Any transcript-dependent choice of one repair succeeds with probability one half, by conditioning on that choice. Both choices fail in D. We use the archived receipt’s B and C labels throughout.
 
-[9] A.-M. Farahmand, A. Barreto and D. Nikovski (2017). #link("https://proceedings.mlr.press/v54/farahmand17a.html")[Value-Aware Loss Function for Model-based Reinforcement Learning]. AISTATS.
+== Proof of Theorem 3
+Each visible outcome is a sum over compatible histories of the product of known chance and logger reach with an opponent sequence weight. This gives the rows of $M$ @nguyen2026scalable. A common observation yields a unique target precisely under fiber constancy. Two compatible feasible plans differ by a vector in $ker E ∩ ker M$. Inclusion in $ker C$ therefore suffices.
 
-[10] C. Grimm et al. (2020). #link("https://proceedings.neurips.cc/paper/2020/hash/3bb585ea00014b0e3ebe4c6dd165a358-Abstract.html")[The Value Equivalence Principle for Model-Based Reinforcement Learning]. NeurIPS.
+Conversely, for each remaining coordinate choose a feasible witness positive there. Their average $overline(y)$ is strictly positive. Given a joint null direction $d$ with $C d != 0$, both $overline(y) ± epsilon d$ are feasible for sufficiently small positive $epsilon$. They have the same observations and different targets. This proves global necessity. The rank statement follows by row-space duality. At a boundary plan the nonnegative constraints may exclude such directions. Behavioral probabilities are recovered by dividing child weights by positive parent weights. A nonlinear target must still be checked on the feasible fiber itself, as in Table 2.
 
-[11] E. Nikishin et al. (2022). #link("https://doi.org/10.1609/aaai.v36i7.20758")[Control-Oriented Model-Based Reinforcement Learning with Implicit Differentiation]. AAAI.
+#pagebreak()
+== Proof of the Leduc corollary
+Fix seat and public prefix. The joint flow through action $a$ is the product of the logger factor, the chance block, the opponent’s previous actions and the next action, summed over opponent rank. After dividing out the known logger factor we obtain $v_a=K "diag"(w)p_a$. The player’s earlier choices can depend on its private card. Their realization factor is known separately for each row.
 
-[12] K. P. N. Nguyen and R. Ramanujan (2024). #link("https://doi.org/10.1609/icaps.v34i1.31501")[Lookahead Pathology in Monte-Carlo Tree Search]. ICAPS.
+Let $J_k=bold(1) bold(1)^top$ in dimension $k$. The first-round block $A_1=(2J_3-I)/5$ counts the remaining cards of each rank. It has eigenvalues $1,-1/5,-1/5$, inverse $2J_3-5I$ and determinant $1/25$. After the board, count ordered opponent-card and board-card draws out of the five remaining cards. With board rank $c$ first along both axes, the joint block and its inverse are
+$ M_c=1/20 mat(0,2,2;2,2,4;2,4,2), quad M_c^(-1)=mat(-15,5,5;5,-5,5;5,5,-5). $
+The board’s chance-only marginal $d=M_c bold(1)$ is $(1,2,2)^top/5$. Before selection by betting the conditional block and its inverse are
+$ A_c="diag"(d)^(-1) M_c, quad A_c^(-1)=mat(-3,2,2;1,-2,2;1,2,-2). $
+Direct multiplication checks both inverses. The determinants of $M_c,A_c$ are $1/500,1/16$. The corresponding infinity norms of the inverses are 25 and 7. The joint block incorporates the chance of the board. Conditioning on the observed board after betting would also incorporate the unknown reach $w$.
 
-[13] C. A. Voelcker et al. (2025). #link("https://proceedings.mlr.press/v267/voelcker25a.html")[Calibrated Value-Aware Model Learning with Probabilistic Environment Models]. ICML.
+Invert each joint flow, sum over actions and divide by the recovered positive row sum. The strong law followed by continuity gives consistency at each covered prefix. Zero-reach behaviors remain undefined. Recording no opponent-card labels is compatible with including all hands. Keeping only folds may exclude an entire action and invalidate the flow equation.
 
-[14] M. Dudík, J. Langford and L. Li (2011). #link("https://arxiv.org/abs/1103.4601")[Doubly Robust Policy Evaluation and Learning]. ICML.
+*Without suit isomorphism.* If the log distinguishes each physical own and public card, the first block is six by six. After removing the public card, the conditional block on the five remaining cards is five by five. They are respectively
+$ A_1^((6))=(J_6-I_6)/5, quad A_c^((5))=(J_5-I_5)/4. $
+Using $J_k^2=k J_k$, the inverses are $J_6-5I_6$ and $J_5-4I_5$. The constant direction has eigenvalue one and the orthogonal complement has eigenvalue $-1/(k-1)$. Spectral condition numbers are 5 and 4. The board marginal is positive on the remaining rows. Rank aggregation reduces dimension while preserving invertibility.
 
-[15] R. H. Berk (1966). #link("https://doi.org/10.1214/aoms/1177699597")[Limiting Behavior of Posterior Distributions when the Model is Incorrect]. Annals of Mathematical Statistics 37, 51–58.
+These conclusions depend on the observed card resolution. One cannot generally recover suit-dependent policies from rank-only records by applying the physical-card inverse. Independent private draws give identical chance rows, as in the initial die roll in Appendix D.
 
-[16] G. Tesauro and G. R. Galperin (1996). #link("https://proceedings.neurips.cc/paper_files/paper/1996/file/996009f2374006606f4c0b0fda878af1-Paper.pdf")[On-line Policy Improvement using Monte-Carlo Search]. NeurIPS.
+#pagebreak()
+== Proof of Theorem 4
+For a sampled row $i$ with binary outcome $Y$, the center score contribution is $4 A_(i dot)^top (Y-1/2)$. A null contributes zero. Its conditional mean is zero. Summing the covariances at fixed counts or averaging over the independent row design gives information $J=4T A^top D A$. For the total score $S$, differentiation of the finite likelihood yields $EE_0[(hat(theta)-theta_0) S^top]=I$ when the estimator’s mean and derivative at the center agree with those of $theta$. Nonnegativity of the covariance of $hat(theta)-J^(-1)S$ gives the bound $J^(-1)=(B B^top)/(4T)$.
 
-[17] D. Bertsekas (2019). #link("https://arxiv.org/abs/1910.00120")[Multiagent Rollout Algorithms and Reinforcement Learning]. arXiv 1910.00120.
+*Attainability.* With fixed positive counts, $A^(-1) overline(Y)$ using row means attains the center bound. With random indices $I_t$ a row can be absent with probability $(1-pi_i)^T$. The centered Horvitz–Thompson estimator is defined even then,
+$ hat(q)=bold(1)/2+1/T D^(-1) sum_(t:I_t != emptyset) e_(I_t) (Y_t-1/2), quad hat(theta)=A^(-1)hat(q). $
+Here $e_i$ is the $i$th coordinate vector. Each summand has mean $D(q-bold(1)/2)$ and center covariance $D/4$, so the estimator is globally unbiased and achieves the center bound unconditionally. Both estimators may leave the parameter cube. Clipping or shrinking changes the bias calculation.
 
-[18] J. Schulman et al. (2015). #link("https://proceedings.mlr.press/v37/schulman15.html")[Trust Region Policy Optimization]. ICML.
+*Two-point bound.* For the unit left singular vector in §3.4, $B^(-1)u=D^(1/2) A u$ has norm $1/L$. The two parameters lie in the stated cube. For $x_i=h(A u)_i$, the inequality $ln t<=t-1$ gives
+$ "KL"("Ber"(1/2+x_i) parallel "Ber"(1/2-x_i)) <= chi^2 = (2x_i)^2/(1/4-x_i^2) <= 64/3 x_i^2. $
+The row law is common. Summing $T pi_i$ times these bounds gives at most $64 T h^2/(3 L^2)<=1/3$. Total variation is at most $sqrt(1/6)$. Any estimate induces a nearest-point test. An error implies distance at least $h$, and the mean testing error under equal weights is at least $(1-"TV")/2>=1/4$. Thus the maximum risk is at least $h^2/4>=min(1,L^2/T)/256$. Restricting to fixed upstream reach and revealing it only helps estimation in the masked last-decision experiment of §3.4.
 
-[19] T. Cazenave (2009). #link("https://ijcai.org/proceedings/2009/83")[Nested Monte-Carlo Search]. IJCAI.
+*Why rare rows need leverage.* For a rarest row $i$, $norm(A^(-1)e_i)_2^2/pi_i <= L^2 <= norm(A^(-1))_2^2/pi_i$. The minimum squared column norms for $A_1^(-1), A_c^(-1)$ are 17 and 11. For a counterexample take $A="diag"(1,H_e)$ where $H_e$ is a symmetric stochastic two-state block with eigenvalues $1,e$ and $0<e<1/2$. Give the first row mass $e^2$ and split the rest equally. Then $L^2$ grows as $e^(-2)$, whereas $norm(A^(-1))_infinity^2/(min_i pi_i)$ grows as $e^(-4)$. Ill-conditioning and the rarest row need not coincide.
 
-[20] H. Baier and M. H. M. Winands (2012). #link("https://dke.maastrichtuniversity.nl/m.winands/documents/ecai2012.pdf")[Nested Monte-Carlo Tree Search for Online Planning in Large MDPs]. ECAI.
+#pagebreak()
+#marker("B")
+= Supporting Identities and Illustrative Constructions <app-B>
+These five lemmas collect supporting arguments for §§2–4. We claim no priority for these results. Their roles are to fix the assumptions of the comparisons and to make the numerical checks interpretable.
 
-[21] S. M. A. Al Mamun, M. R. Ameen and A. Islam (2026). When Better Models Play Worse. #link("https://arxiv.org/abs/2612.08749v1")[arXiv 2612.08749v1].
+*Lemma B.1 (finite misspecified Bayes, Berk @berk1966limiting).* Let $P_s,P_(s,m)$ be the true and candidate distributions of visible hands under the same fixed logger in seat $s$, with common finite support. For independent hands, alternating seats, and a finite library with positive priors, posterior mass concentrates almost surely on a unique minimizer $u$ of $K_m=1/2 sum_s "KL"(P_s parallel P_(s,m))$.
 
-[22] T.-A. D. Nguyen, G. Seo and X. Wang (2026). Scalable Opponent Strategy Estimation in Imperfect-Information Games. #link("https://arxiv.org/abs/2611.40619v1")[arXiv 2611.40619v1].
+*Proof.* Log posterior odds against $u$ are log prior odds plus the sum of visible log likelihood ratios. Own action factors cancel. The strong law within each seat gives the limit $K_u-K_m<0$ per hand for every rival. Finitely many vanishing odds imply the claim. Changing the collection policy changes the experiment.
 
-[23] J. Guo (2026). Safe Observation Capacity for Opponent Exploitation under Showdown Censoring. #link("https://arxiv.org/abs/2608.09954v2")[arXiv 2608.09954v2].
+*Lemma B.2 (gain and loss relative to the greedy action).* At each root let $g_I$ be the unique maximizer of the model mean, and $z_(I a)=Q(I,a)-Q(I,g_I)$ the true gain from deviating. Let $w_I$ incorporate reference reach normalization and seat weights. Then
+$ R_N-R_infinity=L_N-G_N, quad (G_N,L_N)=sum_(I,a) w_I P_N (a|I) (max(z_(I a),0), max(-z_(I a),0)). $
+*Proof.* Subtract the two simple regrets. The best true action value cancels. Splitting the remaining expectation into positive and negative parts gives the identity. With independent bounded samples and a unique model maximizer, the strong law makes its choice probability tend to one. This elementary decomposition specializes the performance comparison used in §4.4 @schulman2015.
 
-[24] H. Shteingart et al. (2020). Majority Voting and the Condorcet’s Jury Theorem. #link("https://arxiv.org/abs/2002.03153")[arXiv 2002.03153].
+*Lemma B.3 (mixture certificate, Bernstein bounds @hamadneh2019rational).* Draw a hidden opponent type independently once per hand with the same mixing weights in either seat. For fixed candidate models and fixed planners, visible KL differences and expected whole-hand payoff differences are affine in those weights. For the regret difference between two fixed recommendation laws, let $A_s$ be the unnormalized difference and $B_s>0$ the total reference reach. Then
+$ R(p)-R(q)=(A_0 B_1+A_1 B_0)/(2 B_0 B_1) >= min_(i,j) (C_(i j)+C_(j i))/(E_(i j)+E_(j i)), $
+where $C_(i j)=A_(0 i) B_(1 j)+A_(1 i) B_(0 j)$, $E_(i j)=2B_(0 i) B_(1 j)$ and $i,j$ index vertices of a mixture polytope.
+
+*Proof.* True entropy cancels from a KL difference, leaving a fixed log ratio averaged over types. Payoffs mix by conditioning on type. In the risk difference, best values cancel and reach times an action value is an unconditional forced-action payoff, making each numerator affine too. Expand the ratio with vertex weights $lambda_i$ and symmetrize. It becomes an average of the displayed ratios with weights proportional to $lambda_i lambda_j (E_(i j)+E_(j i))$.
+
+#pagebreak()
+#let bounds = evidence.mixture_audit.lower_bounds
+*Application to Table 6.* The vertices are the pure hand-written type and mixtures assigning #evidence.mixture_audit.max_certified_percent_on_grid% to one of seven alternative development types and the rest to that hand-written type. The uniform model retains a visible KL advantage of at least #fmt(bounds.KL_self_ref_minus_uniform,n:6) nats per hand against the nearest rival. The bounds for the increase in regret and the decrease in chips per hand are #f(bounds.R_12288_minus_768) and #f(bounds.chips_768_minus_12288), respectively, rounded to five places. At the next percentage point, the reference beats uniform on the CFR 0.5 edge. This floating-point calculation certifies signs on the specified hull, with shared endpoints. Drawing a new type at each action changes the model.
+
+*Lemma B.4 (two-stage illustration).* For every $0<p<1/2$ a deterministic two-stage decision problem with a correct simulator has strictly decreasing first-stage reference regret and strictly decreasing replanned value as the odd per-action sample count grows.
+
+*Proof.* Stop pays one half. Enter offers two actions paying one and zero. The reference selects one with probability $p$. Replanning samples each action at least once and always takes one. With $n=2m-1$ first-stage samples per action, entry has probability $q_n=F_n (p)$ from Appendix A. Therefore
+$ R_n=(1/2-p)q_n, quad V_n=1/2+q_n/2. $
+Both decrease by the majority increment. In the limit $R_n$ vanishes and $V_n$ tends to one half. Actually following the reference after entry would give $1/2-R_n$. Classical rollout improvement @tesauro1996 compares an exact rollout to its base policy, a different pair of policies.
+
+#tab(4,[Samples per action],[Enter],[Reference regret],[Executed value],
+  ..("1","3","5").map(n => (n,..evidence.replanning.two_stage.at(n))).flatten())
+#note[*Table B.1.* Exact probabilities and payoffs for $p=1/4$. Leduc counts total samples at a decision.]
+
+*Lemma B.5 (aligned rollout bound).* Against the correct opponent let $u$ be a best response and $pi$ the aligned policy. At $I$ give each of $k_I$ actions $n_I$ independent samples with the correct posterior, continuation $pi$ and payoff range width at most $B$. With seat averaging understood,
+$ 0<=V(u)-V(pi)<=B sum_I d_u (I) sqrt((ln k_I)/(2n_I)). $
+*Proof.* At one root let $A$ maximize sample means. Since $EE hat(Q)_A >= max_a Q_a$, expected loss is at most $EE max_a (hat(Q)_a-Q_a)$. Hoeffding’s lemma @hoeffding1963 and the exponential maximum inequality bound this by $(ln k_I)/t+t B^2/(8n_I)$ for $t>0$. Minimize over $t$ and telescope with prefix $u$ and suffix $pi$ @schulman2015. Integrating nested searches @cazenave2009 supplies the required suffix law. The bound vanishes as counts grow and allows nonmonotone finite-budget changes.
+
+#pagebreak()
+#marker("C")
+= Negative Method Trials and Exploratory Diagnostics <app-C>
+== Selecting a simulator or a budget from observed returns
+We first reused the main rehearsal batches. For a candidate’s integrated action law $p$, reference logging policy $rho$, logged action $a$, terminal return $Y$ and baseline values $U$ from reference self-play, the doubly robust (DR) score @dudik2011 is
+$ sum_x p(x|I) U(I,x) + (p(a|I))/(rho(a|I))(Y-U(I,a)). $
+This score estimates a single deviation followed by reference play. We averaged decisions within seat and then seats. The random decision denominator and maximization can bias finite-sample comparisons. Each history selected one library model.
+
+#let selection(n,key) = {
+  let r = evidence.value_selector.results.at(n)
+  (n+"  "+key, f(r.panel.risk.at(key)), f(r.panel.chips.at(key)), f(r.opponents.dev_handcrafted_v1.risk.at(key)))
+}
+#tab(4,[Budget and selector],[Panel regret],[Chips/hand],[Hand-written regret],
+  ..selection("96","MAP"),..selection("96","DR"),..selection("384","MAP"),..selection("384","DR"))
+#note[*Table C.1.* Return-based selection helps the hand-written case and increases panel regret at both budgets.]
+
+#let guard = evidence.switch_pilot.results.at("384").panel.risk
+The conservative variant accepts a proposed change only when the score advantage exceeds two hand-clustered standard errors. At 384 the guarded risk was #f(guard.guarded) versus #f(guard.random) under random acceptance of the same number of switches within opponent. Both matched controls deteriorated relative to MAP. We chose the penalty after viewing the original comparison. These standard errors carry no post-selection coverage guarantee.
+
+#let alloc = evidence.budget_selector.panel
+#let near = evidence.budget_comparison.panel
+We then fixed MAP and compared the low and high budget DR scores on fresh batches. A positive estimated low-budget advantage selected 768, otherwise 12,288. The family-weighted low frequency was #pct(evidence.budget_selector.panel_fraction_low). At the same mean root count, the near-constant comparator mixes 6,000 and 6,006 equally to permit equal action counts.
+
+#tab(3,[Budget choice],[Reference regret],[Chips/hand],
+  ..("low","high","random","selected").map(k => (k,f(alloc.root_regret.at(k)),f(alloc.closed_loop_chips.at(k)))).flatten(),
+  [Near constant],f(near.root_regret.near_constant.mean),f(near.closed_loop_chips.near_constant.mean))
+#note[*Table C.2.* Selected minus near-constant regret is #f(near.root_regret.near_constant.selected_minus_comparator) with paired interval #ci(near.root_regret.near_constant.percentile_95). The modest reduction missed the method threshold. Equal root counts allow different costs per hand.]
+
+#pagebreak()
+== A betting-round rule for UCT
+We first recombined previously sampled action tables by betting round. L means 768 samples, H means 12,288 and HL spends more in the first round. On the hand-written opponent HL saved #pct(1 - evidence.round_budgets.opponents.handcrafted.tree.schedules.HL.expected_rollouts.mean / evidence.round_budgets.opponents.handcrafted.tree.schedules.HH.expected_rollouts.mean) of the HH samples. HH performed best against the fold stress and uniform controls.
+
+On new histories score the opponent’s win, tie or loss at each showdown as one, one half or zero. Subtract its expectation under a uniform draw from the remaining cards given the observer’s card and board. Divide the sum of residuals by the square root of their summed variances, using zero at a zero denominator. A score above two selected HL, otherwise HH. We fixed the threshold before drawing these batches.
+
+#let rule = evidence.round_allocation
+#let variants = ("handcrafted","fold_stress","uniform","beta_-4","beta_-2","beta_-1","beta_1","beta_2","beta_4")
+#assert(rule.batches == 128 and rule.repeats == 512 and rule.opponents.handcrafted.fraction_HL == 0)
+#tab(6,[Case],[HL batches],[HL],[HH],[Rule],[Samples/hand],
+  ..variants.map(n => {
+    let r = rule.opponents.at(n)
+    (n.replace("beta_","β = "),str(int(rule.batches*r.fraction_HL)),f(r.schedules.HL.first()),f(r.schedules.HH.first()),f(r.rule.first()),f2(r.rule.last()))
+  }).flatten())
+#note[*Table C.3.* Fresh streams, #rule.batches batches per opponent and #rule.repeats search tables. For the six variants use legal weights proportional to $exp(beta (2e-1)a)$ with uniform smoothing. Here $e$ is chance-only showdown equity and $a$ codes fold, call/check and raise as −1, 0 and 1.]
+
+#let schedule(group,label,key) = {
+  let r = rule.panels.at(group).at(key)
+  (label, f(r.chips), plus(r.delta), ci(r.percentile_95))
+}
+#tab(4,[Panel and alternatives],[Best return],[Rule minus best],[95% interval],
+  ..schedule("known","Known, constant","constant"),..schedule("known","Known, allow LH/HL","scheduled"),
+  ..schedule("tilted","Variants, constant","constant"),..schedule("tilted","Variants, allow LH/HL","scheduled"))
+#note[*Table C.4.* Optimize a mixture under the rule’s mean cost using true returns. Resample search tables jointly across opponents and history batches independently within each opponent, recomputing the cap and mixture.]
+
+HL beats HH by #f(rule.opponents.handcrafted.schedules.HL.first() - rule.opponents.handcrafted.schedules.HH.first()) on the hand-written opponent. The statistic never chose it there. The other six variants share a generator. We retained both panel results and discontinued this threshold.
+
+#pagebreak()
+== Regularization and the adaptive rule
+*Preliminary scans.* Earlier calibration varied the likelihood temperature, prior sharpness and shrinkage strength. Tempering delays posterior concentration but cannot change the population ordering by multiplying all log likelihoods by a positive constant. Soft priors reduced some pooled errors while worsening the public MCCFR case. Sharpening the prior traded away part of that reduction. No setting passed the joint screen. Those exploratory scans have calibration-only provenance. The numerical comparison below uses the separately logged development experiment.
+
+*Fitting.* Split each seat into alternating folds. Choose a library prior $p_0$ on one fold and fit on the other, then exchange roles. At prefix $h$ use the prior for upstream reach in $A$ from §3.4. Set $s_h=sigma_"min"^2 ("diag"(sqrt(n)) A)$, using zero if any row is missing or its denominator vanishes. Use $kappa_h=2+18/(1+s_h)$. In each of three EM updates weight compatible hidden deals by chance times the likelihood of all opponent actions, retaining only the revealed branch at showdown. With expected counts $C$ update
+$ p(a|I)=(C_(I a)+kappa_h p_0 (a|I))/(sum_b C_(I b)+kappa_h). $
+The final model averages both fitted rows. This finite iteration rule makes no assumption that the general convergence conditions of @nguyen2026scalable hold. Masking removes opponent labels in both prior selection and fitting.
+
+*Allocation.* Precompute both endpoint recommendation tables under the mean fit with a reference suffix. Given the current execution table, compute visit probability $d_m$ and continuation values $Q_m$ under each candidate policy. The proposed gain per visit is $g_m (I)=sum_a (P_H-P_L)(a|I) Q_m (I,a)$. The product $d_m g_m$ is the candidate’s whole-hand change for a single replacement. Rank eligible rows by
+$ (min_m d_m (I) g_m (I))/(max_m d_m (I)). $
+Skip zero denominators. Require this score to exceed $10^(-10)$ and every candidate’s new expected whole-hand cost to be at most 12,288, including changes in downstream reach. Break ties by minimum gain and then row order. Recompute after each replacement. The common extra cost per upgraded visit cancels from the ranking. At most four player decisions give a path cap of 49,152. The single-model variant scores only the mean fit. Frozen ranking uses initial scores with current cost checks.
+
+*Integration and uncertainty.* The fast convolution retains a central half-window of at least $ceil(4.5 B sqrt(n))$ lattice units for single-draw range $B$ or the entire support. Hoeffding bounds folded tail mass by $2 exp(-40.5)$ per action. We check selected batches against full-support convolution. Intervals resample paired batches within opponents #dev.replicates times. Each replicate rematches the endpoint rate and reoptimizes mixtures under the observed cost. Such optima can switch. Percentiles describe variation on these fixed policies.
+
+#pagebreak()
+== Complete policy and estimator comparisons
+#let schedules = ("adaptive","single","frozen","768","1536","3072","6144","12288","LH","HL","map_768","map_12288","fixed","fixed_768","fixed_12288","masked","masked_768","masked_12288")
+#let schedule-labels = ("Adaptive","Single candidate","Frozen ranking","768","1,536","3,072","6,144","12,288","LH","HL","MAP low","MAP high","Fixed κ, adaptive","Fixed κ, low","Fixed κ, high","Masked, adaptive","Masked, low","Masked, high")
+#assert(schedules.sorted() == means.keys().sorted() and schedules.sorted() == sens.panel.means.keys().sorted())
+#let triple(r) = (f(r.first()), f2(r.at(1)), f(r.at(2)))
+#tab(7,size:8.8pt,inset:(x:4pt,y:3.6pt),[Policy],[Main V],[Cost],[Risk],[Seeds V],[Cost],[Risk],
+  ..schedules.enumerate().map(((i,k)) => (schedule-labels.at(i),..triple(means.at(k)),..triple(sens.panel.means.at(k)))).flatten(),
+  ..("random","constant","round").map(k => ("Mix, "+k,..triple(trial.at(k).metrics),..triple(sens.panel.at(k).metrics))).flatten())
+#note[*Table C.5.* Main uses the three families. The seed panel weights 101–105 equally. V is chips per hand, cost is simulations per hand and risk is regret per reference decision. All mixtures use evaluated costs and the optimized ones also use evaluated returns. Fixed κ uses 20. Unmatched ablations retain their actual costs.]
+
+#let contrasts = ("adaptive-768","adaptive-12288","adaptive-fixed","adaptive-masked","adaptive-single","adaptive-frozen","768-map_768","12288-map_12288","random","constant","round")
+#let difference(r,k) = {
+  let v = if k in r.paired { r.paired.at(k) } else { r.at(k) }
+  (plus(v.delta),ci(v.percentile95))
+}
+#tab(5,size:8.7pt,inset:(x:3pt,y:3pt),[Signed comparison],[Main],[95% interval],[Seeds],[95% interval],
+  ..contrasts.map(k => (if k in trial.paired {k.replace("_"," ")} else {"adaptive-"+k},..difference(trial,k),..difference(sens.panel,k))).flatten())
+#note[*Table C.6.* Paired differences in chips per hand. For the two MAP rows, subtract whole-batch MAP from the regularized fit at the indicated common budget. Priors and EM both change.]
+
+#pagebreak()
+== Opponent-specific effects and costs
+#let opponent-row(name,v) = (name,f(v.means.adaptive.first()),plus(v.paired.at("adaptive-768").delta),plus(v.random.delta),plus(v.paired.at("12288-map_12288").delta),str(v.true_over_cap))
+#tab(6,size:9pt,[Opponent],[Adaptive],[vs low],[vs random],[Fit gain H],[Over cap],
+  ..names.enumerate().map(((i,n)) => opponent-row(labels.at(i),dev.opponents.at(n))).flatten(),
+  ..seeds.slice(1).map(s => opponent-row("MCCFR "+s,sens.opponents.at("mccfr_"+s))).flatten())
+#note[*Table C.7.* Opponent-specific random rates match costs within each opponent. Their weighted average can differ from the panel comparison. The fit gain at high budget is positive for each sensitivity seed and negative for CFR 2.0. Over cap counts batches whose true expected cost exceeds 12,288.]
+
+#let trace-row(label,x) = (label,plus(x.min_candidate_gain),plus(x.round_one.at(3)),plus(x.round_two.at(3)),plus(x.mean.at(3)),str(x.negative_batches),pct(x.top_ten_share))
+#tab(7,size:8.9pt,[Opponent],[Predicted],[First],[Second],[Net],[Losing],[Top ten],
+  ..trace-row("Hand-written",replay),..trace-row("MCCFR 1",audit.opponents.dev_mccfr_1))
+#note[*Table C.8.* Predicted takes the minimum over whole-table gains before averaging batches. Replay adds one row at a time in the logged order. Each contribution uses current reach and suffix. Top ten is the share of gross negative increments after grouping losses by row.]
+
+We chose these two opponents after the pilot, which yielded #f(pilot.panel.random.delta) against randomized endpoints on the main panel. Forward replay concerns a different intervention from the simultaneous endpoint comparison of §4.5. The split across upgrades depends on order. The net change is invariant. None of the replay labels are supplied during selection.
+
+#let phase-row(label,r,s) = (label, f2(r.cpu_seconds),f2(r.wall_seconds),fmt(s.main_cpu_per_fit,n:3),fmt(s.selection_cpu_per_fit,n:3))
+#tab(5,[Run],[CPU seconds],[Wall seconds],[CPU/batch],[Selection/batch],
+  ..phase-row("Pilot",evidence.adaptive_pilot,pilot),..phase-row("Development",raw,dev),..phase-row("Sensitivity",evidence.adaptive_sensitivity,sens))
+#note[*Table C.9.* Batch CPU includes fitting, the two planning integrals and selection. Total CPU includes controls and evaluation. The two full runs overlapped. Replay used #f2(audit.cpu_seconds) more CPU seconds, bringing recorded experiment CPU to #f2(cpu5) seconds. These are offline charges. Online latency was not measured.]
+
+#pagebreak()
+#marker("D")
+= Secondary Game and Robustness Checks <app-D>
+== One three-sided die per player
+In two-player OpenSpiel Liar’s Dice we reveal both dice after each challenge. A chain-rule calculation weights opponent action KL by reference reach to choose the population fit. The library contains uniform, challenge-biased, minimum-action-biased and reference play. With independent dice the initial chance matrix has identical rows and rank one. Later public play and terminal reveals change the available information. This protocol is distinct from the masked Leduc calculation.
+
+Binary returns allow direct integration of win counts with uniform ties across legal actions, including forced moves. With the same factorial convention as §2 we compare 60 to 960 samples, followed by a matched continuation check extending to 3,840.
+
+#let dice = evidence.dice_transfer.opponents
+#assert(dice.challenge.H == 0 and dice.values().all(v => v.D.at("11") < 0))
+#tab(6,[Opponent],[D00],[D10],[D01],[D11],[H],
+  ..dice.pairs().map(((n,r)) => (n,..cells.map(c => plus(r.D.at(c))),plus(r.H))).flatten())
+#note[*Table D.1.* Simple-regret changes in the dice game. The challenge-biased case is matched. Every fitted curve improves over this interval. The direction of attenuation varies.]
+
+#let dice-labels = ("Uniform","Challenge","Minimum","Reference")
+#let dice-matched = evidence.dice_continuation.opponents
+#assert(dice-matched.values().all(r => (r.reference,r.aligned).all(x => x.delta > 0 and x.late_delta > 0)))
+#tab(7,size:9pt,[Matched],[Early R],[Early A],[Late R],[Late A],[Gap R],[Gap A],
+  ..("uniform","challenge","minimum","self_ref").enumerate().map(((i,n)) => {
+    let r = dice-matched.at(n)
+    (dice-labels.at(i),..("delta","late_delta","gap").map(k => (f(r.reference.at(k)),f(r.aligned.at(k)))).flatten())
+  }).flatten())
+#note[*Table D.2.* Whole-game value changes under reference and aligned simulation. Early uses 60 to 960, late 960 to 3,840. Gap subtracts final return from the exact best response on the unit win/loss scale. Small positive gaps can round to zero.]
+
+All matched opponents gain under both continuations in both intervals. Only the challenge-biased case ends closer to its best response under alignment. The action counts, budget grid, payoff scale and observations differ from Leduc. With these simultaneous changes we cannot attribute the different empirical pattern to independent dealing alone.
+
+== Small-budget search sensitivity
+In Leduc a separate Root-UCB1 check conditions on rehearsal MAP frequencies. It gives $H=$ #plus(evidence.ucb_sensitivity.panel.H) with Monte Carlo standard error #f(evidence.ucb_sensitivity.panel.H_mc_se). The fold-stress gap is #plus(evidence.ucb_sensitivity.opponents.dev_fold_biased.H). In the small-budget UCT pilot the hand-written opponent’s fitted regret change is #plus(evidence.tree_pilot.opponents.dev_handcrafted_v1.D11). This provides context for the later change of sign in the large-budget window.
+
+#pagebreak()
+== Transfer across the Leduc model library
+#let cases = ("uniform","call_biased","raise_biased","self_ref",..names.slice(0,5))
+#let case-labels = (..model-labels.slice(0,4),..labels.slice(0,5))
+#assert(cases.slice(0,4).all(n => transfer.opponents.at(n).aligned.delta > 0))
+#tab(6,[Opponent],[ΔV R],[ΔV A],[Swap L],[Swap H],[Gap H],
+  ..cases.enumerate().map(((i,n)) => {
+    let r = transfer.opponents.at(n)
+    (case-labels.at(i),plus(r.reference.delta),plus(r.aligned.delta),plus(r.aligned_minus_reference.at("768")),plus(r.aligned_minus_reference.at("12288")),f(r.best_response - r.aligned.closed_loop_chips.at("12288")))
+  }).flatten())
+#note[*Table D.3.* The first four policies match their simulators. Others use the modal rehearsal fit. Swap compares aligned and reference at a fixed budget. Gap H measures best-response shortfall under alignment at 12,288.]
+
+Each aligned table was inserted back into the finite-sample calculation to check consistency. The matched gains are consistent with Lemma B.5, which allows reversals at finite budgets. In the misspecified cases both the hand-written and MCCFR 1 declines persist. The family mean need not track either opponent.
+
+== History variation in the original rehearsal
+#let methods = ("0","24","96","384")
+#tab(5,[Chips/hand],[Reference],[24],[96],[384],
+  [Seat-paired sample],..methods.map(m => f(scores.at("chips_"+m))),
+  [Full-tree expectation],..methods.map(m => f(scores.at("expected_chips_"+m))))
+#note[*Table D.4.* Each of #run.batches histories per opponent shares #run.deal_pairs_per_batch deals across methods in both seats. The paired change is #plus(scores.chips_change) chips per hand versus #plus(scores.expected_chips_change) by integration. The primary estimate uses the same four opponents as Table 3.]
+
+For opponent $o$ let $L_o$ be the range of $H$ over the library and $w_o$ the panel weight. Independent batch sampling gives the two-sided Hoeffding half-width $sqrt(ln(40)/2 sum_o w_o^2 L_o^2/128)$ @hoeffding1963. Even selecting the lowest contrast separately for each main opponent yields #plus(panel.H_single_model_bounds.first()). The upper counterpart is #plus(panel.H_single_model_bounds.last()). A selector confined to one library model per batch therefore cannot reverse this panel’s sign. Updating behavioral rows or switching by information set changes that constraint.
+
+#pagebreak()
+#marker("E")
+= Reproducibility and Independent Evaluation <app-E>
+== Verification from the archive
+The archived environment uses Windows, Python #theory.python, OpenSpiel #theory.spiel and NumPy #theory.numpy. Typst 0.15.2 reads the development receipts through `v5-data.typ`. The verifier checks every input against `v5-evidence.csv` before compilation, treats warnings as errors and compares the PDF and manifest byte for byte. Experiment generation, numerical verification and article compilation are separate operations.
+
+#tab(2,size:9pt,[Check under `scripts/`],[Scope],
+  [`verify_leduc_study.py --check-sources`],[Rehearsal and source digests],
+  [`verify_mechanism.py`],[Extensions and derived contrasts],
+  [`verify_search_tables.py`],[Terminal projections of search policies],
+  [`verify_replanning.py`],[Schedules, continuations and best responses],
+  [`verify_interaction_rank.py`],[Exact witnesses, recovery and variance],
+  [`verify_mccfr_local.py`],[Seed policies and action conservation],
+  [`verify_adaptive.py`],[All three stages, fits, costs and mixtures],
+  [`verify_upgrade_diagnosis.py`],[Replay sums and signed contributions],
+  [`verify_v5_paper.py`],[Inputs, section layout and PDF bytes])
+#note[*Table E.1.* Pass `pilot development sensitivity` to the adaptive verifier. Run `python -m unittest discover -s tests -v` for the numerical and protocol fixtures. The package README gives the complete commands.]
+
+The numerical checks share OpenSpiel rules, policy tables and information-set encodings. Independent terminal projection checks the recursive evaluators. Adaptive fitting, convolution and mixture checks include sampled reconstructions alongside aggregate checks. The search curves use archived action streams, so verification does not require recompiling the original C++ search worker.
+
+== Independent protocol remains in draft
+The development opponents, solver variants, histories and pilots are ineligible for confirmation. The prospective panel assigns equal weight to two families, with equal members within family. One family consists of five reserved solver policies. The other requires two authors isolated from calibration. Each author receives only `blind-author-kit.zip`, containing the brief and legal-action template. Submissions and declarations stay with the custodian. The custodian checks prior exposure, independence, licenses and duplicates before binding policy digests with the protocol, implementation and environment in a dated public commitment.
+
+The sole primary estimand is $H$ in the original small-budget window. The conservative lower confidence limit must exceed zero to support attenuation. A secondary paired outcome cannot replace it. The designated attempt directory is exclusive. Failure consumes the attempt, requires preservation of the record and a dated amendment before recovery. There is no independent result in this paper.
+
+#pagebreak()
+== Input receipt index
+Paths below are relative to `results/`. Each digest covers the entire file with LF line endings. The three adaptive summaries inherit development status by matching their input hashes to the corresponding raw runs. The replay is bound to the full development run. The build receipt records these inputs separately from the PDF digest to avoid circular references.
+
+#let file-row(path,digest) = {
+  let name = path.replace("_2026-12-13.json", " · 13").replace("_2026-12-14.json", " · 14").replace("rehearsal_v1_2026-12-13/receipt.json","rehearsal receipt · 13")
+  (name,text(font:"DejaVu Sans Mono",size:7.2pt,digest))
+}
+#tab(2,size:8.4pt,inset:(x:3pt,y:4.6pt),[Receipt and day],[SHA-256],..index.pairs().map(((path,digest)) => file-row(path,digest)).flatten())
+#note[*Table E.2.* Append `_2026-12-DD.json` to each stem, replacing DD with the indicated day. The first entry is `rehearsal_v1_2026-12-13/receipt.json`. The complete paths are also in the CSV.]
+#context metadata((name:"end",page:counter(page).final().first()))
