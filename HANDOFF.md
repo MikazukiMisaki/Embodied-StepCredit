@@ -1,0 +1,67 @@
+# 研究交接记录
+
+从这里接手。每轮完成后在「工作记录」顶部追加一条，写清日期、完成内容、证据路径、验证情况、未决问题和下一步。保留旧条目，结论改变时在新条目里注明原因。
+
+## 当前状态
+
+- 研究主线为 Leduc 中对手模型误设如何改变模拟预算的价值。目标和验收条件见[路线图](docs/paper-roadmap.md)。论文、收据索引及构建方式见[复现说明](paper/README.md)。
+- [预注册草案](PREREG.md)的唯一确认性主对比为三档 Flat MC 中 24→384 的家族等权 `H = D11 − D00`。正值表示收益被削弱。要主张追加计算带来平均退化，须检查相应预算区间的 `D11` 本身。
+- 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
+- 工作区为 Windows，`main` 基线为 `ba40809`（origin/main）。接手时已有本地修改和未跟踪的论文、脚本与收据。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
+
+## 快速核验
+
+在仓库根目录执行。新实验使用新文件名，已归档收据依赖原始源码哈希。
+
+```powershell
+git status --short --branch
+.\.venv\Scripts\python.exe scripts\verify_leduc_study.py --check-sources
+.\.venv\Scripts\python.exe scripts\verify_mechanism.py
+.\.venv\Scripts\python.exe scripts\verify_search_tables.py
+.\.venv\Scripts\python.exe scripts\verify_replanning.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+## 工作记录
+
+### 2026-12-14 · 第四轮补录，Step 0 核验结果
+
+- 当前工作树起点为 ba40809，与 origin/main 同步。更新本记录、README 与路线图，明确本阶段本机 CPU、0 SSH、0 GPU；封存对手和确认性入口未运行。
+- 快速核验通过：verify_leduc_study.py --check-sources 输出 DEVELOPMENT_ONLY，H=+0.043058、Hoeffding 区间 [+0.038118,+0.047998]；verify_mechanism.py 核对 17 份扩展收据；verify_search_tables.py 核对 32,768 张策略表，终局投影最大偏差 1.22e-15；verify_replanning.py 的计划、历史、线性规划基准、四格与最佳响应核验通过；完整单测 25/25 通过。首次在受限沙箱中执行单测时，四个临时目录写入受阻；随后在本机原虚拟环境中重跑通过，未改测试代码。
+- 继续保留既有 Nanami 收据及其 SHA-256。v1、v2、v3 包和盲写材料包均作为已有版本化材料保留；工作区不含新增实验临时产物。
+- 下一步：本机逐页精读三篇近邻论文，给出精确定理位置、主定理完整证明和独立核验。
+
+### 2026-12-13 · 第四轮，首创性审计、新理论主线与资源边界校正
+
+- 放弃旧命题 1–5 的独立首创声明。候选新主线为 *When Opponent Model Errors Interact: Identifiability and Search Degradation in Imperfect-Information Games*，涵盖双误差交互的操作反例、机制归因的观测不可识别性，以及 Leduc 无放回发牌的秩可识别性和有限样本方差界。
+- 接入 Nanami 对应 `ba40809` 的独立审计、脚本和收据。其报告为 `docs/astra-theory-novelty-feasibility-audit-2026-12-13.md`，复核脚本为 `src/verify_astra_identifiability_nanami.py`，既有收据 `results/astra_theory_verification_nanami_2026-12-13.json` 的 SHA-256 为 `f16740c611fbd3da01e5e30ec9e04ea7c0d81f59791125f1855d07b3b498cba7`。其余结论以接下来的本地论文精读和独立证明核验为准。
+- 更正旧记录中“当前项目可使用 A40”的说法。Owner 将服务器 A40 留给 ALFWorld 主论文实验，本阶段严格使用本机 `.venv` CPU，0 SSH、0 GPU。封存确认性面板与入口保持未运行，开发分析只使用公开对手及公开种子。
+- 核验结果、版本资产归档与远端同步记录见 2026-12-14 补录。
+- 后续工作：精读三篇本地 2026 年论文，完成新命题证明与独立数值核验；之后逐信息集分析公开 MCCFR 种子。
+
+### 2026-12-13 · 第三轮追加，后续策略四格干预、跨博弈检查与最终复现包
+
+- 当前交付以[19 页英文稿](paper/manuscript.pdf)、[复现说明](paper/README.md)和[第三版复现包](paper/leduc-development-2026-12-13-v3.zip)为准。包内 86 份文件及 SHA256SUMS，ZIP 的 SHA-256 为 `8416e83a193d65f20f4802e9100ad968da8f84c5a6777d939cca053a4fe8b572`。临时解包后四个验算脚本、17 份扩展收据、25 项测试通过。独立重建 PDF 与工作区逐字节一致，SHA-256 为 `21efed55afdbc3bc0789a5f053a259b14cc3b1a2a6039e854a96508b3ac21184`。第二版保留为中间快照。
+- [后续策略四格设计](docs/continuation-cells-design.md)与[64 张策略表](results/continuation_cells_2026-12-13.json)经终局投影核验，11 格逐动作复现第三轮前段结果。在手写和 MCCFR 种子 1 上，768→12,288 的闭环变化都仅在同时替换根信念和未来响应时为负。对齐后续使 MCCFR 的 11 格变化进一步降低 0.05202 筹码/局，未来响应项 −0.03145、交互项 −0.02503，手写对手上这两项均为正。[种子敏感性](results/continuation_seeds_2026-12-13.json)复用 `self_ref` 模拟器，公开种子 101–105 中只有 101 在参考后续下随预算增加退化，对齐后五个均退化。此追加分析仅覆盖 11 格，五个种子属于同一求解器。
+- [单骰匹配对照](results/dice_continuation_2026-12-13.json)的 32 张表和四个最佳响应已复核。四种匹配对手、两种后续在 60→960 和 960→3,840 都有收益，3,840 档仅偏挑战对手在对齐后更接近最佳响应。第三轮六份新增收据共记录 345.81 进程 CPU 秒，含搜索子进程。正式评价维持封存，A40 尚未使用。
+- 下一步按[路线图](docs/paper-roadmap.md)定位公开 MCCFR 各种子上贡献损失最大的决策，检验是否集中在相同信息集及动作。独立作者、协议公开承诺和正式执行端仍待落实。
+
+### 2026-12-13 · 第三轮，闭环退化的机制、分轮规则检验与第二版复现包
+
+- [匹配对手机制](results/replanning_2026-12-13.json)与[代码](src/leduc_replanning.py)给出精确分数和逐席分解。命题 4 证明对任意 `0 < p < 1/2`，每动作样本数沿奇数递增时，两阶段例的参考遗憾和闭环收益均严格下降。独立枚举至 9，递推核对至 31。均匀对手上的 Flat MC 闭环变化由参考贡献 +0.02961、到达变化 +0.00109、后续变化 −0.04261 合成 −0.01191 筹码/局。对齐模拟后续和实际重规划分布后变成 +0.06665。
+- [后续替换设计](docs/continuation-transfer-design.md)和[结果](results/continuation_transfer_2026-12-13.json)覆盖四个匹配、五个误设对手。对齐后四个匹配对手上提高预算均增益，手写对手和 MCCFR 种子 1 仍分别为 −0.04605 和 −0.05332。四个主开发对手按家族等权的两端绝对收益均低于参考后续。命题 5 用最佳响应到达和每动作采样数给出正确模型下的渐近上界。逐信息集和逐席核对通过。对齐需要预计算，当前比较只匹配根模拟数。初步[文献核对](paper/related-work.md)已找到 rollout、搜索退化、嵌套搜索和性能差分的先例，精确构造的优先权仍未确立。
+- [分轮设计](docs/round-allocation-design.md)与[新随机流结果](results/round_allocation_2026-12-13.json)覆盖三个已知对手和同一生成族的六个变体，512 张新 UCT 表、每个对手 128 批各 256 局、10,000 次联合重采样。手写对手 HL 比 HH 多赢 0.11284，但可见摊牌规则在 128 批中一次也没选 HL。相对同等模拟成本上限下允许分轮的最优固定混合，已知组少赢 0.00195，变体组少赢 0.02026。保留负结果，暂停该阈值规则。三份新增实验收据合计记录 156.42 进程 CPU 秒，含搜索子进程，不含核验和编译。
+- [第二版复现包](paper/leduc-development-2026-12-13-v2.zip)保存了当时的 18 页英文稿、Typst 源和证据索引。78 份文件及 SHA256SUMS，压缩包 SHA-256 为 `6229b715bf88c7e0de19906295704792cf30370603ec28a80b15e2147097175a`。临时解包后四个核验脚本、14 份扩展收据、25 项测试通过。独立终局路径复核分轮费用、收益、九个最佳响应，线性规划核对混合对照。Typst 0.15.2 从解包源码重建 PDF 与当时工作区逐字节一致，SHA-256 为 `e26441de66bd76ba011b701aa31e31acc19c986d47ba83fba096d3a8e7e78c96`。
+- 下一步按[路线图](docs/paper-roadmap.md)将两种后续与四格干预交叉，解释为何对齐使 MCCFR 上降幅扩大。优先检查不同后续与对手误设的交互及第二博弈上的匹配对照。正式面板仍封存。
+
+### 2026-12-13 · 第二轮，大预算搜索与分轮交换（补录）
+
+- [大预算搜索设计](docs/search-extension-design.md)、[搜索收据](results/search_extension_2026-12-13.json)与[核验脚本](scripts/verify_search_tables.py)。四格八档、每格每搜索器 512 次重复，32,768 张策略表终局投影最大偏差 `1.22e-15`。手写对手上 768→12,288，Flat MC、Root-UCB1、UCT 闭环依次变化 −0.10990、−0.12682、−0.03068。UCT 根遗憾变化 +0.00258，校正区间 [−0.00370, +0.00886] 含零。
+- [分轮交换](results/round_budgets_2026-12-13.json)重用相同推荐表，属于事后探索。手写对手上 UCT 的 HL（12,288、768）收益 0.43094 筹码/局，较 HH 少用 40.17% 的期望模拟量。弃牌压力和均匀对手上 HH 更高。均匀匹配对照中的闭环退化见于 Flat MC 和 Root-UCB1，UCT 在该对照改善。提出两阶段解析例，留待核验、查重和更新论文。上述交付已在第三轮补齐。
+
+### 2026-12-13 · 第一轮，机制研究与方法初筛（补录）
+
+- 完成[总体似然枚举](results/likelihood_audit_2026-12-13.json)、[扩展预算与闭环](results/budget_audit_2026-12-13.json)、[逐局混合下界](results/mixture_audit_2026-12-13.json)。手写对手上，四模型库的 `uniform` 是唯一可见 KL 最小者，贪心遗憾最大。768→12,288 次时，Flat MC 根遗憾增加 0.03419，闭环收益减少 0.10990 筹码/局。768 仅为已测网格的最优点。混合对手与原实验共享端点。
+- [独立历史预算分配试验](results/budget_comparison_2026-12-13.json)在同一批公开对手上相对近恒定预算改善约 1.05%，未过方法门槛。保守换模也未通过。Liar’s Dice 四格试验方向不一致。树搜索只覆盖 24、96、384。
+- [首版复现包](paper/leduc-development-2026-12-13.zip)含 11 页工作稿、61 份文件和校验清单。解压后通过 22 项测试及两项收据核验。压缩包 SHA-256 为 `ba1733441d55f08e095c23c32a0c594f869822a55932cb2edcdcf794afeb69fb`。
+- 下轮检验大预算反转对搜索器的依赖，同时报告固定后续策略的根遗憾和反复规划的整局收益。

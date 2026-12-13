@@ -1,0 +1,92 @@
+{
+  "status": "CALIBRATION_ONLY_NOT_CONFIRMATORY",
+  "sealed_opponents_touched": false,
+  "provenance": {
+    "game": "leduc_poker(players=2,suit_isomorphism=True)",
+    "python": "3.13.7",
+    "pyspiel": "2.0.2",
+    "numpy": "2.5.5",
+    "sha256_lf": {
+      "leduc_history_precision.py": "3cc343aca44a5d8c1fd675776700ca2fbe77266dd6eccaa245028c0ada21081e",
+      "leduc_cpu_gate.py": "9362aea2d4e111f6c4cb989b9241bf3cc0b940e70ce882a9ba3e90049998bc18",
+      "leduc_calibration_pilot.py": "b2c27704672142843ba1e7c512af226760be4938901e9a5f19fcc939833ec0be",
+      "leduc_flat_mc_audit.py": "88ba53570894c32b7c8b3685e4a3e201ff3f06e79475735b97bc8be88d7e0958"
+    },
+    "policy_sha256": {
+      "uniform": "6bca818f96017d59ddba555a3929c9167eebb55d88b8bd10d1c9b030a0c73baf",
+      "call_biased": "90d90fcce950d904ad02f0fb6c17add6517433444ef9bdf2356395409a6d1515",
+      "raise_biased": "baed667f68c9f00d5fe906a5383f76dcdc474166b9b2f53411d71ced3da00907",
+      "self_ref": "c637f3df1e782faa3de983a47a24daa9a1e54fc95ee9da2468d826d0f6cbe641",
+      "cfr_temp_0.5": "0ecc2aedb510692ccdeb2adcc2f6d719d07a555d05c58d4dadc312407acecfa7",
+      "cfr_temp_2.0": "6beddc648d656fbc3fb23ea50cfc2dc71c410cd9d461282f4781bc6105b33516",
+      "dev_mccfr_1": "ed17b72beeb58bd8e8e5468f8ee4f8d7dd20659554360b5d7ec0eefdd4e34dae",
+      "dev_handcrafted_v1": "c9f95d50b9bc9b932796026b53cacdd3f44474dfa7a2557472dc168f9373fcbb"
+    }
+  },
+  "batches_per_opponent": 128,
+  "hands_per_batch": 256,
+  "opponents": {
+    "cfr_temp_0.5": {
+      "weight": 0.16666666666666666,
+      "first_consecutive_seed": 202612130000,
+      "map_counts": {
+        "self_ref": 128
+      },
+      "H_by_model": {
+        "uniform": 0.081645255,
+        "call_biased": 0.104504594,
+        "raise_biased": 0.071237553,
+        "self_ref": 0.040639855
+      },
+      "H": 0.040639855
+    },
+    "cfr_temp_2.0": {
+      "weight": 0.16666666666666666,
+      "first_consecutive_seed": 202612140000,
+      "map_counts": {
+        "self_ref": 128
+      },
+      "H_by_model": {
+        "uniform": 0.063662409,
+        "call_biased": 0.060737591,
+        "raise_biased": 0.061888067,
+        "self_ref": 0.010462832
+      },
+      "H": 0.010462832
+    },
+    "dev_mccfr_1": {
+      "weight": 0.3333333333333333,
+      "first_consecutive_seed": 202612150000,
+      "map_counts": {
+        "self_ref": 128
+      },
+      "H_by_model": {
+        "uniform": 0.114287676,
+        "call_biased": 0.05999017,
+        "raise_biased": 0.104831895,
+        "self_ref": 0.016023831
+      },
+      "H": 0.016023831
+    },
+    "dev_handcrafted_v1": {
+      "weight": 0.3333333333333333,
+      "first_consecutive_seed": 202612160000,
+      "map_counts": {
+        "uniform": 128
+      },
+      "H_by_model": {
+        "uniform": 0.086623509,
+        "call_biased": 0.109755971,
+        "raise_biased": 0.085197042,
+        "self_ref": 0.047639248
+      },
+      "H": 0.086623509
+    }
+  },
+  "family_balanced_H": 0.042732894,
+  "hoeffding_95_fixed_panel": [
+    0.037792976,
+    0.047672813
+  ],
+  "batches_per_opponent_for_half_width_0.005": 125
+}

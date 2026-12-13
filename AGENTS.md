@@ -11,3 +11,4 @@
 1. **Design Only Until Approved**: Issues `#1`-#3 are design deliberations. Do not acquire A40 locks until Owner + Astra approve a formal roadmap.
 2. **Concrete Over Abstract**: Specify exact model checkpoints, splits, A40 budgets, falsifiable hypotheses, and primary metrics.
 3. **Server Dispatch**: On `sdxsrv03`, follow `/home/lizening/self-improvement-workspace/CODEBUDDY_DISPATCH.md` (`--model deepseek-v4.1-flash`, `-r agent-<name> --resume-create-missing`).
+4. **Handoff**. Read [HANDOFF.md](HANDOFF.md) when taking over. At the end of each work session, add a dated entry with results, artifact paths, checks, open issues and the next step.

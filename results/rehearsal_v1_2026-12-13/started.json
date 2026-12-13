@@ -1,0 +1,22 @@
+{
+  "phase": "development",
+  "manifest_sha256": null,
+  "provenance": {
+    "python": "3.13.7",
+    "numpy": "2.5.5",
+    "open_spiel": "2.0.2",
+    "sha256_lf": {
+      "leduc_sealed_confirmatory.py": "15a880c0d51adad9ad8c37a17350bf383b24be0a6ca6b292c6ccb25b9ad96be9",
+      "PREREG.md": "06754b97237d12923d8f46d1a57f55d50e92d5adf108bbf08787d1cfe62be7fb",
+      "requirements-paper.txt": "732d2ba6ad1c0ac6f6367c9cdbe72518df76f26615faec84460291a50b377444",
+      "leduc_study.py": "55a9fb16826c95c11015a7981152f60cae23903404a9834794236197bd20dc57",
+      "leduc_history_precision.py": "3cc343aca44a5d8c1fd675776700ca2fbe77266dd6eccaa245028c0ada21081e",
+      "leduc_leaf_check.py": "543945aea5516f459a08a3a96bb2cdecae01c31d0a5e641a2f3223dc8a5d4109",
+      "leduc_closed_loop.py": "98d86a5cf0962b3687611cc27b11a3a52af4059a72eb45f8853200254fa6f6bb",
+      "leduc_flat_mc_audit.py": "88ba53570894c32b7c8b3685e4a3e201ff3f06e79475735b97bc8be88d7e0958",
+      "leduc_calibration_pilot.py": "b2c27704672142843ba1e7c512af226760be4938901e9a5f19fcc939833ec0be",
+      "leduc_cpu_gate.py": "9362aea2d4e111f6c4cb989b9241bf3cc0b940e70ce882a9ba3e90049998bc18"
+    }
+  },
+  "start_utc": "2026-12-13T08:32:49.369700+00:00"
+}

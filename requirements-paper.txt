@@ -1,0 +1,2 @@
+numpy==2.5.5
+open_spiel==2.0.2

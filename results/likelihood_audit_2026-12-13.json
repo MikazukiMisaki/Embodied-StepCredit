@@ -1,0 +1,405 @@
+{
+  "status": "DEVELOPMENT_ONLY",
+  "sealed_opponents_touched": false,
+  "open_spiel": "2.0.2",
+  "numpy": "2.5.5",
+  "sha256_lf": {
+    "leduc_likelihood_audit.py": "98f803b11273f8deb803a5a6cc2072ed659d6b60ce5084705960afb333f8f84c",
+    "leduc_cpu_gate.py": "9362aea2d4e111f6c4cb989b9241bf3cc0b940e70ce882a9ba3e90049998bc18",
+    "leduc_flat_mc_audit.py": "88ba53570894c32b7c8b3685e4a3e201ff3f06e79475735b97bc8be88d7e0958",
+    "leduc_calibration_pilot.py": "b2c27704672142843ba1e7c512af226760be4938901e9a5f19fcc939833ec0be",
+    "cpu_gate_2026-12-13.json": "9fae0ee43484762dac9d0e3918c5efaaa3833f92f008c14e95afb3054fcf1baf",
+    "receipt.json": "ad1fcc183152b1ab864f96cabd1a31c79948d5815827e1f81167b67db41b6790"
+  },
+  "policy_sha256": {
+    "uniform": "6bca818f96017d59ddba555a3929c9167eebb55d88b8bd10d1c9b030a0c73baf",
+    "call_biased": "90d90fcce950d904ad02f0fb6c17add6517433444ef9bdf2356395409a6d1515",
+    "raise_biased": "baed667f68c9f00d5fe906a5383f76dcdc474166b9b2f53411d71ced3da00907",
+    "self_ref": "c637f3df1e782faa3de983a47a24daa9a1e54fc95ee9da2468d826d0f6cbe641",
+    "slack_mix": "a4b2252c6ecab5823c539f34fecf5621b163f5d6512055b578e7e2e27a448e4a"
+  },
+  "minimum_model_Q_gap": {
+    "uniform": 0.0012733938556763746,
+    "call_biased": 0.11106554893435205,
+    "raise_biased": 0.064328461822591,
+    "self_ref": 0.0026948799877613006,
+    "slack_mix": 0.016132185174970226
+  },
+  "opponents": {
+    "cfr_temp_0.5": {
+      "policy_sha256": "0ecc2aedb510692ccdeb2adcc2f6d719d07a555d05c58d4dadc312407acecfa7",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.6515479332645493,
+        "call_biased": 1.3604297730610408,
+        "raise_biased": 1.5417571993434835,
+        "self_ref": 0.05289208015306589,
+        "slack_mix": 0.5355721548145985
+      },
+      "greedy_regret": {
+        "uniform": 0.31242547486598443,
+        "call_biased": 0.31093250183211096,
+        "raise_biased": 0.28806781134626935,
+        "self_ref": 0.1480296088928542,
+        "slack_mix": 0.2500584360752258
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "raise_biased",
+        "call_biased",
+        "uniform"
+      ]
+    },
+    "cfr_temp_2.0": {
+      "policy_sha256": "6beddc648d656fbc3fb23ea50cfc2dc71c410cd9d461282f4781bc6105b33516",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.2923318320788969,
+        "call_biased": 0.9799003843528749,
+        "raise_biased": 1.1570228165306116,
+        "self_ref": 0.0739253802209962,
+        "slack_mix": 0.18449248845672475
+      },
+      "greedy_regret": {
+        "uniform": 0.17557757216722386,
+        "call_biased": 0.09802582160370782,
+        "raise_biased": 0.16022176151213494,
+        "self_ref": 0.014134269718345917,
+        "slack_mix": 0.10558331554038472
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ]
+    },
+    "mccfr_101": {
+      "policy_sha256": "4d734cdb1fd126d91ab92dee5a744b9ce522c4509c6e4f78a3d804e0cc47de94",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.4206487672956005,
+        "call_biased": 1.0368435383677723,
+        "raise_biased": 1.3697907923061292,
+        "self_ref": 0.1079833301707729,
+        "slack_mix": 0.3069440609413282
+      },
+      "greedy_regret": {
+        "uniform": 0.36298742911895443,
+        "call_biased": 0.15774309428199373,
+        "raise_biased": 0.32736901177094246,
+        "self_ref": 0.0889940220449406,
+        "slack_mix": 0.28374533269032404
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ]
+    },
+    "mccfr_102": {
+      "policy_sha256": "bdaecf37164c0d9e4d3ec07195f178e40af205e6ef82d7d78baa4252e5fd9318",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.42352068787897523,
+        "call_biased": 0.9270160205434992,
+        "raise_biased": 1.4747894829656762,
+        "self_ref": 0.18381781262869018,
+        "slack_mix": 0.29587882015485945
+      },
+      "greedy_regret": {
+        "uniform": 0.3815525867656393,
+        "call_biased": 0.16792391232772158,
+        "raise_biased": 0.34017374404183687,
+        "self_ref": 0.08094957770597776,
+        "slack_mix": 0.2793073977561934
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ]
+    },
+    "mccfr_103": {
+      "policy_sha256": "ca1a29ed727a1ae7de7d03d1225a14da4c9e5eefbc7210bf55ca61c74d2ddfbc",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.44584833208153984,
+        "call_biased": 1.0052339744275127,
+        "raise_biased": 1.3912461502031888,
+        "self_ref": 0.14825736676457174,
+        "slack_mix": 0.30780026521848686
+      },
+      "greedy_regret": {
+        "uniform": 0.37258460440324087,
+        "call_biased": 0.16370167895238255,
+        "raise_biased": 0.3062895318556726,
+        "self_ref": 0.0677912402494478,
+        "slack_mix": 0.2678527326697376
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ]
+    },
+    "mccfr_104": {
+      "policy_sha256": "827a7a2d9aad542089e3e19eb0fb95f2def8a83566e89e4bad751c47249286e7",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.4420691861536603,
+        "call_biased": 1.0829488106222236,
+        "raise_biased": 1.3369593392776855,
+        "self_ref": 0.09640585626942506,
+        "slack_mix": 0.3188779398330877
+      },
+      "greedy_regret": {
+        "uniform": 0.40776400789641565,
+        "call_biased": 0.17581727318349416,
+        "raise_biased": 0.34680254271176414,
+        "self_ref": 0.11206136460665753,
+        "slack_mix": 0.31146769965960164
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ]
+    },
+    "mccfr_105": {
+      "policy_sha256": "66ff08f98b9cd082c1c395c6476c56e0ec6f4b4628174d62b62c38e385be955d",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.42808390620852604,
+        "call_biased": 0.918296040642122,
+        "raise_biased": 1.5232624447604728,
+        "self_ref": 0.20211985929796045,
+        "slack_mix": 0.3174897881509131
+      },
+      "greedy_regret": {
+        "uniform": 0.42687460923613363,
+        "call_biased": 0.17402896266257017,
+        "raise_biased": 0.3764031152675004,
+        "self_ref": 0.12537386760070074,
+        "slack_mix": 0.30144474105604746
+      },
+      "K4_kl_order": [
+        "self_ref",
+        "uniform",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ]
+    },
+    "handcrafted": {
+      "policy_sha256": "c9f95d50b9bc9b932796026b53cacdd3f44474dfa7a2557472dc168f9373fcbb",
+      "visible_outcomes_per_seat": [
+        792,
+        792
+      ],
+      "visible_KL_nats_per_hand": {
+        "uniform": 0.19197722066788697,
+        "call_biased": 0.7464402420874782,
+        "raise_biased": 1.2511623477900393,
+        "self_ref": 0.584056198689814,
+        "slack_mix": 0.20183913696658085
+      },
+      "greedy_regret": {
+        "uniform": 0.3842825026301825,
+        "call_biased": 0.21243159294086378,
+        "raise_biased": 0.3138731147616272,
+        "self_ref": 0.1591454783945906,
+        "slack_mix": 0.1753964876499613
+      },
+      "K4_kl_order": [
+        "uniform",
+        "self_ref",
+        "call_biased",
+        "raise_biased"
+      ],
+      "K4_greedy_order": [
+        "self_ref",
+        "call_biased",
+        "raise_biased",
+        "uniform"
+      ],
+      "K4_replay_T256": [
+        {
+          "map": "uniform",
+          "log_margin": 121.12305576410131,
+          "posterior_mass_outside_map": 2.494165400913042e-53
+        },
+        {
+          "map": "uniform",
+          "log_margin": 96.00404133420466,
+          "posterior_mass_outside_map": 2.022900902453825e-42
+        },
+        {
+          "map": "uniform",
+          "log_margin": 73.84713073063347,
+          "posterior_mass_outside_map": 8.483960137744808e-33
+        },
+        {
+          "map": "uniform",
+          "log_margin": 95.40723573725666,
+          "posterior_mass_outside_map": 3.6742100915736485e-42
+        },
+        {
+          "map": "uniform",
+          "log_margin": 117.307503487914,
+          "posterior_mass_outside_map": 1.1323965807536177e-51
+        },
+        {
+          "map": "uniform",
+          "log_margin": 128.56988549367588,
+          "posterior_mass_outside_map": 1.4548164100402166e-56
+        },
+        {
+          "map": "uniform",
+          "log_margin": 120.05277129746457,
+          "posterior_mass_outside_map": 7.329775311702505e-53
+        },
+        {
+          "map": "uniform",
+          "log_margin": 120.40215621771154,
+          "posterior_mass_outside_map": 5.128707668492136e-53
+        }
+      ],
+      "K5_replay_T256": [
+        {
+          "map": "uniform",
+          "log_margin": 0.19504885202832156,
+          "posterior_mass_outside_map": 0.45139179380656713
+        },
+        {
+          "map": "uniform",
+          "log_margin": 5.394136325209047,
+          "posterior_mass_outside_map": 0.004522595705724666
+        },
+        {
+          "map": "uniform",
+          "log_margin": 5.352671316775627,
+          "posterior_mass_outside_map": 0.004713164992233616
+        },
+        {
+          "map": "uniform",
+          "log_margin": 14.274035547474227,
+          "posterior_mass_outside_map": 6.322150828758566e-07
+        },
+        {
+          "map": "uniform",
+          "log_margin": 8.620551259193348,
+          "posterior_mass_outside_map": 0.00018032827758858558
+        },
+        {
+          "map": "uniform",
+          "log_margin": 6.55434364802386,
+          "posterior_mass_outside_map": 0.001421892494087823
+        },
+        {
+          "map": "slack_mix",
+          "log_margin": 0.3104114896965484,
+          "posterior_mass_outside_map": 0.4230143020796953
+        },
+        {
+          "map": "uniform",
+          "log_margin": 1.529709167267356,
+          "posterior_mass_outside_map": 0.17803624207081076
+        }
+      ],
+      "finite_regret": {
+        "uniform": {
+          "24": 0.439581077,
+          "96": 0.379686939,
+          "384": 0.33946285
+        },
+        "call_biased": {
+          "24": 0.297144168,
+          "96": 0.23993382,
+          "384": 0.220158404
+        },
+        "raise_biased": {
+          "24": 0.375515442,
+          "96": 0.31039784,
+          "384": 0.273970749
+        },
+        "self_ref": {
+          "24": 0.475528876,
+          "96": 0.396914292,
+          "384": 0.336426388
+        },
+        "slack_mix": {
+          "24": 0.372536541,
+          "96": 0.281563341,
+          "384": 0.213311223
+        }
+      }
+    }
+  }
+}

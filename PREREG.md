@@ -1,0 +1,32 @@
+# Opponent modelling and the marginal value of root rollouts
+
+**Registration status DRAFT**
+
+Prospective protocol v1, 2026-12-13. The development panel has been inspected. The independent panel has no registered result. Freeze the dated protocol, implementation and policy commitments together before evaluating that panel. Report all subsequent amendments with dates and reasons.
+
+## Question and population
+
+In two-player OpenSpiel Leduc with suit isomorphism, does replacing the true opponent with a model fitted from public play attenuate the reduction in simple regret when the root budget increases from 24 to 384? The population consists of fresh histories for a fixed panel. The study makes no population inference over arbitrary opponents, games or training seeds.
+
+The intended panel has two equally weighted families. The first comprises five external-sampling MCCFR average policies at 10,000 iterations with seeds 201–205. The second comprises two independently authored tabular policies from distinct authors isolated from calibration. Each receives 5% legal-uniform smoothing. Weight each member equally within family. Reject missing, repeated or previously examined policies before scoring. The two CFR temperature variants, seed 1, seeds 101–105, previously disclosed hand policies and all development controls are ineligible. The blind submission format is in [the author brief](docs/blind-policy-brief.md).
+
+## Fixed estimand
+
+1. Use Python 3.13.7, OpenSpiel 2.0.2 and NumPy 2.5.5. Fix the reference continuation to the CFR average after 1,000 iterations with 5% legal-uniform smoothing. The ordered library is uniform, call-biased, raise-biased and the reference. A legal preferred action receives an extra 0.70 over a shared 0.30 uniform component. If unavailable, use uniform.
+2. For each opponent sample 128 independent batches of 256 hands alternating seats, for 229,376 history hands total. Fit each batch separately using equal prior weights and the product of visible-hand likelihoods. Marginalize the opponent card on folds. The observer's own action factors cancel across candidates. Choose the earliest library entry in an exact tie. Hold that model fixed for all budgets, cells and evaluation deals of the batch. The 128-batch design was chosen from development precision. No early stopping based on the observed effect.
+3. At each information set vary the root hidden-state posterior and future opponent responses independently between truth (0) and the selected model (1). Score all four cells against the same true root action values under the reference continuation. Normalize true reach within each seat, weight seats equally, then histories, then members within families, then families. In each cell integrate independent, equally allocated terminal samples for `N ∈ {24,96,384}`. Use uniform selection among sample-mean maximizers. The exact convolution calculation is an offline evaluation of that sampling law.
+4. Define `Dij = Rij(384) − Rij(24)` in chips per decision. The sole primary estimand is the family-weighted history expectation of `H = D11 − D00`. Test `H ≤ 0` against `H > 0`. Support attenuation only when the conservative two-sided 95% lower limit exceeds zero. Give the magnitude and absolute risks irrespective of the sign. A positive `D11` is needed to describe a deterioration in average decisions.
+
+For each fixed opponent `o`, enumerate `H(o,m)` for all four models and let `L_o` be its range. With opponent weights `w_o` and `n_o=128` independent histories, use the weighted Hoeffding half-width `sqrt(log(40) / 2 × Σ_o w_o² L_o² / n_o)`. Model scores are deterministic conditional on the true policy, simulator and continuation. The interval covers history sampling only. Also report the minimum and maximum family-weighted contrasts permitted by any fixed model choice per opponent. Do not substitute this diagnostic for the primary interval.
+
+## Secondary analyses
+
+- Report every cell curve, `D10−D00`, `D01−D00`, `D11−D10−D01+D00`, MAP frequencies, family means and leave-one-family-out means. These descriptive decompositions share the primary score. Do not select the most favorable component after inspection.
+- For a paired closed-loop check, compare the fitted model at 384 and 24 under repeated replanning. Include the 96-sample policy and the reference policy for context. Use 64 deals per history with both seats and identical deals across methods, for 114,688 attempted games per method. The cap of 576 simulations per hand applies to the 96-sample check. Use proportional caps of 144 and 2,304 for the endpoint budgets. A cap that would be exceeded triggers the reference policy. Each seat has at most four decisions under these rules. Draw actions from the integrated Flat MC choice law with fresh uniforms per decision. Report equivalent nominal rollouts, fallbacks, attempted counts and chips per attempted game. Use separate random streams for deals, opposing actions and planning. Independently integrate expected closed-loop payoff over the tree. The main secondary contrast is the paired change in chips per game at 384 versus 24. It cannot rescue the primary test.
+- EM shrinkage, new priors, extra policies, other search algorithms and cross-game tests are exploratory. Any resulting changes require fresh independent evidence for a confirmatory claim.
+
+## Integrity and failures
+
+Bind the study ID, code, environment, protocol, evaluated policy hashes and authors' independent commitments before scoring. The development and confirmation seeds use distinct namespaces. Record the selected MAP per batch and all cell values by model. An exclusive attempt directory on the designated execution host precedes any access to frozen policy inputs. A failed or interrupted attempt consumes that directory. Preserve evidence, report the fault, and require a dated amendment for any recovery. Never drop individual failures or substitute opponents. Incomplete paired samples invalidate the secondary result. Stop on non-finite values, invalid probabilities, support or mass discrepancies, leakage, mismatched input hashes or missing controls. Invalid primary computations are reported as invalid.
+
+Final registration still needs a dated public commitment, independent author attestations, frozen artifacts and the designated execution location. Local files alone do not establish public registration or author independence.

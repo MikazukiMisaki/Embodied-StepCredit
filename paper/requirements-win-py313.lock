@@ -1,0 +1,19 @@
+absl-py==2.5.1
+    # via
+    #   ml-collections
+    #   open-spiel
+attrs==26.1.0
+    # via open-spiel
+ml-collections==1.1.0
+    # via open-spiel
+numpy==2.5.5
+    # via
+    #   -r requirements-paper.txt
+    #   open-spiel
+    #   scipy
+open-spiel==2.0.2
+    # via -r requirements-paper.txt
+pyyaml==6.0.4
+    # via ml-collections
+scipy==1.18.1
+    # via open-spiel
