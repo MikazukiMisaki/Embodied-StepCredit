@@ -200,5 +200,43 @@ class InteractionAndMccfrTests(unittest.TestCase):
         self.assertFalse(conc["passes"])
 
 
+    def test_prop8_general_multistreet_sherman_morrison_and_liars_dice_rank1(self):
+        # Any single-private-card without-replacement deck with remaining multiplicities m_r >= 1 (M = sum m >= 2)
+        # satisfies A(m) = (1 m^T - I_K)/(M-1) with exact integer inverse A(m)^-1 = 1 m^T - (M-1) I_K.
+        decks = [
+            [2, 2, 2],                         # Leduc R1 (K=3, M=6)
+            [1, 2, 2],                         # Leduc R2 after J (K=3, M=5)
+            [2] * 6,                           # 6-rank 2-suit R1 (K=6, M=12)
+            [1, 2, 2, 2, 2, 2],                # 6-rank 2-suit R2 (K=6, M=11)
+            [4] * 13,                          # 52-card R1 (K=13, M=52)
+            [3, 3, 3] + [4] * 10,              # 52-card Flop (3 distinct ranks, M=49)
+            [2, 3] + [4] * 11,                 # 52-card Flop (pair + 1, M=49)
+            [3] + [4] * 11,                    # 52-card River with 1 rank exhausted (12 active, M=47)
+        ]
+        for m in decks:
+            K, M = len(m), sum(m)
+            A = np.array([[F(m[j] - (1 if i == j else 0), M - 1) for j in range(K)] for i in range(K)], dtype=object)
+            A_inv = np.array([[F(m[j] - (M - 1 if i == j else 0)) for j in range(K)] for i in range(K)], dtype=object)
+            self.assertTrue(all(sum(A[i]) == 1 for i in range(K)))
+            self.assertTrue(np.array_equal(A @ A_inv, np.eye(K, dtype=int)))
+            self.assertTrue(np.array_equal(A_inv @ A, np.eye(K, dtype=int)))
+            if len(set(m)) == 1:
+                # Uniform remaining deck: exact spectral condition number is M - 1
+                self.assertAlmostEqual(float(np.linalg.cond(A.astype(float))), float(M - 1), places=10)
+
+        # Verify joint board matrix factorization M_c = diag(d) @ A(m) on Leduc (K=3, s=2)
+        d_vec = np.array([F(1, 5), F(2, 5), F(2, 5)], dtype=object)
+        m_r2 = [1, 2, 2]
+        A_r2 = np.array([[F(m_r2[j] - (1 if i == j else 0), 4) for j in range(3)] for i in range(3)], dtype=object)
+        M_c = np.diag(d_vec) @ A_r2
+        M_c_inv = np.array([[F(m_r2[j] - (4 if i == j else 0)) for j in range(3)] for i in range(3)], dtype=object) @ np.diag([1 / x for x in d_vec])
+        self.assertTrue(np.array_equal(M_c @ M_c_inv, np.eye(3, dtype=int)))
+
+        # Independent-deal contrast (Liar's Dice): P(opp_die | own_die) is strictly rank-1 (non-invertible)
+        for sides in (3, 6):
+            A_dice = np.full((sides, sides), 1.0 / sides)
+            self.assertEqual(int(np.linalg.matrix_rank(A_dice)), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
