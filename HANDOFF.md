@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 研究主线为 Leduc 中对手模型误设如何改变模拟预算的价值。目标和验收条件见[路线图](docs/paper-roadmap.md)。论文、收据索引及构建方式见[复现说明](paper/README.md)。
+- 研究主线为对手模型误差交互、机制归因可识别性和有限预算搜索退化。当前交付为 [v4 英文稿](paper/manuscript-v4-2026-12-14.pdf)、[理论补充](paper/interaction-proofs.md)和[六种子定位](docs/mccfr-local-results.md)。目标和验收条件见[路线图](docs/paper-roadmap.md)。收据索引及构建方式见[复现说明](paper/README.md)。
 - [预注册草案](PREREG.md)的唯一确认性主对比为三档 Flat MC 中 24→384 的家族等权 `H = D11 − D00`。正值表示收益被削弱。要主张追加计算带来平均退化，须检查相应预算区间的 `D11` 本身。
 - 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
 - 工作区为 Windows，Step 0 归档提交 `65c3af7` 已核对远端。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
@@ -23,6 +23,12 @@ git status --short --branch
 ```
 
 ## 工作记录
+
+### 2026-12-14 · 第四轮 v4 英文稿和自适应预算设计
+
+- Step 2 已推送 `5044a98`。更新 `paper/manuscript.typ`，新增第 1.2–1.5 和 13.8–13.9 节，保留原研究的编号。22 页 [v4 PDF](paper/manuscript-v4-2026-12-14.pdf) SHA-256 `03ceb39df060563e2bb899d2b068b697a3183f3c98800c41ef5e7ea56c03733d`。旧 `paper/manuscript.pdf` 仍为 v3。更正多数投票文献条目。
+- [构建收据](results/paper_v4_2026-12-14.json) SHA-256 `8a21de8964fe74eebcc48f3a47cd8e2b0c0a1b264e77d4f1c3ae2fa62f210639`。`.\.venv\Scripts\python.exe scripts\verify_v4_paper.py` 用本地缓存 Typst 0.15.2 无警告重建，PDF 和 32 个输入的清单逐字节通过。本轮全程本机 CPU。新分析未记录可重建的进程 CPU 秒，核时累计暂缺本轮数据。
+- [预算方案](docs/adaptive-budget-v4.md)采用两折先验、逐前缀可识别强度、摊牌和非摊牌联合 EM、候选收益和到达复核。当前仅完成方案设计。下一步先测七个公开对手各 8 批的计算费用并补记进程时间，再判断完整开发对比的可行性。确认面板继续封存。
 
 ### 2026-12-14 · 第四轮 Step 2，六个公开种子的四格逐动作归因
 

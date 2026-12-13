@@ -1,6 +1,6 @@
-#set document(title: "How Opponent Model Errors Change the Value of Additional Rollouts in Leduc Poker")
+#set document(title: "When Opponent Model Errors Interact: Identifiability and Search Degradation in Imperfect-Information Games")
 #set page(paper: "a4", margin: (x: 24mm, top: 25mm, bottom: 23mm),
-  header: context [#text(size: 8pt, tracking: .7pt, fill: rgb("31596c"))[GAME AI   /   DEVELOPMENT STUDY] #h(1fr) #text(size: 8pt)[13 December 2026]],
+  header: context [#text(size: 8pt, tracking: .7pt, fill: rgb("31596c"))[GAME AI   /   DEVELOPMENT STUDY   /   V4] #h(1fr) #text(size: 8pt)[14 December 2026]],
   footer: context [#text(size: 8pt, fill: rgb("46606c"))[Working paper   ·   Independent evaluation pending] #h(1fr) #counter(page).display()])
 #set text(font: "Libertinus Serif", size: 11pt, lang: "en")
 #set par(justify: true, leading: .64em)
@@ -30,6 +30,12 @@
 #let crossed = json("../results/continuation_cells_2026-12-13.json")
 #let dice-check = json("../results/dice_continuation_2026-12-13.json")
 #let sensitivity = json("../results/continuation_seeds_2026-12-13.json")
+#let theory = json("../results/interaction_rank_2026-12-14.json")
+#let localization = json("../results/mccfr_local_2026-12-14.json")
+#assert(theory.status == "DEVELOPMENT_ONLY" and theory.p7.uniform_bayes == "1/4")
+#assert(localization.status == "DEVELOPMENT_ONLY" and not localization.sealed_opponents_touched)
+#let loc = localization.concentration.aligned_forward.info
+#assert(loc.common == (1, 19) and not loc.passes)
 #for data in (likelihood, extension, mixtures, search, rounds, rule, replan, transfer, crossed, dice-check, sensitivity) {
   assert(data.status == "DEVELOPMENT_ONLY" and not data.sealed_opponents_touched)
 }
@@ -47,23 +53,70 @@
 #let note(t) = block(above: .6em, below: .9em, text(size: 9.5pt, fill: ink, t))
 
 #block[#set par(justify: false)
-#text(size: 22pt, weight: "bold", fill: ink)[How Opponent Model Errors Change the Value of Additional Rollouts in Leduc Poker]]
+#text(size: 21pt, weight: "bold", fill: ink)[When Opponent Model Errors Interact: Identifiability and Search Degradation in Imperfect-Information Games]]
 #v(5pt)
 #line(length: 100%, stroke: 1.2pt + teal)
 
 #block(fill: rgb("eff6f5"), inset: 11pt, width: 100%)[
-  *Abstract.* How does opponent model error change the benefit of additional simulation? We independently replace the hidden-state posterior and future opponent responses in Leduc and integrate finite-sample choices over 288 information sets. Across three development families, raising the budget from 24 to 384 reduced regret by #fmt(-scores.D00) chips per decision with the true simulator and #fmt(-scores.D11) with the fitted simulator. A fold-biased stress test reversed this ordering. Against a hand-written opponent, the model that best predicted visible play had the highest greedy regret. Increasing the budget from 768 to 12,288 reduced whole-hand returns for three planners. With a correct opponent model, a two-stage example and a Leduc intervention show how replanning can separate reference regret from realized value. Independent evaluation remains pending.
+  *Abstract.* Errors in a search agent's hidden-state posterior and opponent responses can jointly reverse the benefit of more simulations even when either substitution alone preserves the entire recommendation law. We construct four opponents that agree on every visible experiment yet disagree on which single repair restores a positive budget effect. In two-player rank-only Leduc, the player's own card supplies enough variation to recover covered behavior without observing showdown cards or payoffs. We quantify the finite-sample cost of weak coverage. Against six public MCCFR opponents, increasing aligned search from 768 to 12,288 simulations reduced whole-hand returns in every jointly misspecified case. Two decisions recurred among the ten largest losses for all six. Independent evaluation remains pending.
 ]
 
 = Motivation
 More rollouts reduce sampling noise. Whether they help the player depends on which action the simulator favors. In poker an observed raise affects both the distribution of the opponent's private card and the likely response to a subsequent bet. An inferred policy can be useful for one prediction and poor for the other. Comparing only the final reward obscures these two roles.
 
-We study a change in computational budget with the game tree, continuation and evaluation distribution held fixed. Our first question is how much regret an additional 360 samples remove. Our second question is how much of the difference between true and fitted simulators is attributable to each role of the opponent model. We also measure realized returns when the planner acts repeatedly.
+Knowing the best action in this game may suffice for direct play. A developer who can replace only one module also needs to know which repair will help. Changing the signal process can reweight the same hidden responses in a new game. We first separate these questions in explicit constructions. We then test the budget effect at fixed continuation and under repeated decisions. The earlier development study retains its original proposition numbers 1–5 as supporting results, with no priority claim.
 
 == A local counterexample
 Consider a final-round decision with two actions. Folding pays $-5$. Calling pays $+9$ against a bluff and $-9$ otherwise. For true bluff probability $p$, the advantage of calling is $g = 18p - 4$. With $n$ simulated calls at assumed probability $q$, the sampled call wins the comparison when $18 X > 4n$ for $X tilde "Binomial"(n,q)$. For $n$ not divisible by nine there are no ties. Expected regret is then
 $ R_n = max(0,g) - g Pr(18 X > 4n). $
 At $p=0.12$ and $q=0.27$, regret increases from 1.222 at 16 sampled calls to 1.829 at 512. The example uses a known fold value. How often this behavior matters under play depends on the reach and cost of affected decisions.
+
+#pagebreak()
+== When two harmless interventions reverse a budget effect
+Let $b_0,b_1$ denote true and fitted beliefs and $r_0,r_1$ true and fitted conditional return vectors for Play, with a common continuation. Put $Q_(i j)=b_i^top r_j$, $delta b=b_1-b_0$ and $delta r=r_1-r_0$. The factorial contrast is elementary. Since $delta b$ sums to zero, subtracting the midpoint of the range of $delta r$ gives
+$ abs(Q_(11)-Q_(10)-Q_(01)+Q_(00)) = abs((delta b)^top delta r)
+  <= "TV"(b_0,b_1) "span"(delta r) <= 2 "TV"(b_0,b_1) norm(delta r)_infinity. $
+
+*Proposition 6.* Both single substitutions can preserve the full return and choice laws, yet joint substitution makes every increase in odd per-action sample count strictly harmful.
+
+*Proof.* Draw two independent fair signs $x,y$. At a positive public signal let
+$ b_0=(1+2a x)/4, quad b_1=b_0+a y/2, quad r_0=1/2+d x/2, quad r_1=r_0-d y. $
+Take $0<a<1/4$ and $0<d<1/3$. The opponent sends the positive signal with probability $2 b_i(x,y)$. At the negative signal reverse the deviations from uniform and one half. Stop pays one half. Play pays the indicator of an observed binary response. At either signal orthogonality gives $Q_(00)=Q_(10)=Q_(01)=1/2+a d$ and $Q_(11)=1/2-a d$. Both bounds above are tight. Each independent Play return redraws the hidden state, so the mean fixes its Bernoulli law. With $n=2m-1$ draws per action, Play wins a majority with probability $F_n(q)$. Conditioning on the two central totals gives the classical increment [24]
+$ F_(n+2)(q)-F_n(q) = binom(2m-1,m) (q(1-q))^m (2q-1). $
+Executed value is $1/2+a d F_n(Q_(i j))$, proving both strict signs. #h(1fr) $square$
+
+== Which module should be repaired?
+*Proposition 7.* The pair of single-repair slope signs can have uniform-prior Bayes accuracy of exactly 25% even when visible experiments identify true action values.
+
+*Proof.* Set $u=(x,y,x y)$ and $s in {+1,-1}$. The probability of signal $s$ is $(1+s beta^top u)/2$ given type. Play then succeeds with probability $1/2+s gamma^top u$. Fix $hat(beta)=(.15,.15,.15)$ and $hat(gamma)=-hat(beta)$. All kernels below are interior.
+
+#text(size: 9.5pt)[#table(columns: (auto, 1fr, 1fr, auto, auto, 1fr),
+  [World], [5β], [5γ], [10], [01], [Repair],
+  [A], [(−1,−1,1)], [(0,0,1)], [.53], [.53], [Either],
+  [B], [(−1,−1,1)], [(−1,0,0)], [.47], [.53], [Belief],
+  [C], [(1,1,−1)], [(1,0,0)], [.53], [.47], [Response],
+  [D], [(1,1,−1)], [(0,0,−1)], [.47], [.47], [Neither])]
+
+Since $EE u=0$ and $EE u u^top$ is the identity, each signal has mass one half, posterior $(1+s beta^top u)/4$ and Play mean $1/2+beta_i^top gamma_j$ in cell $i j$. Both signals yield .54 in 00 and .4325 in 11. If the probability of Play given the signal and past is $t$, the joint masses at that signal of Stop, failure and success are $(1-t,.46t,.54t)/2$. The kernels agree for every choice of $t$, so induction gives identical laws for all adaptive transcripts. Play is uniquely optimal. The majority formula gives four different sign pairs. The posterior on worlds stays uniform. #h(1fr) $square$
+
+#pagebreak()
+== Which observations distinguish the modules?
+*Proposition 8.* Let $E y=e$ encode opponent realization flow, $M y$ the available observation law, and remove structurally zero coordinates. A linear target $C y$ is identified over the feasible plans exactly when $ker E ∩ ker M ⊆ ker C$. A general target must be constant on each feasible observation fiber.
+
+*Proof.* Each visible event sums a known player and chance factor times an opponent realization weight over compatible histories [22]. Differences of equivalent plans lie in both kernels. Conversely, averaging a feasible witness for each coordinate gives a strictly positive feasible plan. Small perturbations along any joint null direction are feasible in both signs. This proves the linear criterion, extending the payoff application in [23, Proposition 4]. In Proposition 7 observed type sums leave the two hybrid signs free to vary. #h(1fr) $square$
+
+*Leduc application.* Retain own rank, public cards and all public prefixes for every hand. Mask the opponent card and terminal payoff even at showdown. Filtering for folds would select on the actions. For a fixed prefix, condition on own rank and divide out the positive probability of the player's action sequence. The vector of joint prefix and next-action probabilities becomes $v_a=M "diag"(w) p_a$, where $w$ is earlier opponent reach by type and $p_a$ the next behavior row by type. Thus $sum_a v_a=M w$. Invert and normalize wherever $w>0$.
+
+Each rank occurs twice. The pre-board matrix has diagonal $1/5$ and off-diagonal $2/5$. Its inverse has diagonal $-3$ and off-diagonal 2. With board rank $c$ ordered first on both axes, drawing without replacement gives
+$ M_c=1/20 mat(0,2,2; 2,2,4; 2,4,2), quad M_c^(-1)=mat(-15,5,5; 5,-5,5; 5,5,-5). $
+Row normalization before betting gives the conditional deal matrix. Its inverse infinity norm is 7, as in round one, versus 25 for the joint matrix. The strong law gives consistency with positive support. In a population replay against seed 1, all 288 behaviors were recovered within $7 times 10^(-15)$.
+
+== Identification and finite data
+*Proposition 9.* At a binary decision, suppose independent outcomes in observed row $i$ have mean $(A theta)_i$ for known invertible stochastic $A$, with counts $T pi_i >0$. Let $D="diag"(pi)$, $B=A^(-1)D^(-1/2)$ and $L=norm(B)_2$. At the all-half vector, locally unbiased estimators have covariance bounded below in positive semidefinite order by $B B^top/(4T)$. For all estimators the minimax squared Euclidean risk on $[1/4,3/4]^k$ is at least $min(1,L^2/T)/256$.
+
+*Proof.* Fisher information at the center is $4T A^top D A$. The covariance bound follows by subtracting the inverse-information-weighted score from the estimator and using local unbiasedness. For a top left singular vector $u$ of $B$, compare perturbations $plus.minus h u$, $h=min(1/4,L/(8 sqrt(T)))$. Each mean shift $x$ has magnitude at most $1/4$. The Bernoulli KL is at most $4x^2/(1/4-x^2)$. The total is at most $64 T h^2/(3L^2) <= 1/3$. Pinsker bounds total variation below one half, so nearest-point decoding incurs average squared loss at least $h^2/4$. #h(1fr) $square$
+
+For rarest row $i$, $L^2 >= norm(A^(-1)e_i)^2/pi_i$. Each first-round squared column norm is 17. After betting use $A="diag"(M w)^(-1) M "diag"(w)$ for known parent weights. This local experiment excludes extra information from later actions or labels. See the mathematical supplement for the random-design argument and its limits.
 
 #pagebreak()
 = Experimental design
@@ -529,7 +582,36 @@ We repeated the continuation check on the game and four library opponents from S
 All four matched opponents showed positive changes over both intervals under both continuations. Only the challenge-biased case had a smaller final gap under alignment. Thus the Leduc sign reversals did not recur in this small transfer check.
 
 #pagebreak()
+== Where additional simulations cost chips
+The fitted simulator is fixed across six public MCCFR seeds. We extend the factorial comparison to the other five seeds and integrate each of 96 policies over terminal paths. For each aligned policy, let $D$ here denote the change in whole-hand return. The four columns below show why the aggregate sign alone cannot diagnose a module.
+
+#let public-seeds = ("1", "101", "102", "103", "104", "105")
+#text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right, right),
+  [Seed], [00], [10], [01], [11], [Loss], [Held (%)],
+  ..public-seeds.map(s => {
+    let r = localization.seeds.at(s)
+    let position = loc.rows.at(s)
+    (s, ..cells.map(c => f5(r.cells.at(c).aligned.delta)), f5(position.gross_loss), fmt(100 * position.held_coverage, digits: 1))
+  }).flatten())]
+#note[*Aligned budget effects.* Loss sums the negative parts of information-set contributions in 11. Held gives the fraction covered by the ten worst mean contributions in the other five seeds. All policies share one solver family.]
+
+Seed 101 already loses chips under response substitution alone. Its interaction in the alignment contrast $G$ is positive, whereas the other five interactions are negative. Proposition 6 gives a possible mechanism. Its distributional equalities are stronger than the sign pattern tested here.
+
+For high and low execution laws $h,l$, charge action $a$ at $I$ the contribution
+$ 1/2 d_h(I) (h(a|I)-l(a|I)) (Q_l(I,a)-max_b Q_l(I,b)). $
+Subtracting a common baseline leaves each information-set total unchanged. The half weights seats equally. Across 288 information sets, the median held coverage was #fmt(100*loc.median_held_coverage, digits: 2)%. Only two sets were among the ten worst in all six seeds, below the five specified in the development design. Reversing the substitution order uses $d_l,Q_h$ and gives #fmt(100*localization.concentration.aligned_reverse.info.median_held_coverage, digits: 2)% with the same two sets.
+
+Both decisions involve the first player holding a jack after checking and facing a bet. In round one the probability of reraising rises from .4965 to .8110. On the line where that raise is called and the board is a queen, the second-round reraise probability rises from .6322 to .9415. Against every seed, reraising has lower value than folding at both decisions under the low-budget continuation. The mean contributions of the two information sets are −.02940 and −.02112 chips per hand. Gains elsewhere partially offset these losses.
+
+== What could a logger learn?
+Under the reference logger and 256 alternating hands, the three expected own-rank counts just before the opponent's bet are (38.22, 11.38, 10.53) in the early case and (.283, .153, 1.336) in the late case, averaged over seeds. The corresponding mean values of $L/sqrt(T)$ from Proposition 9 are 1.51 and 15.09. The late decision is difficult to estimate, while the early one carries more visits. Among comparable top-ten entries the median weighted inverse norm was 8.54 versus 12.73 across all eligible entries. Conditioning alone would miss important losses. The simulator was fixed, so this diagnostic cannot attribute the losses to noise in a fitted sample.
+
+Our next development test will combine regularized EM on complete visible histories with a budget choice based on estimated action gaps, visits and support across plausible models. It must charge fitting, planning and diagnostics and compare against fixed and randomized schedules at matched cost. We have no performance result for this proposal.
+
+#pagebreak()
 = Relation to previous work and limitations
+Al Mamun et al. [21, E1–E2] vary time, in-tree models and a prior on the player's actions. Our first substitution changes the posterior on hidden histories. Nguyen et al. [22, Theorem 2 and Corollary 1] show asymptotic observational equivalence and vanishing regret under exploration and likelihood conditions. Guo [23, Appendix A, Propositions 1 and 4] already gives all-policy indistinguishability and a residual-space criterion for payoffs. Proposition 7 asks about the signs of two interventions within such a class. Guo's Theorems 3 and 6 use reveal certificates and informative-event rates. Our passive design stratifies by own rank and masks every opponent card.
+
 Bayes' Bluff [5] separates uncertainty in poker dynamics from uncertainty about an opponent's strategy. OX-Search [6] studies robust exploitation in the presence of model errors. Adapting Beyond the Depth Limit [7] uses opponent behavior beyond a search cutoff. Our controlled comparison holds the continuation fixed and asks how posterior and response substitutions change the benefit of an additional root sample budget. It provides no exploitability guarantee. The setting also differs from general input uncertainty in ranking and selection [8] because one fitted policy controls two distinct conditional distributions.
 
 Value-aware model learning [9,10] and control-oriented fitting [11] already distinguish prediction from planning. Prior work also identifies pathology in UCT [12] and calibration problems in value-aware losses [13]. The root comparison here holds depth and continuation fixed. Our tree search and continuation interventions relax these assumptions separately.
@@ -537,20 +619,20 @@ Value-aware model learning [9,10] and control-oriented fitting [11] already dist
 Monte Carlo policy improvement [16,17] and nested search [19,20] supply precedents for the two continuation choices. In adversarial UCT, over-exploration can make subtrees harder to distinguish as effort increases [12]. Proposition 4 needs neither an adversary nor adaptive tree selection. It isolates the change in how a later decision is made, with a fixed environment and a closed-form sampling law.
 
 == Scope of the evidence
-We checked sensitivity to the MCCFR training seed by evaluating the same fitted policies against the five previously studied MCCFR opponents of Section 5. All used the reference simulator. Only seed 101 lost value with reference rollouts. All five lost value with aligned rollouts. The five runs share a solver and supply no independent evidence about other opponent families.
+Among the five additional MCCFR seeds, only 101 lost value with reference rollouts. All five lost value with aligned rollouts. The shared solver limits generalization.
 
 #let seeds = (101, 102, 103, 104, 105)
 #let seed-row(mode, label) = (label, ..seeds.map(n => f5(sensitivity.opponents.at("mccfr_" + str(n)).at(mode).delta)))
 #text(size: 9.5pt)[#table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right),
   [Continuation], ..seeds.map(n => str(n)), ..seed-row("reference", "Reference"), ..seed-row("aligned", "Aligned"))]
-#note[*Table 18.* Post hoc seed sensitivity. Entries are changes in chips per hand from 768 to 12,288. This check uses the fully fitted cell. It does not test which component drives the effect at these seeds.]
+#note[*Table 18.* Cell 11, chips per hand from 768 to 12,288. Section 13.8 adds the component comparisons.]
 
-The four-cell comparison measures a change in expected regret over histories. The extended grid conditions on the population model. The mixture calculation bounds differences for fixed planners, with the mixture known only to the evaluator. It does not give a finite-history guarantee for MAP or a test of prevalence across independently designed opponents.
+The primary comparison averages regret over histories. The extended grid fixes the population model. The mixture bound applies to fixed planners with the mixture known to the evaluator.
 
-The budget extension, choice of contrasts and mixture endpoints followed inspection of development results. The 24-to-384 family contrast remains the sole primary question in the prospective protocol. Independent confirmation requires new policies and a public protocol commitment. Testing a stopping rule would require separate evidence and accounting for the cost of the diagnostic itself.
+The extended grid, contrasts and mixture endpoints followed inspection of development results. Only the 24-to-384 family contrast is primary in the draft protocol. Confirmation requires independent policies and public commitments.
 
 == Conclusion
-On the development panel the fitted planner gained from 24 to 384 samples. At larger budgets all three planners lost whole-hand value against a hand-written opponent. Concentrating UCT samples in the first round helped there, but a history-based schedule failed to improve over the stronger cost-matched alternatives. Even with a correct opponent model, a planner can become better at choosing for a continuation it will never execute. Aligning the continuation reversed two such declines in Leduc. Opponent misspecification still limited the gains.
+Two individually harmless substitutions can jointly make more search harmful. Visible rewards can identify a best response while leaving the remedy undetermined. In rank-only Leduc the deal allows recovery under coverage, yet sparse branches can be hard to estimate. The development results locate two recurring losses and one seed where a single substitution already reverses the budget effect.
 
 #pagebreak()
 #heading(numbering: none, level: 2)[References]
@@ -595,3 +677,11 @@ On the development panel the fitted planner gained from 24 to 384 samples. At la
 [19] T. Cazenave (2009). #link("https://ijcai.org/proceedings/2009/83")[Nested Monte-Carlo Search]. IJCAI.
 
 [20] H. Baier and M. H. M. Winands (2012). #link("https://dke.maastrichtuniversity.nl/m.winands/documents/ecai2012.pdf")[Nested Monte-Carlo Tree Search for Online Planning in Large MDPs]. ECAI.
+
+[21] S. M. A. Al Mamun, M. R. Ameen and A. Islam (2026). When Better Models Play Worse. #link("https://arxiv.org/abs/2612.08749v1")[arXiv 2612.08749v1].
+
+[22] T.-A. D. Nguyen, G. Seo and X. Wang (2026). Scalable Opponent Strategy Estimation in Imperfect-Information Games. #link("https://arxiv.org/abs/2611.40619v1")[arXiv 2611.40619v1].
+
+[23] J. Guo (2026). Safe Observation Capacity for Opponent Exploitation under Showdown Censoring. #link("https://arxiv.org/abs/2608.09954v2")[arXiv 2608.09954v2].
+
+[24] H. Shteingart et al. (2020). Majority Voting and the Condorcet’s Jury Theorem. #link("https://arxiv.org/abs/2002.03153")[arXiv 2002.03153].

@@ -6,7 +6,7 @@ Follow-up open research repository extending our ALFWorld master's thesis (`Zero
 
 ## Current research decision · 2026-12-14
 
-[研究交接记录](HANDOFF.md) · [English working paper (PDF)](paper/manuscript.pdf) · [Eight-week roadmap](docs/paper-roadmap.md) · [Draft protocol](PREREG.md) · [Reproduction and evidence](paper/README.md)
+[研究交接记录](HANDOFF.md) · [English working paper v4 (PDF)](paper/manuscript-v4-2026-12-14.pdf) · [Eight-week roadmap](docs/paper-roadmap.md) · [Draft protocol](PREREG.md) · [Reproduction and evidence](paper/README.md)
 
 **Development finding.** Against the hand-written Leduc opponent, the [population likelihood winner](results/likelihood_audit_2026-12-13.json) had the highest greedy regret. Raising its root budget from 768 to 12,288 lowered returns for [Flat MC](results/budget_audit_2026-12-13.json), [Root-UCB1 and information-set UCT](results/search_extension_2026-12-13.json). UCT's adjusted root-regret interval spans zero. The [mixture analysis](results/mixture_audit_2026-12-13.json) gives sufficient conditions for both Flat MC reversals to persist.
 
@@ -18,7 +18,7 @@ Follow-up open research repository extending our ALFWorld master's thesis (`Zero
 
 **Independent evaluation is pending.** The runner fits a model per batch, integrates finite-budget choices and records paired closed-loop results. The independent panel remains frozen. During the current phase, all work uses local Windows CPU only. The server A40 is reserved for the ALFWorld main-paper run, so there will be no server access or GPU use.
 
-**Theory direction.** The earlier manuscript remains a development snapshot. We make no priority claim for its former Propositions 1–5. The current proposal studies interacting opponent-model errors, mechanism attribution under observational equivalence, and zero-showdown identifiability through Leduc's without-replacement dealing matrices. See the [independent novelty and feasibility audit](docs/astra-theory-novelty-feasibility-audit-2026-12-13.md) and [handoff log](HANDOFF.md).
+**Theory and localization.** The [proofs](paper/interaction-proofs.md) and [theorem audit](paper/interaction-priority.md) separate the value of play from the effect of repairing one module. With all showdown labels masked, own-rank strata identify covered Leduc strategies. Across [six public MCCFR seeds](docs/mccfr-local-results.md), two reraises recurred in every top ten. The [adaptive budget design](docs/adaptive-budget-v4.md) awaits evaluation. We make no priority claim for Propositions 1–5.
 
 With Python 3.13.7, NumPy 2.5.5 and OpenSpiel 2.0.2, run `python scripts/summarize_leduc_audit.py` to verify and summarize the archived CPU results. Run `python -m unittest discover -s tests -v` for the finite-budget probability checks.
 

@@ -1,6 +1,17 @@
 # Reproducing the Leduc working paper
 
-[PDF](manuscript.pdf) · [Typst source](manuscript.typ) · [Protocol draft](../PREREG.md) · [Literature screening](related-work.md) · [Delivery plan](../docs/paper-roadmap.md)
+[v4 PDF](manuscript-v4-2026-12-14.pdf) · [Typst source](manuscript.typ) · [Protocol draft](../PREREG.md) · [Theorem audit](interaction-priority.md) · [Delivery plan](../docs/paper-roadmap.md)
+
+## 14 December 2026 development update
+
+Sections 1.2–1.5 introduce the [proofs](interaction-proofs.md). Sections 13.8–13.9 give [six-seed localization](../docs/mccfr-local-results.md). The [proposed allocation rule](../docs/adaptive-budget-v4.md) has no measured performance yet. From the repository root these commands verify the new evidence without creating a run or overwriting a receipt.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\verify_interaction_rank.py
+.\.venv\Scripts\python.exe scripts\verify_mccfr_local.py
+```
+
+The first reconstructs `results/interaction_rank_2026-12-14.json`. The second projects the 96 policies in `results/mccfr_local_2026-12-14.json` onto terminal histories. To recompute those policies and compare the receipt byte for byte, run `.\.venv\Scripts\python.exe src\leduc_mccfr_local.py`. Both generators require `--write` for fresh creation and use exclusive file creation. The [v3 PDF](manuscript.pdf) and [v3 archive](leduc-development-2026-12-13-v3.zip) retain the earlier manuscript and reproduction instructions.
 
 The 19-page draft of 13 December 2026 reports a development rehearsal and follow-up analyses. Its four main opponents form three families. The other three opponents provide two matched controls and one stress case. All seven were known during development. Sections 11–13 cover large-budget search, round schedules and replanning. The extra six policy variants share a generator. Independent policies and a public protocol commitment remain outstanding.
 
@@ -100,13 +111,13 @@ The dated inputs remain fixed when producing `local-*` files. To check a new sea
 
 ## Build the paper
 
-Typst reads the archived rehearsal, UCB, local effects and 17 extension receipts. Compile from the repository root with the following command.
+Typst reads the archived development data and the new theory and localization receipts. From the repository root the following command rebuilds v4 in memory, checks for warnings, compares the full PDF and verifies [the input manifest](../results/paper_v4_2026-12-14.json).
 
 ```powershell
-uv run --no-project --with typst==0.15.2 python -c "import typst; typst.compile('paper/manuscript.typ', root='.', output='paper/manuscript.pdf', timestamp=1797148800)"
+.\.venv\Scripts\python.exe scripts\verify_v4_paper.py
 ```
 
-In the locked paper environment, run `python scripts/package_leduc_paper.py paper/local-reproduction.zip` to build a local development snapshot. The packager verifies `SHA256SUMS`, all four verification scripts and the unit suite from a temporary extraction before writing the requested file. Start at `paper/README.md` inside the archive. The archive includes the public research material and is unsuitable for blinded policy authors, who receive only the separate kit below.
+The compiler binding is Typst 0.15.2. The verifier also recognizes the local Windows uv wheel cache. The earlier archive packager is specific to v3. Use its version inside the v3 snapshot for that release. Blinded policy authors receive only the separate kit below.
 
 ## Independent panel handoff
 
