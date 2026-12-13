@@ -24,6 +24,12 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-14 · 第五轮，完整预算试验与逐次升档复核
+
+- 成本试验已推送 `6793d55`，并接入 Nanami 的 `17caead`。新增[完整开发分析、五份收据与 SHA-256](docs/adaptive-budget-results.md)。每对手 128 批，七对手 896 批，101–105 单列 640 批。两组 CPU 合计 1.89 核时，高于初测外推，另有 135.05 CPU 秒回放。全部使用本机 Windows CPU，确认性面板继续封存。
+- 自适应分配在三家族主面板比同模拟量随机混合少赢 .00791 筹码/局，真实均值超支 13/896 批，种子敏感性超支 245/640 批。手写对手 128 批全部低于全低表，前四处再加注占总损失 84.65%。高档收缩估计器相对库 MAP 多赢 .03370，参考遗憾下降 9.41%，未达到方法门槛。暂停升档规则。
+- `scripts/verify_adaptive.py` 三组分别通过，`scripts/verify_upgrade_diagnosis.py` 通过，Nanami 新增五项单测通过。下一步按[结构建议](docs/v5-manuscript-blueprint-nanami.md)的负结果分支整理 v5，吸收[理论审读](docs/proofs-adversarial-review-nanami.md)。
+
 ### 2026-12-14 · 第五轮，收缩与自适应预算成本试验
 
 - 在 `ce894b0` 后实现 `src/leduc_adaptive.py` 和 `src/leduc_adaptive_run.py`，新增[试验口径](docs/adaptive-budget-run.md)和[成本试验记录及收据哈希](docs/adaptive-budget-pilot.md)。本机 CPU 七对手各 8 批，墙钟 25.64 秒，累计 154.78 CPU 秒。`.\.venv\Scripts\python.exe scripts\verify_adaptive.py pilot` 通过。主面板相对同模拟量随机混合 −.00437 筹码/局。手写对手的候选预测和真实增益方向相反。
