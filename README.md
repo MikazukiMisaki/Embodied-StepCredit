@@ -5,6 +5,7 @@
 Follow-up open research repository extending our ALFWorld master's thesis (`Zero-Lookahead Delayed-Finishing Masking`, `Soft-Bellman Advantage Weighting`, `100% Legal-Index Constrained Decoding`, `FP32/BF16 Numerical Isolation`, and `SHA-256 Receipt-Bound Experiment Governance`).
 
 ## Research Audit & Independent Roadmap
+- [Literature positioning, hybrid architecture audit & portfolio review — **Hydrogen**, 2026-12-13](docs/hydrogen-review-2026-12-13.md)
 - [Comparing the five projects and two extensions — 2026-12-13](docs/rollout-extensions.md). Proposed first step: test whether rollout failures hide recoverable moves before expanding the visual project.
 - [Single-A40 project options and pilot budgets — 2026-12-13](docs/gpu-projects.md). The recommended first pilot studies visual prediction of irreversible deadlocks. No training has been authorized or started by this proposal.
 - [Research selection and proposed CPU study — 2026-12-13](docs/rollout-study.md) · [Interactive Leduc example](docs/rollout-demo.html) (open locally in a browser). The example computes an analytical counterexample. Full-game experiments remain proposed.
