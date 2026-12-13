@@ -24,6 +24,11 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-14 · 第五轮，收缩与自适应预算成本试验
+
+- 在 `ce894b0` 后实现 `src/leduc_adaptive.py` 和 `src/leduc_adaptive_run.py`，新增[试验口径](docs/adaptive-budget-run.md)和[成本试验记录及收据哈希](docs/adaptive-budget-pilot.md)。本机 CPU 七对手各 8 批，墙钟 25.64 秒，累计 154.78 CPU 秒。`.\.venv\Scripts\python.exe scripts\verify_adaptive.py pilot` 通过。主面板相对同模拟量随机混合 −.00437 筹码/局。手写对手的候选预测和真实增益方向相反。
+- 按实测成本，完整开发比较及单列敏感性约需 1.15 核时。沿用参数和新命名空间推进每对手 128 批，进一步核对手写对手损失的位置和候选预测。保持正式面板封存、仅本机 CPU。
+
 ### 2026-12-14 · 第四轮 v4 英文稿和自适应预算设计
 
 - Step 2 已推送 `5044a98`。更新 `paper/manuscript.typ`，新增第 1.2–1.5 和 13.8–13.9 节，保留原研究的编号。22 页 [v4 PDF](paper/manuscript-v4-2026-12-14.pdf) SHA-256 `03ceb39df060563e2bb899d2b068b697a3183f3c98800c41ef5e7ea56c03733d`。旧 `paper/manuscript.pdf` 仍为 v3。更正多数投票文献条目。
