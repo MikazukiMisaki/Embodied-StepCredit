@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多算几次，决策会更好吗？ · Leduc Poker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#172f34;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1030px,93%);margin:4vh auto}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{font:700 13px monospace;letter-spacing:1px;border-bottom:1px solid #b9cac6;padding-bottom:14px;color:#156861}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:20px 0 6px}p{margin:6px 0 14px}
+section{align-items:stretch;margin:20px 0}article{flex:1;background:white;border-radius:16px;padding:24px;min-width:0;border:1px solid #dae2de}
+aside{width:34%;background:#123d40;color:white;border-radius:16px;padding:24px}
+h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:14px}output{float:right;color:#96efcd;font-weight:bold}
+input{width:100%;margin:14px 0 22px;accent-color:#72dfb2}button{border:1px solid #82b0a8;border-radius:6px;background:transparent;color:white;padding:8px;margin:3px 2px;cursor:pointer}
+button:hover,button:focus{background:#22595d}small{font-size:13px;color:#516865}aside small{color:#c1dedb;display:block;margin-top:14px}
+.card{display:inline-block;border-radius:6px;background:#fff;color:#134941;font:bold 22px Georgia;padding:5px 10px;border:1px solid #bccdca}
+.bar{display:grid;grid-template-columns:42px 1fr 66px 64px;align-items:center;gap:8px;min-height:35px;font:15px monospace;text-align:right}
+.track{background:#eff2ee;border-radius:4px;overflow:hidden}.ink{height:15px;background:#cf572e}
+.legend{color:#5b736e;font:13px system-ui}#result{font-weight:700;font-size:18px;border-top:1px solid #dde5e2;padding-top:12px;margin-top:12px}
+details{padding:10px 0}summary{cursor:pointer;font-weight:bold}
+@media(max-width:730px){section{display:block}aside{width:100%;margin-bottom:12px}article,aside{padding:16px}.bar{grid-template-columns:30px 1fr 54px 56px;font-size:13px}}
+</style>
+<main>
+<header><span>STEP CREDIT / GAME AI</span><span>LEDUC · 01</span></header>
+<h1>多算几次，决策会更好吗？</h1>
+<p>你持 <span class="card">K</span>，公共牌是 <span class="card">Q</span>。对手再次加注。底池 14，跟注还需 4。你认为对手在诈唬的概率超过 <b>22.22%</b> 吗？</p>
+<section>
+<aside>
+<h2>调整对手模型</h2>
+<label>真实诈唬率 p <output id="pval" for="p"></output><input id="p" type="range" min="0" max="50" value="12"></label>
+<label>AI 假设的诈唬率 q <output id="qval" for="q"></output><input id="q" type="range" min="0" max="50" value="27"></label>
+<button data-p="12" data-q="27">高估诈唬</button>
+<button data-p="12" data-q="12">判断准确</button>
+<button data-p="35" data-q="17">低估诈唬</button>
+<small>两个概率均以看到这次加注为条件。AI 只能按 q 模拟。p 仅供评价使用。</small>
+</aside>
+<article>
+<h2 id="optimal"></h2>
+<div class="bar legend"><span>次数</span><span style="text-align:left">期望损失（筹码）</span><span>跟注率</span><span>损失</span></div>
+<div id="bars"></div>
+<div id="result" aria-live="polite"></div>
+<small>横条使用固定量程 0–5 筹码。损失相对于知道 p 时的最优动作，越短越好。</small>
+</article>
+</section>
+<details open><summary>为什么模拟越多，可能亏得越多？</summary>
+<p>模拟只会把估计推向 q。若 p 与 q 分居跟注阈值两侧，增加样本最终会让 AI 稳定选择错误动作。单次扩容的效果可能受离散阈值影响，曲线不保证单调。</p>
+<p>首轮双方过牌。次轮你下注 4，对手加至 8。假定对手只用 J 诈唬或用 Q 成对加注，持 K 从不再加注。跟注相对弃牌的期望增益为 14p − 4(1 − p) = 18p − 4。</p>
+<p>设模拟中诈唬次数 X 服从 Binomial(n, q)，仅在 18X &gt; 4n 时跟注。期望损失 = max(0, 18p − 4) − (18p − 4) × P(18X &gt; 4n)。</p>
+<small>单局面解析示例，按二项分布求和。页面没有读取实战数据或运行 OpenSpiel。这里可以直接比较 q 与阈值，采样仅用于解释通用模拟决策器的行为。</small>
+</details>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+// With n <= 512 and q <= .5, the initial binomial mass stays representable.
+function callRate(n,q){
+  let mass=(1-q)**n, tail=0;
+  for(let x=0;x<=n;x++){
+    if(18*x>4*n) tail+=mass;
+    mass*=((n-x)/(x+1))*(q/(1-q));
+  }
+  return Math.min(1,tail);
+}
+function render(){
+  const p=el('p').value/100, q=el('q').value/100, gain=18*p-4;
+  for(const key of ['p','q']) el(key+'val').textContent=el(key).value+'%';
+  el('optimal').textContent='最优动作 · '+(gain>0?'跟注':'弃牌')+'　跟注增益 '+(gain>0?'+':'')+gain.toFixed(2);
+  const losses=[];
+  el('bars').innerHTML=[16,32,64,128,256,512].map(n=>{
+    const rate=callRate(n,q), loss=Math.max(0,gain)-gain*rate;
+    losses.push(loss);
+    return '<div class="bar"><span>'+n+'</span><div class="track"><div class="ink" style="width:'+20*loss+'%"></div></div><span>'+(100*rate).toFixed(1)+'%</span><span>'+loss.toFixed(3)+'</span></div>';
+  }).join('');
+  const diff=losses.at(-1)-losses[0];
+  el('result').textContent='16 → 512 次模拟，期望损失'+(Math.abs(diff)<.0005?'变化不足 0.0005':(diff>0?'增加 ':'减少 ')+Math.abs(diff).toFixed(3))+' 筹码';
+}
+for(const k of ['p','q']) el(k).addEventListener('input',render);
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  el('p').value=b.dataset.p; el('q').value=b.dataset.q; render();
+});
+render();
+</script>
+</html>
