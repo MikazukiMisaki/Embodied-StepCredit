@@ -6,7 +6,9 @@ Follow-up open research repository extending our ALFWorld master's thesis (`Zero
 
 ## Current research decision · 2026-12-14
 
-[研究交接记录](HANDOFF.md) · [English working paper v4 (PDF)](paper/manuscript-v4-2026-12-14.pdf) · [Eight-week roadmap](docs/paper-roadmap.md) · [Draft protocol](PREREG.md) · [Reproduction and evidence](paper/README.md)
+[研究交接记录](HANDOFF.md) · [English working paper v5 (PDF)](paper/manuscript-v5-2026-12-14.pdf) · [Development archive](paper/leduc-development-2026-12-14-v5.zip) · [Build receipt](results/paper_v5_2026-12-14.json) · [Draft protocol](PREREG.md) · [Reproduction and evidence](paper/README.md)
+
+**When Opponent Model Errors Interact.** The 31-page paper develops four theorems on search reversal, attribution, passive recovery and finite-sample error. The six main sections cover theory, Leduc diagnostics and a negative budget experiment. Appendices A–E contain the proofs, supporting lemmas, ablations, transfer checks and all 29 [input digests](paper/v5-evidence.csv). Rebuild in memory with `.\.venv\Scripts\python.exe scripts\verify_v5_paper.py` using Typst 0.15.2.
 
 **Development finding.** Against the hand-written Leduc opponent, the [population likelihood winner](results/likelihood_audit_2026-12-13.json) had the highest greedy regret. Raising its root budget from 768 to 12,288 lowered returns for [Flat MC](results/budget_audit_2026-12-13.json), [Root-UCB1 and information-set UCT](results/search_extension_2026-12-13.json). UCT's adjusted root-regret interval spans zero. The [mixture analysis](results/mixture_audit_2026-12-13.json) gives sufficient conditions for both Flat MC reversals to persist.
 
@@ -18,7 +20,9 @@ Follow-up open research repository extending our ALFWorld master's thesis (`Zero
 
 **Independent evaluation is pending.** The runner fits a model per batch, integrates finite-budget choices and records paired closed-loop results. The independent panel remains frozen. During the current phase, all work uses local Windows CPU only. The server A40 is reserved for the ALFWorld main-paper run, so there will be no server access or GPU use.
 
-**Theory and localization.** The [proofs](paper/interaction-proofs.md) and [theorem audit](paper/interaction-priority.md) separate the value of play from the effect of repairing one module. With all showdown labels masked, own-rank strata identify covered Leduc strategies. Across [six public MCCFR seeds](docs/mccfr-local-results.md), two reraises recurred in every top ten. The [adaptive budget design](docs/adaptive-budget-v4.md) awaits evaluation. We make no priority claim for Propositions 1–5.
+**Theory and localization.** The [proofs](paper/interaction-proofs.md) and [theorem audit](paper/interaction-priority.md) separate the value of play from the effect of repairing one module. With all showdown labels masked, own-rank strata identify covered Leduc strategies. Across [six public MCCFR seeds](docs/mccfr-local-results.md), two reraises recurred in every top ten. The median held-seed coverage was 73.12%. Lemmas B.1–B.5 are supporting results with no priority claim.
+
+**Budget decision.** In the [full public comparison](docs/adaptive-budget-results.md), the adaptive rule lost 0.00791 chips per hand against random endpoints at equal mean simulation count. Against the hand-written opponent all 128 batches lost relative to fixed low search despite positive predictions. At fixed high budget shrinkage gained 0.03370 chips per hand over MAP on the main panel. The 9.41% regret reduction missed the 10% method threshold. We stopped this rule. Recorded development CPU totals at least 2.28 core-hours, including 1.97 for the fifth round. Fourth-round process time is incomplete.
 
 With Python 3.13.7, NumPy 2.5.5 and OpenSpiel 2.0.2, run `python scripts/summarize_leduc_audit.py` to verify and summarize the archived CPU results. Run `python -m unittest discover -s tests -v` for the finite-budget probability checks.
 

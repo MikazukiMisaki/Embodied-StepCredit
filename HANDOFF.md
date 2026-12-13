@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 研究主线为对手模型误差交互、机制归因可识别性和有限预算搜索退化。当前交付为 [v4 英文稿](paper/manuscript-v4-2026-12-14.pdf)、[理论补充](paper/interaction-proofs.md)和[六种子定位](docs/mccfr-local-results.md)。目标和验收条件见[路线图](docs/paper-roadmap.md)。收据索引及构建方式见[复现说明](paper/README.md)。
+- 研究主线为对手模型误差交互、机制归因可识别性和有限预算搜索退化。当前交付为 [v5 英文稿](paper/manuscript-v5-2026-12-14.pdf)、[理论补充](paper/interaction-proofs.md)、[六种子定位](docs/mccfr-local-results.md)、[预算评估](docs/adaptive-budget-results.md)与[复现包](paper/leduc-development-2026-12-14-v5.zip)。目标和验收条件见[路线图](docs/paper-roadmap.md)。收据索引及构建方式见[复现说明](paper/README.md)。
 - [预注册草案](PREREG.md)的唯一确认性主对比为三档 Flat MC 中 24→384 的家族等权 `H = D11 − D00`。正值表示收益被削弱。要主张追加计算带来平均退化，须检查相应预算区间的 `D11` 本身。
 - 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
 - 工作区为 Windows，Step 0 归档提交 `65c3af7` 已核对远端。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
@@ -19,10 +19,38 @@ git status --short --branch
 .\.venv\Scripts\python.exe scripts\verify_mechanism.py
 .\.venv\Scripts\python.exe scripts\verify_search_tables.py
 .\.venv\Scripts\python.exe scripts\verify_replanning.py
+.\.venv\Scripts\python.exe scripts\verify_interaction_rank.py
+.\.venv\Scripts\python.exe scripts\verify_mccfr_local.py
+.\.venv\Scripts\python.exe scripts\verify_adaptive.py pilot development sensitivity
+.\.venv\Scripts\python.exe scripts\verify_upgrade_diagnosis.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts\verify_v5_paper.py
 ```
 
+## 开发实验 CPU 台账
+
+按 [v5 证据索引](paper/v5-evidence.csv) 的各次实验总时间汇总，独立搜索进程时间另加一次。已含在总数内的预计算、拟合与选择耗时不重复相加。时间单位为进程 CPU 秒。构建收据的 `recorded_experiment_cpu_seconds` 可复核合计。
+
+|阶段|已记录 CPU 秒|核时|口径|
+|---|---:|---:|---|
+|第一轮及开发演练|294.750000|0.08188|含早期 UCB 和选择试验，似然枚举缺进程时间|
+|第二轮|463.546875|0.12876|大预算搜索及分轮交换|
+|第三轮|345.812500|0.09606|分轮复验、重规划、后续干预与骰子对照，含追加三份|
+|第四轮|未记录|未记录|秩分析和六种子定位无完整进程 CPU 时间|
+|第五轮|7,104.500000|1.97347|试跑 154.78125、开发 3,915.765625、敏感性 2,898.90625、回放 135.046875|
+|可核算累计下界|8,208.609375|2.28017|不含独立核验、编译、打包及缺失项|
+
+第六轮复用已归档收据。未做新对手实验。历史缺项不能按零计或用并行墙钟代替，无法由上述下界精确推算剩余开发配额。
+
 ## 工作记录
+
+### 2026-12-14 · 第六轮，Branch B 理论与机制诊断稿 v5
+
+- 接续 `5afc8f9`。Nanami 已提交四篇文献精读 `2f71df2`，本机核对四份 PDF 原始字节，补齐 Ge 作者及标题 `b050c4b`。正文与证明重构 `21a9aec`。31 页中六节正文占 1–15 页，参考文献在第 16 页，附录 A–E 占 17–31 页。定理 1–4 对应历史命题 6–9，辅助引理 B.1–B.5 保留先例。世界 B、C 以 `interaction_rank` 收据中的标号为准，旧补充中两者对调。
+- [PDF](paper/manuscript-v5-2026-12-14.pdf) SHA-256 `b50c6dcee10983cb272ec38a4ac00bc9ba1408ddd6d9955abea9429ad624cee1`。[构建收据](results/paper_v5_2026-12-14.json) SHA-256 `304e60c7299a697b3a54f4c514734c80916121119352644ab95d1f34e45c0589`。Typst 0.15.2 无警告，独立进程逐字节一致。绑定 29 份证据、28 份源码与文档及 v4 构建清单。历史校准扫描仅作定性说明。§5 保留升档失败、固定高档换模正收益与超支次数。
+- 完整快速核验均通过。工作区发现 31 项测试，含协作者新增的跨牌堆与独立骰子测试。原 30 项属于 `21a9aec` 已提交基线。全部使用本机 Windows CPU，零 SSH、零 GPU。单测仅导入协议辅助函数用于合成样例，确认性入口未运行，封存面板未访问。
+- [v5 复现包](paper/leduc-development-2026-12-14-v5.zip) SHA-256 `28c7fe764ac7c0dadc4e68d60bc92be723302fcfcfe8b05764121bde0a6f2ce2`。临时解包后 128 份文件与 `SHA256SUMS` 一致，10 条验证命令全部退出 0，已提交基线的单测 30/30 通过，PDF 和构建收据逐字节复现。打包脚本为 `scripts/package_v5_paper.py`。
+- 待办为外部审读、独立作者隔离与协议和制品的公开承诺。预算规则维持暂停。正式主对比仍按草案的 24→384 家族等权 H，开发结果不能替代独立确认。
 
 ### 2026-12-14 · 第五轮，完整预算试验与逐次升档复核
 

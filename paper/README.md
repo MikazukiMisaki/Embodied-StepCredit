@@ -1,17 +1,45 @@
 # Reproducing the Leduc working paper
 
-[v4 PDF](manuscript-v4-2026-12-14.pdf) · [Typst source](manuscript.typ) · [Protocol draft](../PREREG.md) · [Theorem audit](interaction-priority.md) · [Delivery plan](../docs/paper-roadmap.md)
+[v5 PDF](manuscript-v5-2026-12-14.pdf) · [Typst source](manuscript.typ) · [Build receipt](../results/paper_v5_2026-12-14.json) · [Evidence digests](v5-evidence.csv) · [Protocol draft](../PREREG.md)
 
-## 14 December 2026 development update
+## Release of 14 December 2026
 
-Sections 1.2–1.5 introduce the [proofs](interaction-proofs.md). Sections 13.8–13.9 give [six-seed localization](../docs/mccfr-local-results.md). The [proposed allocation rule](../docs/adaptive-budget-v4.md) has no measured performance yet. From the repository root these commands verify the new evidence without creating a run or overwriting a receipt.
+The [development archive](leduc-development-2026-12-14-v5.zip) contains the paper, public evidence, code, tests and `SHA256SUMS`. Run the checks from the repository or extracted root with Python 3.13.7 and the [locked numerical environment](requirements-win-py313.lock). The commands below use the repository virtual environment. In an extracted copy use the absolute path to that same interpreter. Typst 0.15.2 is required only for the paper build. The verifier recognizes the local Windows uv cache.
 
 ```powershell
+.\.venv\Scripts\python.exe scripts\verify_leduc_study.py --check-sources
+.\.venv\Scripts\python.exe scripts\verify_mechanism.py
+.\.venv\Scripts\python.exe scripts\verify_search_tables.py
+.\.venv\Scripts\python.exe scripts\verify_replanning.py
 .\.venv\Scripts\python.exe scripts\verify_interaction_rank.py
 .\.venv\Scripts\python.exe scripts\verify_mccfr_local.py
+.\.venv\Scripts\python.exe scripts\verify_adaptive.py pilot development sensitivity
+.\.venv\Scripts\python.exe scripts\verify_upgrade_diagnosis.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts\verify_v5_paper.py
 ```
 
-The first reconstructs `results/interaction_rank_2026-12-14.json`. The second projects the 96 policies in `results/mccfr_local_2026-12-14.json` onto terminal histories. To recompute those policies and compare the receipt byte for byte, run `.\.venv\Scripts\python.exe src\leduc_mccfr_local.py`. Both generators require `--write` for fresh creation and use exclusive file creation. The [v3 PDF](manuscript.pdf) and [v3 archive](leduc-development-2026-12-13-v3.zip) retain the earlier manuscript and reproduction instructions.
+| v5 pages | Content and evidence |
+|---|---|
+| 1–2 | Introduction, four interventions, reference and aligned continuations, choice integral |
+| 3–6 | Theorems 1–4 with [mathematical supplement](interaction-proofs.md) and [exact checks](../results/interaction_rank_2026-12-14.json). The original JSON and test identifiers retain the old numbering. For Theorem 2, B has a positive 10 slope and C a positive 01 slope, following the archived receipt. |
+| 7–12 | Rehearsal, likelihood and budget curves, continuation changes and [six-seed attribution](../docs/mccfr-local-results.md). The localization verifier projects 96 policies onto terminal histories. |
+| 13 | [Budget evaluation and upgrade replay](../docs/adaptive-budget-results.md). The adaptive rule lost 0.00791 chips per hand against matched randomization. In the hand-written case 128/128 batches lost despite unanimous candidate predictions. The fixed-high fit gained 0.03370 over MAP on the main panel. |
+| 14–16 | Limitations, conclusion, references and [three](interaction-priority.md) plus [four](../docs/extended-literature-audit-nanami.md) PDF comparisons |
+| 17–31 | A proofs, B auxiliary lemmas, C method comparisons and ablations, D transfer and controls, E protocol and full input hashes |
+
+The [Typst checks](v5-data.typ) bind 29 evidence files. Each adaptive summary is checked against its raw development run and summarizer. The replay uses the full development input. The verifier checks 22 earlier digests against the immutable v4 manifest, then validates the entire v5 index, compiles without system fonts at a fixed timestamp, rejects warnings and compares both release files byte for byte. It records 28 supporting file hashes with LF normalization. `--write` creates both release files exclusively. Use the default read-only mode for the published version.
+
+| File | SHA-256 |
+|---|---|
+| `manuscript-v5-2026-12-14.pdf` | `b50c6dcee10983cb272ec38a4ac00bc9ba1408ddd6d9955abea9429ad624cee1` |
+| `../results/paper_v5_2026-12-14.json` | `304e60c7299a697b3a54f4c514734c80916121119352644ab95d1f34e45c0589` |
+
+Recorded experiment CPU totals 8,208.609375 seconds (2.28017 core-hours). The earlier rehearsal and extensions account for 1,104.109375 seconds. The pilot, development, sensitivity and replay add 7,104.50 seconds (1.97347 core-hours). This is a lower bound. The population likelihood audit and the fourth-round rank and localization runs lack complete process time. The sum excludes checks, compilation and packaging. It adds separate search worker totals once and excludes subtotals already in process time.
+
+## Historical evidence and releases
+
+The [v4 PDF](manuscript-v4-2026-12-14.pdf) and [receipt](../results/paper_v4_2026-12-14.json) correspond to the sources at `5afc8f9`. The v4 verifier expects that historical checkout. The [v3 PDF](manuscript.pdf) and [v3 archive](leduc-development-2026-12-13-v3.zip) preserve the earlier article. The historical table and proposition numbers below refer to v3.
 
 The 19-page draft of 13 December 2026 reports a development rehearsal and follow-up analyses. Its four main opponents form three families. The other three opponents provide two matched controls and one stress case. All seven were known during development. Sections 11–13 cover large-budget search, round schedules and replanning. The extra six policy variants share a generator. Independent policies and a public protocol commitment remain outstanding.
 
@@ -36,7 +64,7 @@ The first script projects all 32,768 original adaptive policies onto terminal hi
 
 The expected family-weighted `H` is `+0.043058` chips per decision with a fixed-panel interval `[+0.038118, +0.047998]`. The paired change is `+0.155762` chips per hand. The 229,376 fitting hands and 114,688 paired evaluation hands per method include the three controls. Each primary panel estimate uses four opponents, with the CFR temperature variants sharing one third of the weight. There were 65,536 evaluation hands per method on this subset. Repeated methods playing the same deal do not create additional independent deals.
 
-### Evidence index
+### Historical evidence index (v3 numbering)
 
 | Paper item | Source and computation |
 |---|---|
@@ -67,17 +95,9 @@ The expected family-weighted `H` is `+0.043058` chips per decision with a fixed-
 
 The evaluation took 51.73 process CPU seconds and 52.10 wall seconds on the development machine. The exploratory UCB check took 51.81 CPU seconds. These times exclude dependency installation, the independent replay and previous calibration work. A second full development run in an isolated Python environment matched all receipt fields except `start_utc`, `wall_seconds` and `cpu_seconds`.
 
-## Run a public rehearsal
+## Public rehearsal inputs
 
-The recorded environment used Windows and Python 3.13.7. The [dependency lock](requirements-win-py313.lock) includes transitive versions. Use fresh output names. Each attempt directory is created exclusively. The run preserves `started.json`, `receipt.json` and `completed.json` on success, or a failure record for a handled exception. A hard interruption can leave just the start marker.
-
-```powershell
-uv run --isolated --no-project --python 3.13.7 --with-requirements paper/requirements-win-py313.lock python -m unittest discover -s tests -v
-uv run --isolated --no-project --python 3.13.7 --with-requirements paper/requirements-win-py313.lock python src/leduc_sealed_confirmatory.py development results/local-replay
-python scripts/verify_leduc_study.py results/local-replay --check-sources
-uv run --isolated --no-project --python 3.13.7 --with-requirements paper/requirements-win-py313.lock python src/leduc_ucb_sensitivity.py results/local-ucb.json
-uv run --isolated --no-project --python 3.13.7 --with-requirements paper/requirements-win-py313.lock python src/leduc_local_effects.py results/local-effects-replay.json
-```
+The archived public attempt contains `started.json`, `receipt.json` and `completed.json`. All verification commands above work from this archive. No independent-panel execution or author submissions are required.
 
 The UCB script reads the archived development receipt to hold the model frequencies fixed. The script pairs per-step uniforms for the two simulators and uses 256 independent repetitions. The [scalar trajectory test](../tests/test_ucb_sensitivity.py) checks the vectorized implementation on two- and three-action supports at all three budgets.
 
@@ -109,15 +129,9 @@ The search extension and round allocation scripts compile [the kernel](../src/le
 
 The dated inputs remain fixed when producing `local-*` files. To check a new search action stream directly, pass its path to `python scripts/verify_search_tables.py results/local-search.json`. The schedule and continuation checks target the archived data. The hashes in the receipts normalize CRLF to LF. All exploratory schedules condition on a fixed uniform simulator, while the transfer experiment uses the most frequent rehearsal model for each misspecified case.
 
-## Build the paper
+## Build a fresh copy of the v5 archive
 
-Typst reads the archived development data and the new theory and localization receipts. From the repository root the following command rebuilds v4 in memory, checks for warnings, compares the full PDF and verifies [the input manifest](../results/paper_v4_2026-12-14.json).
-
-```powershell
-.\.venv\Scripts\python.exe scripts\verify_v4_paper.py
-```
-
-The compiler binding is Typst 0.15.2. The verifier also recognizes the local Windows uv wheel cache. The earlier archive packager is specific to v3. Use its version inside the v3 snapshot for that release. Blinded policy authors receive only the separate kit below.
+`scripts/package_v5_paper.py` writes to a new ZIP path after checking the extracted files and running the complete suite above in a temporary directory. The original `package_leduc_paper.py` belongs to v3. Blinded policy authors receive only the separate kit below.
 
 ## Independent panel handoff
 
