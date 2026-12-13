@@ -72,13 +72,3 @@
 ---
 
 *Signed: -Nanami — 2026-12-14 (companion unit tests in `tests/test_interaction_and_mccfr_nanami.py`)*
-
----
-
-## 五、补充强化项（2026-12-14 增补，供后续版本或附录直接采用）
-
-8. **[M5] Theorem 3（原 Prop 8 Leduc 推论）的 3 行 Sherman-Morrison 任意牌堆多街推广（已纳入单测）**
-   - 原推论仅对 Leduc 3 牌阶 2 花色的 $3\times 3$ 矩阵做硬编码验证，审稿人可能质疑其仅为 6 牌特例。
-   - **统一推广（3 行代数，见 `tests/test_interaction_and_mccfr_nanami.py`）：** 对任意**单私牌无放回公共牌博弈**，设揭露任意张公共牌后剩余活跃牌阶的重数向量为 $m=(m_1,\dots,m_K)^\top$（$m_r\ge 1$，$M=\sum_r m_r\ge 2$），则条件发牌矩阵 $A(m)=\frac{1}{M-1}(\mathbf{1}m^\top - I_K)$ 恒满秩且具有精确整数逆
-     $$A(m)^{-1} = \mathbf{1}m^\top - (M-1)I_K,$$
-     而联合公共牌矩阵满足 $M_c = \mathrm{diag}(d)\,A(m) \implies M_c^{-1} = A(m)^{-1}\mathrm{diag}(d)^{-1}$。由此统一推得 Leduc 第一轮（$M=6$）、第二轮（$M=5$）、6 牌阶扑克（$M=12$）乃至 52 牌多街单私牌扑克（$M=52\to 47$），同时证明均匀剩余牌堆下 $\kappa_2(A)=M-1$、被动方差下界随 $M^2$ 增长，并与独立掷骰类博弈（如 `liars_dice` 的严格 rank-1 通道）形成鲜明对比。

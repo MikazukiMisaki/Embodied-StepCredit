@@ -75,10 +75,11 @@ class InteractionAndMccfrTests(unittest.TestCase):
     def test_prop7_four_worlds_joint_25pct_and_single_module_50pct(self):
         bhat_c = (F(3, 20), F(3, 20), F(3, 20))
         ghat_c = (F(-3, 20), F(-3, 20), F(-3, 20))
+        # Aligned with v5 Table 2: A=Either, B=Response (10>0.5, 01<0.5), C=Belief (10<0.5, 01>0.5), D=Neither
         worlds = {
             "A": ((F(-1, 5), F(-1, 5), F(1, 5)), (F(0), F(0), F(1, 5))),
-            "B": ((F(-1, 5), F(-1, 5), F(1, 5)), (F(-1, 5), F(0), F(0))),
-            "C": ((F(1, 5), F(1, 5), F(-1, 5)), (F(1, 5), F(0), F(0))),
+            "B": ((F(1, 5), F(1, 5), F(-1, 5)), (F(1, 5), F(0), F(0))),
+            "C": ((F(-1, 5), F(-1, 5), F(1, 5)), (F(-1, 5), F(0), F(0))),
             "D": ((F(1, 5), F(1, 5), F(-1, 5)), (F(0), F(0), F(-1, 5))),
         }
         sign_pairs = {}
@@ -106,6 +107,9 @@ class InteractionAndMccfrTests(unittest.TestCase):
         self.assertEqual(len(set(sign_pairs.values())), 4)
         self.assertEqual(F(sum(1 for _, (_, s01) in sign_pairs.items() if s01), 4), F(1, 2))
         self.assertEqual(F(sum(1 for _, (s10, _) in sign_pairs.items() if s10), 4), F(1, 2))
+        self.assertEqual(sign_pairs["A"], (True, True))
+        self.assertEqual(sign_pairs["B"], (True, False))
+        self.assertEqual(sign_pairs["C"], (False, True))
         self.assertEqual(sign_pairs["D"], (False, False))
 
     def test_prop8_rank_isomorphic_and_full_6card_leduc_matrices(self):

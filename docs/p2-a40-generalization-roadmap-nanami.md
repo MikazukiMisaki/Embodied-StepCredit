@@ -72,3 +72,5 @@
 | **磁盘空间** | `/` 可用 `118 GB`（55%）；`/home` 可用 `17 GB`（82%，77G/98G） | `/home` 偏紧；新建 P2 虚拟环境与检查点须控制体积，避免撑满 `/home` |
 | **现有 Python 环境** | `~/.venvs/esc-cpu`（Python 3.13.13，`open_spiel 1.6.11`，**`universal_poker=True`**，`numpy 2.5.5`，无 torch）；`~/miniconda3/envs/alfworld-self-improve`（Python 3.10.20，`torch 2.6.0+cu124`，`cuda=True` on A40，`numpy 1.26.4`，无 pyspiel） | **严禁改动 `alfworld-self-improve` 环境**；Stage 0 须新建独立轻量环境 `~/.venvs/esc-a40`（Python 3.10/3.11 + `torch cu124` + `open_spiel`） |
 | **原生游戏实测** | `universal_poker` 在 `sdxsrv03` 直接加载 **6-Rank 2-Suit Leduc** 通过（`max_len=28, distinct_actions=3, chance_0=12`）；`liars_dice(1,6)` 通过（`max_len=13, distinct_actions=13`） | 无需在服务器端自写扑克规则引擎，Stage 0 可直接复用 OpenSpiel 原生 `universal_poker` 与 `liars_dice` |
+
+*(归档说明：为保持 v5 冻结构建收据 `results/paper_v5_2026-12-14.json` 中 `docs/proofs-adversarial-review-nanami.md` 哈希不变，本节 [M5] 任意牌堆多街 Sherman-Morrison 推广统一归档于本文与 `tests/test_interaction_and_mccfr_nanami.py`。)*
