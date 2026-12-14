@@ -4,9 +4,9 @@
 
 ## 当前状态
 
-- 研究主线为对手模型误差交互、机制归因可识别性和有限预算搜索退化。当前交付为 [v5 英文稿](paper/manuscript-v5-2026-12-14.pdf)、[理论补充](paper/interaction-proofs.md)、[六种子定位](docs/mccfr-local-results.md)、[预算评估](docs/adaptive-budget-results.md)与[复现包](paper/leduc-development-2026-12-14-v5.zip)。目标和验收条件见[路线图](docs/paper-roadmap.md)。收据索引及构建方式见[复现说明](paper/README.md)。
-- [预注册草案](PREREG.md)的唯一确认性主对比为三档 Flat MC 中 24→384 的家族等权 `H = D11 − D00`。正值表示收益被削弱。要主张追加计算带来平均退化，须检查相应预算区间的 `D11` 本身。
-- 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
+- 研究主线为对手模型误差交互、机制归因可识别性和有限预算搜索退化。当前交付为 [v5.1 英文稿](paper/manuscript-v5.1-2026-12-14.pdf)、[v5.1 构建收据](results/paper_v5_1_2026-12-14.json)、[理论补充](paper/interaction-proofs.md)、[文献审计](paper/v51-literature-audit.md)、[六种子定位](docs/mccfr-local-results.md)、[预算评估](docs/adaptive-budget-results.md)与[结果说明](docs/v51-results.md)。v5 稿件、收据与复现包保持归档不变。目标和验收条件见[路线图](docs/paper-roadmap.md)。收据索引及构建方式见[复现说明](paper/README.md)。
+- v5.1 的独立评价协议位于稿件附录 E，尚未执行。旧 [预注册草案](PREREG.md) 仅作历史材料保留，不再是当前稿件的主对比来源。
+- 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手、四个公开 v5.1 压力对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
 - 工作区为 Windows，Step 0 归档提交 `65c3af7` 已核对远端。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
 
 ## 快速核验
@@ -25,7 +25,11 @@ git status --short --branch
 .\.venv\Scripts\python.exe scripts\verify_upgrade_diagnosis.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe scripts\verify_v5_paper.py
+.\.venv\Scripts\python.exe scripts\verify_v51_ablation.py
+.\.venv\Scripts\python.exe scripts\verify_v5_1_paper.py
 ```
+
+`verify_v5_paper.py` 与 v4 核验脚本一样绑定历史源文件，需在 v5 提交 `81a49e5` 的检出上运行；当前 `paper/manuscript.typ` 已是 v5.1 源。
 
 ## 开发实验 CPU 台账
 
@@ -38,11 +42,22 @@ git status --short --branch
 |第三轮|345.812500|0.09606|分轮复验、重规划、后续干预与骰子对照，含追加三份|
 |第四轮|未记录|未记录|秩分析和六种子定位无完整进程 CPU 时间|
 |第五轮|7,104.500000|1.97347|试跑 154.78125、开发 3,915.765625、敏感性 2,898.90625、回放 135.046875|
-|可核算累计下界|8,208.609375|2.28017|不含独立核验、编译、打包及缺失项|
+|第六轮|0.000000|0.00000|复用归档收据，无新对手实验|
+|第七轮 v5.1|3,114.750000|0.86521|配对消融 2,057.390625、公开首跑 305.328125、公开复跑 750.640625、汇总 1.390625|
+|可核算累计|11,323.359375|3.14538|不含独立核验、编译、打包及缺失项|
 
 第六轮复用已归档收据。未做新对手实验。历史缺项不能按零计或用并行墙钟代替，无法由上述下界精确推算剩余开发配额。
 
 ## 工作记录
+
+### 2026-12-14 · 第七轮，v5.1 成稿、公开压力组与三臂消融
+
+- Step 1 在评分前固定[设计](docs/v51-design.md)，复用第五轮 896 批历史逐批配对，新增连续 Dirichlet-EM（A）与 CFR 蓝图收缩（B）两臂。主面板原规则 `0.16562` 筹码/局，减随机 `−0.00791 [−0.00911,−0.00672]`；A `−0.06222`，减随机 `−0.00725`；B `0.16419`，减随机 `+0.01349 [+0.01196,+0.01497]`，等成本对原规则仍为 `−0.00152 [−0.00743,+0.00456]`。手写对手反转批数 128/128、38、0，七对手合计 166、307、103；超支 13、264、223。公开组 CFR+/trap/tempo/polar 各 128 批，等权 `H=0.04572`、11 格 `−0.03365`、规则减随机 `+0.01433`、超支 276/512。证据见[结果说明](docs/v51-results.md)与[核验脚本](scripts/verify_v51_ablation.py)。
+- Step 2 推送 `42fb341`：重定理论层级为 Theorem 1、Proposition 1、Proposition 2（归功 Guo App. A.5 Prop. 4 与 Nguyen Eq. 7）、Theorem 2（无放回多街被动识别，Sherman–Morrison 与条件数）、Proposition 3；更新 [证明](paper/interaction-proofs.md)、[13 篇文献逐页审计](paper/v51-literature-audit.md) 与两份 BibTeX。13 份 PDF SHA-256 全匹配。
+- Step 3 重构 `paper/manuscript.typ`：改成 v5.1 数据装载、author-year 参考文献、§1 文献定位表、§3 机制转移段、§4 留一敏感性与公开对手表、§5 三臂对比与双向机制剖析、§6 2025–2026 文献划界。核心主张收窄为：有限历史下候选共识不保证搜索增益，失效联合取决于估计器、对手构成与执行访问分布。
+- Step 4 生成 [35 页 PDF](paper/manuscript-v5.1-2026-12-14.pdf) SHA-256 `204941a71e37ecc32d595108e1c322b682ae1f21f892bafdf06c6af2427f43ce` 与[构建收据](results/paper_v5_1_2026-12-14.json) SHA-256 `99bf0d5066be56ca875359ff94ed856e2f2e39e2c5cb7ec049e2797965ddefee`。Typst 0.15.2 无警告；`verify_v5_1_paper.py` 只读模式逐字节复现，绑定 4 份新证据与 17 份源文件，累计 `recorded_experiment_cpu_seconds = 11323.359375`（3.14538 核时，含 v5 归档 8,208.609375 与 v5.1 新增 3,114.750000）。
+- 核验：`verify_v51_ablation.py` 1,408 批历史全匹配、FFT 最大误差 `2.9057602319941344e-12`；`verify_interaction_rank.py` 通过；`tests/test_v51_ablation.py` 4/4。全部本机 Windows CPU，零 SSH、零 GPU，封存面板与确认性入口未访问。v5 的 PDF、收据、ZIP 与历史收据均未改动。
+- 下一步：外部审读与 v5.1 投稿准备；独立协议与作者隔离仍待执行，旧 `PREREG.md` 仅作历史材料。
 
 ### 2026-12-14 · 第六轮，Branch B 理论与机制诊断稿 v5
 

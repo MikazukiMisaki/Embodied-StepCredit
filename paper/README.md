@@ -1,8 +1,34 @@
 # Reproducing the Leduc working paper
 
-[v5 PDF](manuscript-v5-2026-12-14.pdf) · [Typst source](manuscript.typ) · [Build receipt](../results/paper_v5_2026-12-14.json) · [Evidence digests](v5-evidence.csv) · [Protocol draft](../PREREG.md)
+[v5.1 PDF](manuscript-v5.1-2026-12-14.pdf) · [Typst source](manuscript.typ) · [v5.1 build receipt](../results/paper_v5_1_2026-12-14.json) · [v5.1 evidence digests](v51-evidence.csv) · [v5 archive](manuscript-v5-2026-12-14.pdf)
 
-## Release of 14 December 2026
+## v5.1 release of 14 December 2026
+
+The [v5.1 paper](manuscript-v5.1-2026-12-14.pdf) has 35 pages: six main sections (1–18), references (19–20), and appendices A–E (21–35). It binds four new development receipts, the frozen v5 evidence index and 17 supporting source files.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\verify_v51_ablation.py
+.\.venv\Scripts\python.exe scripts\verify_v5_1_paper.py
+```
+
+| v5.1 item | Location |
+|---|---|
+| Theorem 1, Proposition 1, Proposition 2, Theorem 2, Proposition 3 | Sections 3.1–3.5, proofs in Appendix A |
+| Three-arm estimator ablation | Section 5.1, Table 17, [results note](../docs/v51-results.md) |
+| Leave-one-out sensitivity and four-policy public suite | Section 4.1, Table 6 and Table 15 |
+| Evidence index and input receipt table | [v51-evidence.csv](v51-evidence.csv), Appendix E |
+| Independent protocol (not executed) | Appendix E |
+
+| File | SHA-256 |
+|---|---|
+| `manuscript-v5.1-2026-12-14.pdf` | `204941a71e37ecc32d595108e1c322b682ae1f21f892bafdf06c6af2427f43ce` |
+| `../results/paper_v5_1_2026-12-14.json` | `99bf0d5066be56ca875359ff94ed856e2f2e39e2c5cb7ec049e2797965ddefee` |
+
+Recorded experiment CPU totals 11,323.359375 seconds (3.14538 core-hours): 8,208.609375 archived in v5, plus 3,114.750000 for the v5.1 ablation, public run, public replay and summary. The verifier checks every v5.1 and archived v5 digest, compiles with Typst 0.15.2 without warnings, and compares the PDF and receipt byte for byte. `--write` creates both release files exclusively.
+
+The v5 release below and its `manuscript-v5-2026-12-14.pdf`, receipt and ZIP are frozen. `verify_v5_paper.py` binds the historical v5 source and therefore needs the `81a49e5` checkout; the current `manuscript.typ` is the v5.1 source.
+
+## v5 release of 14 December 2026 (archived)
 
 The [development archive](leduc-development-2026-12-14-v5.zip) contains the paper, public evidence, code, tests and `SHA256SUMS`. Run the checks from the repository or extracted root with Python 3.13.7 and the [locked numerical environment](requirements-win-py313.lock). The commands below use the repository virtual environment. In an extracted copy use the absolute path to that same interpreter. Typst 0.15.2 is required only for the paper build. The verifier recognizes the local Windows uv cache.
 
