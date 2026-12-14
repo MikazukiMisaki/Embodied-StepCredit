@@ -42,6 +42,15 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · P2 Stage 0 环境搭建与纯 CPU Preflight 完成（-Nanami）
+
+- 在 `sdxsrv03` 建立独立轻量环境 `~/.venvs/esc-a40`（`188 MB`，`Python 3.10.20` + `torch 2.6.0+cu124` CPU 校验且 `cuda_initialized=false` + `open_spiel 1.6.11` 含 `universal_poker`）；`/home` 剩余 `17.30 GiB`（`>= 10 GiB`），`alfworld-self-improve` 确认未改动；全程 0 GPU，旧 v5 / v5.1 归档与封存面板零触碰。
+- 新增[Stage 0 预检脚本](src/p2_stage0_preflight.py)、[独立核验](scripts/verify_p2_stage0.py)、[单测](tests/test_p2_stage0.py)与[实测收据](results/p2_stage0_preflight_2026-12-15.json)（SHA-256 `bc64c2585de1b6dac0d96b9b1abc7fbcd1793f7d2062e0d79848b27b8e6ba5d9`，CPU `10.52 s` / 墙钟 `9.73 s`）：
+  - **6-Rank 2-Suit Leduc (`universal_poker`, `stack="100 100"`)：** `4,032` 物理信息集 / `1,116` 牌阶同构、`40,392` 决策节点、`59,928` 终局节点、`1,320` 摊牌规则与全终局零和通过；Theorem 2 闭式 Sherman–Morrison 零摊牌被动恢复 80-bit `longdouble` 最大误差 `8.70e-17 / 1.24e-16`（牌阶）与 `1.18e-16 / 2.39e-16`（物理，均 `< 1e-14`），`float64` 最大误差 `1.33e-15 / 6.81e-14`（牌阶）与 `9.40e-15 / 2.04e-13`（物理），$\kappa_2=11$，逆列平方范数 `101 / 111`。
+  - **`liars_dice(1, 6)` (`reset-face`)：** `24,576` 信息集、`147,456` 决策节点、`147,420` 终局节点；初始机会矩阵严格秩 1（异型响应见证最大观测差 `0.0`）；张量碰撞检查发现 `information_state_tensor`（21 维）`0` 碰撞而 `observation_tensor` 存在 `540` 处碰撞（后续神经模型须强制用 `information_state_tensor`）。
+  - **评估器路由门控：** 双环境单遍全树精确投影分别耗时 `0.314 s`（索引 `3.43 MiB`）与 `0.932 s`（索引 `10.68 MiB`），双双锁定 `cpu_exact_projection`。
+- 核验：`verify_p2_stage0.py`、`verify_v5_1_paper.py` 与全量 `unittest`（`38/38`）全部通过。A40 外部进程当前仍占 `35,620 / 46,068 MiB`，待显存空出 `>= 24 GiB` 后按 `docs/p2-gatekeeper-ruling.md` 推进 Stage 1。
+
 ### 2026-12-15 · v5.1 二审销号定稿与复现包更新（-Nanami）
 
 - 合并三份独立 TMLR 二审（均裁定 `Accept with Minor Revisions`，含 Grok Web `docs/reviews/rebuttal-review-v5.1-2026-12-15.md`）的全部 P0/P1 意见，完成 `paper/manuscript.typ` 定向修稿：修正 Abstract `published allocation rule` → `our baseline allocation rule` 并统一有符号差值前导符号；修正 Table 2 注释与 Table 13 标反箭头（`Q gap ↑ / Net ↑`）；统一 Table 15 列头、澄清 `tempo` 零信念交互及 `modal MAP fit` 口径；修正 §5 `Theorem 2 and Proposition 3` 与 Appendix B 两处 `§4.2` 跨节引用；修正 §5.1 均匀 Dirichlet 先验表述与 Table 17 标题，补齐 Arm A/B `vs_random` 95% 区间、Arm A 稀疏过拟合机理与 Arm B 去手写对消（`+0.34172` vs `−0.17336`）；修正 §6.1 Caen 对手描述、Conclusion 同组作者披露，并补齐 Appendix C/D 全部 12 张表方向箭头。
