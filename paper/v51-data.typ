@@ -9,6 +9,8 @@
 #assert(v51.replicates == 10000 and v51.bootstrap_seed == 105)
 #for name in ("v51_ablation_2026-12-14.json", "v51_public_2026-12-14.json", "v51_public_replay_2026-12-14.json") {
   assert(name in v51.inputs_sha256)
+  let receipt = json("../results/" + name)
+  assert(receipt.status == "DEVELOPMENT_ONLY" and receipt.sealed_opponents_touched == false)
 }
 #let v51-main = v51.panels.main.arms
 #let v51-small = v51.panels.main.small
@@ -16,6 +18,7 @@
 #let v51-aligned = v51.panels.main.aligned
 #let v51-leave = v51.panels.handwritten
 #let v51-leave-arms = v51.panels.handwritten.arms
+#let v51-handwritten = v51.individuals.dev_handcrafted_v1
 #let v51-seven = v51.panels.equal_seven
 #let v51-public = v51.public
 #let v51-public-panel = v51.public_panel.arms
@@ -42,6 +45,9 @@
 #assert(v51.counts.dev_handcrafted_v1.original.reversal == 128)
 #assert(v51.counts.dev_handcrafted_v1.A.reversal == 38)
 #assert(v51.counts.dev_handcrafted_v1.B.reversal == 0)
+#assert(rounded(v51-handwritten.original.means.adaptive.first() - v51-handwritten.original.means.at("768").first(), 5) == -.06507)
+#assert(rounded(v51-handwritten.A.means.adaptive.first() - v51-handwritten.A.means.at("768").first(), 5) == .01677)
+#assert(rounded(v51-handwritten.B.means.adaptive.first() - v51-handwritten.B.means.at("768").first(), 5) == .05932)
 #assert(rounded(v51-leave.small.H, 5) == .02128)
 #assert(rounded(v51-leave.small.H_hoeffding95.first(), 5) == .01487)
 #assert(rounded(v51-leave.small.H_hoeffding95.last(), 5) == .02768)

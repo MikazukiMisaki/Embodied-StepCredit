@@ -4,7 +4,7 @@
 
 ## v5.1 release of 14 December 2026
 
-The [v5.1 paper](manuscript-v5.1-2026-12-14.pdf) has 35 pages: six main sections (1–18), references (19–20), and appendices A–E (21–35). It binds four new development receipts, the frozen v5 evidence index and 17 supporting source files.
+The [v5.1 paper](manuscript-v5.1-2026-12-14.pdf) has 28 pages: six main sections (1–17), references (17–18), and appendices A–E (18–28). It binds four new development receipts, the frozen v5 evidence index and 17 supporting source files.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\verify_v51_ablation.py
@@ -17,14 +17,14 @@ The [v5.1 paper](manuscript-v5.1-2026-12-14.pdf) has 35 pages: six main sections
 | Three-arm estimator ablation | Section 5.1, Table 17, [results note](../docs/v51-results.md) |
 | Leave-one-out sensitivity and four-policy public suite | Section 4.1, Table 6 and Table 15 |
 | Evidence index and input receipt table | [v51-evidence.csv](v51-evidence.csv), Appendix E |
-| Independent protocol (not executed) | Appendix E |
+| Independent evaluation protocol (not executed) | Appendix E |
 
 | File | SHA-256 |
 |---|---|
-| `manuscript-v5.1-2026-12-14.pdf` | `204941a71e37ecc32d595108e1c322b682ae1f21f892bafdf06c6af2427f43ce` |
-| `../results/paper_v5_1_2026-12-14.json` | `99bf0d5066be56ca875359ff94ed856e2f2e39e2c5cb7ec049e2797965ddefee` |
+| `manuscript-v5.1-2026-12-14.pdf` | `a82ecee337269fcf38f71668b9a5d44e43e8463699f7fe431f3995615095eac3` |
+| `../results/paper_v5_1_2026-12-14.json` | `0d52949c8f5012570e49b3fa71955ef5e6805d5705905ef282229d248574aabf` |
 
-Recorded experiment CPU totals 11,323.359375 seconds (3.14538 core-hours): 8,208.609375 archived in v5, plus 3,114.750000 for the v5.1 ablation, public run, public replay and summary. The verifier checks every v5.1 and archived v5 digest, compiles with Typst 0.15.2 without warnings, and compares the PDF and receipt byte for byte. `--write` creates both release files exclusively.
+Recorded experiment CPU totals 11,323.359375 seconds (3.14538 core-hours): 8,208.609375 archived in v5, plus 3,114.750000 for the v5.1 ablation, public run, public replay and summary. The verifier checks every v5.1 and archived v5 digest, compiles with Typst 0.15.2 without warnings, enforces development-only provenance at compile time, and compares the PDF and receipt byte for byte. `--write` creates both release files exclusively.
 
 The v5 release below and its `manuscript-v5-2026-12-14.pdf`, receipt and ZIP are frozen. `verify_v5_paper.py` binds the historical v5 source and therefore needs the `81a49e5` checkout; the current `manuscript.typ` is the v5.1 source.
 

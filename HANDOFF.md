@@ -15,16 +15,8 @@
 
 ```powershell
 git status --short --branch
-.\.venv\Scripts\python.exe scripts\verify_leduc_study.py --check-sources
-.\.venv\Scripts\python.exe scripts\verify_mechanism.py
-.\.venv\Scripts\python.exe scripts\verify_search_tables.py
-.\.venv\Scripts\python.exe scripts\verify_replanning.py
 .\.venv\Scripts\python.exe scripts\verify_interaction_rank.py
-.\.venv\Scripts\python.exe scripts\verify_mccfr_local.py
-.\.venv\Scripts\python.exe scripts\verify_adaptive.py pilot development sensitivity
-.\.venv\Scripts\python.exe scripts\verify_upgrade_diagnosis.py
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe scripts\verify_v5_paper.py
+.\.venv\Scripts\python.exe -m unittest tests.test_interaction_and_mccfr_nanami tests.test_v51_ablation tests.test_leduc_audit tests.test_leduc_budget tests.test_replanning tests.test_ucb_sensitivity tests.test_leduc_manifest
 .\.venv\Scripts\python.exe scripts\verify_v51_ablation.py
 .\.venv\Scripts\python.exe scripts\verify_v5_1_paper.py
 ```
@@ -49,6 +41,14 @@ git status --short --branch
 第六轮复用已归档收据。未做新对手实验。历史缺项不能按零计或用并行墙钟代替，无法由上述下界精确推算剩余开发配额。
 
 ## 工作记录
+
+### 2026-12-14 · 第七轮收口复核与 v5.1 出版排版清理
+
+- 接管时 `origin/main` 已包含 Step 2 `42fb341` 与先前 v5.1 提交 `e3d9618`；Step 2 的四文件暂存内容、`git diff --cached --check` 和远端哈希均已核对。旧 v5 PDF、JSON 收据、ZIP 及历史实验收据保持原字节不变。
+- 对 v5.1 做出版级收口：摘要与 §1 前置固定高档收缩相对 MAP 的 `+0.03370`、原规则相对随机的 `−0.00791` 和固定 1,536 档约 72% 的成本节省；§5 绑定原规则/A/B 的真实手写对手差值；`v51-data.typ` 在 Typst 编译期逐份断言四份新收据为 `DEVELOPMENT_ONLY` 且 `sealed_opponents_touched == false`。
+- 删除所有显式分页指令；附录 B 将 Berk 与 Bernstein 内容压缩为引用说明、保留两条支持性结果，并把两阶段闭环反例保留在 §4 Remark。正文、附录 A、证明补充和收据中的 World A–D 标号继续与 `interaction_rank` 一致。
+- 新 [28 页 PDF](paper/manuscript-v5.1-2026-12-14.pdf) SHA-256 `a82ecee337269fcf38f71668b9a5d44e43e8463699f7fe431f3995615095eac3`；新[构建收据](results/paper_v5_1_2026-12-14.json) SHA-256 `0d52949c8f5012570e49b3fa71955ef5e6805d5705905ef282229d248574aabf`。分节页为 `1:1, 2:3, 3:4, 4:8, 5:13, 6:15, References:17, A:18, B:21, C:22, D:25, E:27`；Typst 0.15.2 无警告，PDF/收据独立只读复现一致，45 个内部链接目标有效且无页面越界。
+- 核验：`verify_v51_ablation.py` 1,408 条历史全匹配、FFT 最大误差 `2.9057602319941344e-12`；`verify_interaction_rank.py` 通过；安全公开单测 `28/28` 通过。全部使用本机 Windows CPU；本轮未访问封存确认性入口、保留对手或隔离作者策略。下一步为外部审读和投稿材料整理。
 
 ### 2026-12-14 · 第七轮，v5.1 成稿、公开压力组与三臂消融
 

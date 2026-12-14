@@ -103,9 +103,11 @@ def build():
     results = re.findall(r'\*(Theorem|Proposition) (\d+) \(', body)
     if [' '.join(pair) for pair in results] != list(RESULTS):
         raise ValueError('Unexpected theorem and proposition hierarchy')
+    if '#pagebreak' in body or 'pagebreak(' in body:
+        raise ValueError('Manual page break survived the publication layout')
     if (len(re.findall(r'^= ', body, re.M)) != 11 or
-            re.findall(r'\*Lemma B\.(\d+) \(', body) != list('12345')):
-        raise ValueError('Expected six sections, five appendices and five lemmas')
+            re.findall(r'\*Lemma B\.(\d+) \(', body) != list('12')):
+        raise ValueError('Expected six sections, five appendices and two supporting lemmas')
     if 'PREREG.md' in body or re.search(r'Prop\. \d+ on p\.', body):
         raise ValueError('Draft protocol or page-bound citation survived')
 
