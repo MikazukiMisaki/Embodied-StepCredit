@@ -6,8 +6,8 @@
 
 - 研究主线为对手模型误差交互、机制归因可识别性和有限预算搜索退化。当前交付为 [v5.1 英文稿](paper/manuscript-v5.1-2026-12-14.pdf)、[v5.1 构建收据](results/paper_v5_1_2026-12-14.json)、[理论补充](paper/interaction-proofs.md)、[文献审计](paper/v51-literature-audit.md)、[六种子定位](docs/mccfr-local-results.md)、[预算评估](docs/adaptive-budget-results.md)与[结果说明](docs/v51-results.md)。v5 稿件、收据与复现包保持归档不变。目标和验收条件见[路线图](docs/paper-roadmap.md)。收据索引及构建方式见[复现说明](paper/README.md)。
 - v5.1 的独立评价协议位于稿件附录 E，尚未执行。旧 [预注册草案](PREREG.md) 仅作历史材料保留，不再是当前稿件的主对比来源。
-- 正式独立评价继续封存，`201..205` 与两名隔离作者的盲写策略均不得访问或运行。当前阶段所有计算仅限本机 Windows CPU，禁止服务器连接和任何 GPU 使用（0 SSH、0 GPU）。开发阶段只可用七个公开对手、四个公开 v5.1 压力对手和公开种子 `101..105`。给作者只发[盲写材料包](paper/blind-author-kit.zip)。
-- 工作区为 Windows，Step 0 归档提交 `65c3af7` 已核对远端。`.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
+- v5、v5.1 已冻结。`18b822c` 是 27 页 v5.1、清单、复现包及锁定源码的基线。旧正式独立评价、入口、保留求解器及两名隔离作者策略继续封存，禁止读取、导入或执行。P2 不使用这些材料。
+- Owner 与 Astra 已批准路径 B。按 [P2 裁决](docs/p2-gatekeeper-ruling.md) 在 `sdxsrv03` 的 `~/p2-dev` 和独立 `~/.venvs/esc-a40` 工作。Stage 0 仅 CPU。推送成功后才查 A40，须空闲 ≥24,576 MiB 并持有共享锁，锁内复查后才可启动。Stage 1 ≤4 GPU-h，Stage 2 ≤16 GPU-h。`/home` 保留 ≥10 GiB，检查点放 `/tmp`。本地 Windows `.venv` 使用 Python 3.13.7、OpenSpiel 2.0.2、NumPy 2.5.5。
 
 ## 快速核验
 
@@ -16,12 +16,13 @@
 ```powershell
 git status --short --branch
 .\.venv\Scripts\python.exe scripts\verify_interaction_rank.py
-.\.venv\Scripts\python.exe -m unittest tests.test_interaction_and_mccfr_nanami tests.test_v51_ablation tests.test_leduc_audit tests.test_leduc_budget tests.test_replanning tests.test_ucb_sensitivity tests.test_leduc_manifest
+.\.venv\Scripts\python.exe -m unittest tests.test_interaction_and_mccfr_nanami tests.test_v51_ablation tests.test_leduc_audit tests.test_leduc_budget tests.test_replanning tests.test_ucb_sensitivity tests.test_p2_stage0
+.\.venv\Scripts\python.exe scripts\verify_p2_stage0.py
 .\.venv\Scripts\python.exe scripts\verify_v51_ablation.py
 .\.venv\Scripts\python.exe scripts\verify_v5_1_paper.py
 ```
 
-`verify_v5_paper.py` 与 v4 核验脚本一样绑定历史源文件，需在 v5 提交 `81a49e5` 的检出上运行；当前 `paper/manuscript.typ` 已是 v5.1 源。
+`test_leduc_study` 直接导入旧封存入口，`test_leduc_manifest` 经准备脚本间接导入，撤回上一轮将后者列为安全单测的口径。冻结期间只按上列模块运行，不能执行无过滤的全库发现。历史 v5 验证使用归档包或 `6efd3f8`，HEAD 运行 v5.1 验证。
 
 ## 开发实验 CPU 台账
 
