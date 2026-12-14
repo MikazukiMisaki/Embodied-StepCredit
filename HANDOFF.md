@@ -42,6 +42,12 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-14 · 第七轮最终出版微调与 v5.1 复现包归档（-Nanami）
+
+- 针对独立 PDF 审读抓出的四处细节瑕疵完成定向修稿（`paper/manuscript.typ`）：修正 §5.1 手写对手上最小预测 `+0.05486` 低于实际 `+0.05932` 的方向表述（改为 `slightly conservative on average there` 并列出其余六对手 103 次反转）；将参考文献 CSL 切换为 `springer-socpsych-author-date` 消除会议期刊字段重复；修复三处正文主语/介词后带括号引文；优化 §1 Table 1 列宽与左对齐排版并补入 `Al Mamun et al. (2026)`。
+- 重建 [27 页 v5.1 PDF](paper/manuscript-v5.1-2026-12-14.pdf)（SHA-256 `8b73bca73dd5537f3ab0fcd570e308804faaea8d044bf9e332856ce9d1ffcf8f`）与[构建收据](results/paper_v5_1_2026-12-14.json)（SHA-256 `e662c68226e312aef9ba6d0b6c0d16cc89a20c9d5deac610622da13ae6e8f78f`），分节页为 `1:1, 2:2, 3:3, 4:7, 5:13, 6:14, References:16, A:17, B:20, C:21, D:25, E:26`，0 告警、0 边距溢出、45/45 内部链接有效。
+- 新增[打包脚本](scripts/package_v5_1_paper.py)并生成 [v5.1 复现包](paper/leduc-development-2026-12-14-v5.1.zip)（146 个文件 + `SHA256SUMS`，SHA-256 `bede89711052cebac93b347a1f07ba62d284331967cc84e5051a27e5c177e065`），临时解包完成全部哈希校验与 `verify_v5_1_paper.py` / 28 项安全单测复跑通过；旧 v5 归档（PDF `b50c6dce...`、收据 `304e60c7...`、ZIP `28c7fe76...`）保持原字节不变，封存面板 0 触碰。
+
 ### 2026-12-14 · 第七轮收口复核与 v5.1 出版排版清理
 
 - 接管时 `origin/main` 已包含 Step 2 `42fb341` 与先前 v5.1 提交 `e3d9618`；Step 2 的四文件暂存内容、`git diff --cached --check` 和远端哈希均已核对。旧 v5 PDF、JSON 收据、ZIP 及历史实验收据保持原字节不变。
