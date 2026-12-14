@@ -44,6 +44,8 @@ class P2Stage0Tests(unittest.TestCase):
         P1_inv = np.ones((12, 12), dtype=int) - 11 * np.eye(12, dtype=int)
         for j in range(12):
             self.assertEqual(int(np.sum(P1_inv[:, j] ** 2)), 111)
+        P2_inv = 11 * (np.ones((11, 11), dtype=int) - 10 * np.eye(11, dtype=int))
+        self.assertEqual(int(np.max(np.sum(np.abs(P2_inv), axis=1))), 209)
 
     def test_liars_dice_1x6_rank1_channel_and_witness(self):
         game = pyspiel.load_game(

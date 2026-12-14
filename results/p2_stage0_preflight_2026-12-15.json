@@ -1,14 +1,24 @@
 {
-  "cpu_seconds": 10.516514,
+  "cpu_seconds": 10.034808,
   "env": {
     "alfworld_env_untouched": true,
+    "base_prefix": "/usr",
+    "home_free_bytes": 12895678464,
     "home_free_ge_10gib": true,
-    "home_free_gib": 17.298,
+    "home_free_gib": 12.01,
     "hostname": "acc28b43e0d2",
+    "module_paths": {
+      "numpy": "lib/python3.10/site-packages/numpy/__init__.py",
+      "pyspiel": "lib/python3.10/site-packages/pyspiel.so",
+      "torch": "lib/python3.10/site-packages/torch/__init__.py"
+    },
     "numpy": "1.26.4",
     "open_spiel": "1.6.11",
+    "pip_cache_removed": true,
     "platform": "Linux",
-    "python": "3.10.20",
+    "prefix": "/home/lizening/.venvs/esc-a40",
+    "python": "3.10.12",
+    "system_site_packages": false,
     "torch": {
       "cpu_tensor_check_ok": true,
       "cuda_build": "12.4",
@@ -23,29 +33,30 @@
       "decision_nodes": 147456,
       "estimated_terminal_index_mib": 10.6849,
       "passes_all_three": true,
-      "proj_wall_seconds": 0.9318,
+      "proj_wall_seconds": 0.9476,
       "selected_evaluator": "cpu_exact_projection"
     },
     "univ_6r2s": {
       "decision_nodes": 40392,
       "estimated_terminal_index_mib": 3.4291,
       "passes_all_three": true,
-      "proj_wall_seconds": 0.3143,
+      "proj_wall_seconds": 0.3152,
       "selected_evaluator": "cpu_exact_projection"
     }
   },
+  "generated_utc": "2026-12-14T16:57:11Z",
   "gpu_used": false,
   "leduc_6rank_theorem2_recovery": {
     "exact_projection_ev0": -0.10129694,
     "exact_projection_mass": 0.999999999999982,
-    "exact_projection_wall_seconds": 0.3143,
+    "exact_projection_wall_seconds": 0.3152,
     "inverse_col_norm_sq": {
       "physical_r1": 111,
       "rank_r1": 101
     },
     "inverse_inf_norm": {
       "physical_r1": 21,
-      "physical_r2_joint": 220,
+      "physical_r2_joint": 209,
       "rank_r1": 19,
       "rank_r2_joint": 154
     },
@@ -57,7 +68,7 @@
       "rank_r2_joint": 18.14488806
     },
     "longdouble_bits": 64,
-    "mccfr_10k_wall_seconds": 0.6141,
+    "mccfr_10k_wall_seconds": 0.5886,
     "physical_12card_sets": {
       "round_1": 72,
       "round_2": 3960,
@@ -89,7 +100,7 @@
       }
     },
     "showdown_cases_verified": 1320,
-    "wall_seconds": 4.3454
+    "wall_seconds": 4.0308
   },
   "liars_dice_1x6_channel": {
     "chance_matrix_rank": 1,
@@ -130,8 +141,8 @@
     },
     "exact_projection_ev0": 0.04273498,
     "exact_projection_mass": 1.000000000000001,
-    "exact_projection_wall_seconds": 0.9318,
-    "mccfr_1k_wall_seconds": 0.2077,
+    "exact_projection_wall_seconds": 0.9476,
+    "mccfr_1k_wall_seconds": 0.2093,
     "rank1_scope": "initial_chance_mixing_channel_only",
     "singular_values": [
       1.0,
@@ -150,17 +161,18 @@
       "unique_obs_tensors": 804,
       "visited_infosets": 24576
     },
-    "wall_seconds": 2.0024
+    "wall_seconds": 2.0586
   },
+  "ruling_sha256": "bf5ef14b41f229e1339d670cb5e38d0d52413ea63ce27ac5da3ca83142795c71",
   "sealed_opponents_touched": false,
-  "source_sha256": "571fa0ea1d739803db0edb953d786fad779bd7efbbd1ad9f1dba701a929054f4",
+  "source_sha256": "e71909a79ccee444bfc8c7a0a0feed15a4222e985ad6e0934f167bbc7f7269d4",
   "stage": "P2_STAGE0_CPU_PREFLIGHT",
   "status": "DEVELOPMENT_ONLY",
   "tree_census": {
     "leduc_iso_3r2s": {
       "chance_nodes": 49,
       "decision_nodes": 774,
-      "dfs_wall_seconds": 0.0103,
+      "dfs_wall_seconds": 0.0079,
       "estimated_terminal_index_mib": 0.0639,
       "game": "leduc_poker",
       "info_tensor_shape": [
@@ -204,7 +216,7 @@
     "leduc_raw_3r2s": {
       "chance_nodes": 157,
       "decision_nodes": 3780,
-      "dfs_wall_seconds": 0.0408,
+      "dfs_wall_seconds": 0.0281,
       "estimated_terminal_index_mib": 0.3159,
       "game": "leduc_poker",
       "info_tensor_shape": [
@@ -248,7 +260,7 @@
     "liars_dice_1x3": {
       "chance_nodes": 4,
       "decision_nodes": 576,
-      "dfs_wall_seconds": 0.0048,
+      "dfs_wall_seconds": 0.0141,
       "estimated_terminal_index_mib": 0.0281,
       "game": "liars_dice",
       "info_tensor_shape": [
@@ -281,7 +293,7 @@
     "liars_dice_1x6": {
       "chance_nodes": 7,
       "decision_nodes": 147456,
-      "dfs_wall_seconds": 0.9336,
+      "dfs_wall_seconds": 1.2866,
       "estimated_terminal_index_mib": 10.6849,
       "game": "liars_dice",
       "info_tensor_shape": [
@@ -314,7 +326,7 @@
     "univ_3r2s": {
       "chance_nodes": 157,
       "decision_nodes": 3780,
-      "dfs_wall_seconds": 0.0425,
+      "dfs_wall_seconds": 0.0291,
       "estimated_terminal_index_mib": 0.3159,
       "game": "universal_poker",
       "info_tensor_shape": [
@@ -368,7 +380,7 @@
     "univ_5r2s": {
       "chance_nodes": 461,
       "decision_nodes": 22140,
-      "dfs_wall_seconds": 0.2426,
+      "dfs_wall_seconds": 0.1974,
       "estimated_terminal_index_mib": 1.8745,
       "game": "universal_poker",
       "info_tensor_shape": [
@@ -422,7 +434,7 @@
     "univ_6r2s": {
       "chance_nodes": 673,
       "decision_nodes": 40392,
-      "dfs_wall_seconds": 0.4391,
+      "dfs_wall_seconds": 0.4289,
       "estimated_terminal_index_mib": 3.4291,
       "game": "universal_poker",
       "info_tensor_shape": [
@@ -474,5 +486,5 @@
       "zero_sum_verified": true
     }
   },
-  "wall_seconds": 9.7299
+  "wall_seconds": 9.3529
 }

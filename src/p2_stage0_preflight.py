@@ -2,7 +2,7 @@
 
 Verifies:
 1. Isolated Python/PyTorch(cu124-build)/OpenSpiel(universal_poker + liars_dice) environment
-   without initializing CUDA, plus /home disk headroom and ALFWorld env immutability.
+    without initializing CUDA, plus /home disk headroom and package isolation.
 2. Exact tree census and rule/zero-sum checks across 6-Rank 2-Suit Leduc (universal_poker)
    and Liar's Dice(1,6), plus 3-rank/5-rank/1x3 baselines.
 3. Theorem 2 zero-showdown passive recovery on 6-Rank 2-Suit Leduc (both 1,116 rank-isomorphic
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from datetime import datetime, timezone
 from fractions import Fraction as F
 from hashlib import sha256
 from importlib.metadata import version as pkg_version
@@ -30,6 +31,9 @@ import time
 
 import numpy as np
 import pyspiel
+
+ROOT = Path(__file__).resolve().parents[1]
+RULING = ROOT / 'docs/p2-gatekeeper-ruling.md'
 
 
 def univ_poker_params(num_ranks: int, num_suits: int = 2) -> dict:
@@ -59,41 +63,40 @@ def liars_dice_params(sides: int) -> dict:
 
 
 def check_torch_cpu_only() -> dict:
-    info: dict = {"installed": False}
-    try:
-        import torch
+    if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
+        raise RuntimeError('Stage 0 requires CUDA_VISIBLE_DEVICES=""')
+    import torch
 
-        info["installed"] = True
-        info["version"] = torch.__version__
-        info["cuda_build"] = torch.version.cuda
-        info["cuda_visible_devices"] = os.environ.get("CUDA_VISIBLE_DEVICES")
-        a = torch.linspace(-1.0, 1.0, 16, dtype=torch.float32).reshape(4, 4)
-        b = torch.softmax(a @ a.T, dim=-1)
-        assert torch.allclose(b.sum(dim=-1), torch.ones(4), atol=1e-6)
-        assert not torch.cuda.is_initialized(), "CUDA must remain uninitialized in Stage 0"
-        info["cpu_tensor_check_ok"] = True
-        info["cuda_initialized"] = bool(torch.cuda.is_initialized())
-    except ImportError:
-        pass
-    return info
+    assert torch.version.cuda == '12.4' and not torch.cuda.is_initialized()
+    a = torch.linspace(-1.0, 1.0, 16, device='cpu').reshape(4, 4)
+    b = torch.softmax(a @ a.T, dim=-1)
+    assert torch.allclose(b.sum(dim=-1), torch.ones(4, device='cpu'), atol=1e-6)
+    assert not torch.cuda.is_initialized()
+    return dict(installed=True, version=torch.__version__, cuda_build=torch.version.cuda,
+                cuda_visible_devices=os.environ['CUDA_VISIBLE_DEVICES'], cpu_tensor_check_ok=True,
+                cuda_initialized=torch.cuda.is_initialized())
 
 
 def check_host_hygiene() -> dict:
-    out: dict = {"hostname": platform.node(), "platform": platform.system()}
-    home = Path.home()
-    if platform.system() == "Linux":
-        du = shutil.disk_usage(home)
-        free_gib = du.free / (1024 ** 3)
-        out["home_free_gib"] = round(free_gib, 3)
-        out["home_free_ge_10gib"] = free_gib >= 10.0
-        alf_site = home / "miniconda3/envs/alfworld-self-improve/lib/python3.10/site-packages"
-        if alf_site.exists():
-            has_pyspiel = any(alf_site.glob("pyspiel*")) or (alf_site / "open_spiel").exists()
-            out["alfworld_env_untouched"] = not has_pyspiel
-    return out
+    prefix = Path(sys.prefix).resolve()
+    assert prefix == Path.home() / '.venvs/esc-a40' and sys.base_prefix == '/usr'
+    assert 'include-system-site-packages = false' in (prefix / 'pyvenv.cfg').read_text().splitlines()
+    assert not any('alfworld' in path.lower() for path in sys.path)
+    modules = {name: Path(sys.modules[name].__file__).resolve().relative_to(prefix).as_posix()
+               for name in ('torch', 'numpy', 'pyspiel')}
+    free = shutil.disk_usage('/home').free
+    assert free >= 10 * 2**30
+    assert not Path('/tmp/pip-cache-esc').exists()
+    alf_site = Path.home() / 'miniconda3/envs/alfworld-self-improve/lib/python3.10/site-packages'
+    alf_ok = not (any(alf_site.glob('pyspiel*')) or (alf_site / 'open_spiel').exists()) if alf_site.exists() else True
+    assert alf_ok, 'ALFWorld environment must not contain OpenSpiel'
+    return dict(hostname=platform.node(), platform=platform.system(), prefix=str(prefix),
+                base_prefix=sys.base_prefix, system_site_packages=False, module_paths=modules,
+                home_free_bytes=free, home_free_gib=round(free / 2**30, 3), home_free_ge_10gib=True,
+                pip_cache_removed=True, alfworld_env_untouched=alf_ok)
 
 
-def tree_census(name: str, params: dict, check_zero_sum: bool = True) -> dict:
+def tree_census(name: str, params: dict) -> dict:
     t0 = time.perf_counter()
     game = pyspiel.load_game(name, params)
     infos = [set(), set()]
@@ -111,7 +114,7 @@ def tree_census(name: str, params: dict, check_zero_sum: bool = True) -> dict:
             if depth > max_depth:
                 max_depth = depth
             rets = st.returns()
-            if check_zero_sum and abs(rets[0] + rets[1]) > 1e-12:
+            if abs(rets[0] + rets[1]) > 1e-12:
                 zero_sum_ok = False
             payoffs.add(float(rets[0]))
             return
@@ -378,7 +381,12 @@ def verify_6rank_leduc_rules_and_theorem2() -> dict:
             "physical_r2_conditional": 10.0,
         },
         "inverse_col_norm_sq": {"rank_r1": 101, "physical_r1": 111},
-        "inverse_inf_norm": {"rank_r1": 19, "rank_r2_joint": 154, "physical_r1": 21, "physical_r2_joint": 220},
+        "inverse_inf_norm": {
+            "rank_r1": int(max(sum(abs(x) for x in row) for row in A_r1_inv)),
+            "rank_r2_joint": int(max(sum(abs(x) for x in row) for row in M_b0_inv)),
+            "physical_r1": int(np.max(np.sum(np.abs(phys_r1_inv), axis=1))),
+            "physical_r2_joint": int(np.max(np.sum(np.abs(11 * (np.ones((11, 11), dtype=int) - 10 * np.eye(11, dtype=int))), axis=1))),
+        },
         "mccfr_10k_wall_seconds": round(mccfr_dt, 4),
         "exact_projection_mass": round(mass, 15),
         "exact_projection_ev0": round(ev0, 8),
@@ -562,6 +570,8 @@ def main():
         "stage": "P2_STAGE0_CPU_PREFLIGHT",
         "sealed_opponents_touched": False,
         "gpu_used": False,
+        "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ruling_sha256": sha256(RULING.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "source_sha256": sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "env": env_info,
         "tree_census": census,

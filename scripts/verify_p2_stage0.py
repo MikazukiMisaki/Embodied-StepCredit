@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/p2_stage0_preflight.py"
+RULING = ROOT / "docs/p2-gatekeeper-ruling.md"
 RECEIPT = ROOT / "results/p2_stage0_preflight_2026-12-15.json"
 
 
@@ -23,14 +24,22 @@ def verify() -> dict:
     assert data["sealed_opponents_touched"] is False
     assert data["gpu_used"] is False
     assert data["source_sha256"] == sha256_lf(SOURCE), "Source SHA-256 mismatch"
+    assert data["ruling_sha256"] == sha256_lf(RULING), "Ruling SHA-256 mismatch"
     assert data["wall_seconds"] < 900.0
 
     env = data["env"]
+    assert env["prefix"].endswith("/.venvs/esc-a40")
+    assert env["base_prefix"] == "/usr"
+    assert env["system_site_packages"] is False
+    assert env["pip_cache_removed"] is True
     assert env["home_free_ge_10gib"] is True and env["home_free_gib"] >= 10.0
     assert env["alfworld_env_untouched"] is True
+    assert set(env["module_paths"]) == {"numpy", "pyspiel", "torch"}
+    assert all(not p.startswith("/") and "alfworld" not in p.lower() for p in env["module_paths"].values())
     torch_info = env["torch"]
     assert torch_info["installed"] is True
     assert torch_info["cuda_build"] == "12.4"
+    assert torch_info["cuda_visible_devices"] == ""
     assert torch_info["cpu_tensor_check_ok"] is True
     assert torch_info["cuda_initialized"] is False
 
@@ -56,6 +65,12 @@ def verify() -> dict:
     assert l6["kappa2"]["rank_r1"] == 11.0 and l6["kappa2"]["physical_r1"] == 11.0
     assert l6["inverse_col_norm_sq"]["rank_r1"] == 101
     assert l6["inverse_col_norm_sq"]["physical_r1"] == 111
+    assert l6["inverse_inf_norm"] == {
+        "rank_r1": 19,
+        "rank_r2_joint": 154,
+        "physical_r1": 21,
+        "physical_r2_joint": 209,
+    }
     assert max(l6["recovery_float64"]["rank_max_errors"].values()) < 1e-12
     assert max(l6["recovery_float64"]["physical_max_errors"].values()) < 1e-12
     assert max(l6["recovery_longdouble"]["rank_max_errors"].values()) < 1e-14
@@ -83,6 +98,7 @@ def verify() -> dict:
     return {
         "receipt_sha256": sha256(raw).hexdigest(),
         "source_sha256": data["source_sha256"],
+        "ruling_sha256": data["ruling_sha256"],
         "univ_6r2s_infosets": tc["univ_6r2s"]["total_infosets"],
         "liars_dice_1x6_infosets": tc["liars_dice_1x6"]["total_infosets"],
         "routing": {k: v["selected_evaluator"] for k, v in rt.items()},

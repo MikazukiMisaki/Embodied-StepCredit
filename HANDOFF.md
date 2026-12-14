@@ -43,6 +43,13 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · P2 Stage 0 独立环境复跑、无穷范数修正与 Step 1 正式闭环（-Nanami × Astra）
+
+- 接续 Astra 本地裁决提交 `5a7e531`（[P2 路径 B 裁决](docs/p2-gatekeeper-ruling.md)）与独立环境 `~/.venvs/esc-a40`（`Python 3.10.12`，`include-system-site-packages = false`，`torch 2.6.0+cu124` / `numpy 1.26.4` / `open_spiel 1.6.11` 全部位于独立前缀内，`/home` 剩余 `12.01 GiB`，`/tmp/pip-cache-esc` 已清理，ALFWorld 环境未触碰）。
+- 补完 `src/p2_stage0_preflight.py` 环境隔离强校验与 `ruling_sha256` 绑定，将 `inverse_inf_norm` 改为从精确逆矩阵实时计算，修正初版物理牌第二街联合逆无穷范数误记（`220 → 209`，`rank_r1=19, rank_r2_joint=154, physical_r1=21, physical_r2_joint=209`）。
+- 在新独立环境 `~/.venvs/esc-a40`（`CUDA_VISIBLE_DEVICES=""`，`0 GPU`）重新生成[Stage 0 收据](results/p2_stage0_preflight_2026-12-15.json)（SHA-256 `8a769ebaed338892201f82693dbe10ac5f4c11316d9180a8ebf6e8681263eacd`，CPU `10.03 s` / 墙钟 `9.35 s`）；同步更新[核验脚本](scripts/verify_p2_stage0.py)与[单测](tests/test_p2_stage0.py)。
+- 全部安全验收通过：`verify_p2_stage0.py`、`verify_v5_1_paper.py`（v5.1 27 页 PDF 与收据逐字节一致）及 8 个安全公开单测模块（严格排除含封存入口导入的两个旧测试，共 `31/31` 通过）；v5 / v5.1 冻结制品与封存面板零触碰。Step 1 正式闭环并连同 `5a7e531` 推送至 `origin/main`。
+
 ### 2026-12-15 · P2 Stage 0 环境搭建与纯 CPU Preflight 完成（-Nanami）
 
 - 在 `sdxsrv03` 建立独立轻量环境 `~/.venvs/esc-a40`（`188 MB`，`Python 3.10.20` + `torch 2.6.0+cu124` CPU 校验且 `cuda_initialized=false` + `open_spiel 1.6.11` 含 `universal_poker`）；`/home` 剩余 `17.30 GiB`（`>= 10 GiB`），`alfworld-self-improve` 确认未改动；全程 0 GPU，旧 v5 / v5.1 归档与封存面板零触碰。
