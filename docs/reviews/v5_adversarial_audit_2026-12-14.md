@@ -52,3 +52,19 @@ The V5 manuscript investigates **double use of a misspecified opponent model** a
 2. **[P0] Integrate 2025–2026 Baselines (`references/v5_references.bib`):** Position §3.3 & §6 against Ganzfried (`2508.17671`), Li & Huang (`2607.28520`), Caen et al. (`2604.25796`), Johanson et al. (2007), and Ganzfried & Sandholm (2015).
 3. **[P1] Recalibrate Theorem Hierarchy:** Demote Theorems 2–3 to Propositions (crediting Guo 2026 & Nguyen et al. 2026) and foreground Theorem 1, the Leduc without-replacement inverse, and Theorem 4.
 4. **[P1] Expand Prior Family Beyond 4 Discrete Templates:** Test continuous Dirichlet or neural opponent predictors (cf. StratFormer) to verify whether consensus failure persists beyond rigid discrete libraries.
+
+---
+
+## Supplementary Literature Expansion Addendum (13 BibTeX Entries / 12 Local PDFs)
+
+To ensure exhaustive boundary coverage across lookahead pathology in imperfect-information games, safe opponent exploitation, subgame replanning, and computation allocation under input uncertainty, seven additional canonical and 2024–2026 works were appended to `references/v5_references.bib` (bringing the total to 13 entries) and archived locally in `references/papers/`:
+
+| BibTeX Key | Authors & Venue | Local PDF Archive (`references/papers/`) | Relevance to V5 Sections |
+| :--- | :--- | :--- | :--- |
+| `kroer2015limited` | Kroer & Sandholm (IJCAI 2015, `arXiv:1902.06335`) | `kroer2015limited_1902.06335.pdf` | Establishes lookahead pathology directly in imperfect-information extensive-form games (§1, §6) |
+| `brown2017safe` | Brown & Sandholm (NeurIPS 2017, `arXiv:1705.02955`) | `brown2017safe_1705.02955.pdf` | Safe/nested subgame solving & blueprint reach consistency for multi-street replanning (§4.5, §6) |
+| `johanson2009data` | Johanson & Bowling (AISTATS 2009, PMLR 5) | `johanson2009data.pdf` | Scales exploitability weight $p(i)$ by local info-set observation counts (§3.4, §4.6, §5) |
+| `hay2012selecting` | Hay, Russell, Tolpin & Shimony (UAI 2012, `arXiv:1207.5879`) | `hay2012selecting_1207.5879.pdf` | Bayesian value-of-computation allocation baseline for adaptive search budgeting (§5) |
+| `li2024opponent` | Li, Zanuttini & Ventos (AAAI 2024, 38(9):9840–9847) | *(BibTeX archived; AAAI/HAL automated PDF download blocked by bot challenge)* | Search over finite opponent-model sets in incomplete-information games (§4, §5) |
+| `tuisov2026search` | Tuisov (2026, `arXiv:2607.27871`) | `tuisov2026search_2607.27871.pdf` | Separates posterior information gain from terminal decision value in computation allocation (§5, §6) |
+| `wan2024additive` | Wan, Li & Hong (2024, `arXiv:2412.06020`) | `wan2024additive_2412.06020.pdf` | Robust fixed-budget simulation allocation under input distribution uncertainty (§5) |
