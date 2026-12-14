@@ -21,9 +21,8 @@ The [v5.1 paper](manuscript-v5.1-2026-12-14.pdf) has 27 pages: six main sections
 
 | File | SHA-256 |
 |---|---|
-| `manuscript-v5.1-2026-12-14.pdf` | `8b73bca73dd5537f3ab0fcd570e308804faaea8d044bf9e332856ce9d1ffcf8f` |
-| `../results/paper_v5_1_2026-12-14.json` | `e662c68226e312aef9ba6d0b6c0d16cc89a20c9d5deac610622da13ae6e8f78f` |
-| `leduc-development-2026-12-14-v5.1.zip` | `bede89711052cebac93b347a1f07ba62d284331967cc84e5051a27e5c177e065` |
+| `manuscript-v5.1-2026-12-14.pdf` | `3b70254235d707672b97dd7e63a38f338c6d7ee9c02ea8edfa64c9b3acdc0fd9` |
+| `../results/paper_v5_1_2026-12-14.json` | `162866b7771022ddb9ac23b2c7d41b400e68bacf16411bdae838722d548cfb64` |
 
 Recorded experiment CPU totals 11,323.359375 seconds (3.14538 core-hours): 8,208.609375 archived in v5, plus 3,114.750000 for the v5.1 ablation, public run, public replay and summary. The verifier checks every v5.1 and archived v5 digest, compiles with Typst 0.15.2 without warnings, enforces development-only provenance at compile time, and compares the PDF and receipt byte for byte. `--write` creates both release files exclusively.
 

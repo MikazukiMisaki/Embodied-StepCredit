@@ -42,6 +42,11 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · v5.1 二审销号定稿与复现包更新（-Nanami）
+
+- 合并三份独立 TMLR 二审（均裁定 `Accept with Minor Revisions`，含 Grok Web `docs/reviews/rebuttal-review-v5.1-2026-12-15.md`）的全部 P0/P1 意见，完成 `paper/manuscript.typ` 定向修稿：修正 Abstract `published allocation rule` → `our baseline allocation rule` 并统一有符号差值前导符号；修正 Table 2 注释与 Table 13 标反箭头（`Q gap ↑ / Net ↑`）；统一 Table 15 列头、澄清 `tempo` 零信念交互及 `modal MAP fit` 口径；修正 §5 `Theorem 2 and Proposition 3` 与 Appendix B 两处 `§4.2` 跨节引用；修正 §5.1 均匀 Dirichlet 先验表述与 Table 17 标题，补齐 Arm A/B `vs_random` 95% 区间、Arm A 稀疏过拟合机理与 Arm B 去手写对消（`+0.34172` vs `−0.17336`）；修正 §6.1 Caen 对手描述、Conclusion 同组作者披露，并补齐 Appendix C/D 全部 12 张表方向箭头。
+- 重建 [27 页 v5.1 PDF](paper/manuscript-v5.1-2026-12-14.pdf)（SHA-256 `3b70254235d707672b97dd7e63a38f338c6d7ee9c02ea8edfa64c9b3acdc0fd9`）、[构建收据](results/paper_v5_1_2026-12-14.json)（SHA-256 `162866b7771022ddb9ac23b2c7d41b400e68bacf16411bdae838722d548cfb64`）与 [v5.1 复现包](paper/leduc-development-2026-12-14-v5.1.zip)（146 个文件 + `SHA256SUMS`，SHA-256 `c969731514ac4681c04ac72b452421a4f53a6f0fee897480c24b50a678055301`），同步 `paper/README.md`；分节页 `1:1, 2:2, 3:3, 4:7, 5:13, 6:15, Refs:16, A:17, B:20, C:21, D:25, E:26`，0 告警、0 溢出、43/43 内部链接有效，解包校验及全量单测（35/35）通过；旧 v5 归档哈希不变，封存面板 0 触碰。
+
 ### 2026-12-14 · 第七轮最终出版微调与 v5.1 复现包归档（-Nanami）
 
 - 针对独立 PDF 审读抓出的四处细节瑕疵完成定向修稿（`paper/manuscript.typ`）：修正 §5.1 手写对手上最小预测 `+0.05486` 低于实际 `+0.05932` 的方向表述（改为 `slightly conservative on average there` 并列出其余六对手 103 次反转）；将参考文献 CSL 切换为 `springer-socpsych-author-date` 消除会议期刊字段重复；修复三处正文主语/介词后带括号引文；优化 §1 Table 1 列宽与左对齐排版并补入 `Al Mamun et al. (2026)`。
