@@ -43,6 +43,15 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · P2 Stage 1 精确投影引擎与 S/M 神经拟合器骨架入库（0 GPU，-Nanami）
+
+- 新增[Stage 1 核心引擎](src/p2_stage1_engine.py)与[单元测试](tests/test_p2_stage1_engine.py)（已同步至 `sdxsrv03:~/p2-dev/`），在不占 GPU 的前提下完成 Stage 1 基础设施：
+  - **双环境树编译与精确全树投影：** 支持 `univ_6r2s`（4,032 信息集 / 59,928 终局）与 `liars_dice_1x6`（24,576 信息集 / 147,420 终局），分离决策槽与机会槽索引，提供 `exact_closed_loop_ev0` 与 `exact_root_q_values`，并与 OpenSpiel `expected_game_score.policy_value` 精确对齐（均匀对局期望分别为 `-0.078125` 与 `-0.032407407407`）；
+  - **域分离种子与小试对手池：** `domain_seed` 通过 SHA-256 隔离开发/测试与用途随机流；`build_pilot_opponent_pool` 生成 `uniform` 与 4,096 迭代平滑 MCCFR 开发小试对手（`31001, 31002`）；
+  - **神经模型与门控基准：** `OpponentModelNet`（`S`: 双层 64 ReLU MLP，`M`: 128 GRU，以 `information_state_tensor` 为输入）、`predict_masked_probs_cpu` 与支持 CPU/CUDA 同步计时的 `benchmark_batch_inference`；PyTorch 在无 GPU 的本机 `.venv` 中惰性导入以免阻断本机测试发现。
+- 核验：`sdxsrv03` 独立环境 `~/.venvs/esc-a40`（`CUDA_VISIBLE_DEVICES=""`）跑通 `tests.test_p2_stage1_engine` **4/4 OK**；本机 Windows `.venv` 跑通 `test_p2_stage1_engine`（2 项运行通过、2 项按依赖优雅跳过）、`verify_p2_stage0.py`、`verify_v5_1_paper.py` 及 8 个安全公开单测模块（`31/31 OK`）；v5 / v5.1 冻结制品与封存面板零触碰。
+- A40 现状：实测宿主机外部进程 `1517884` 仍占 `35,620 / 46,068 MiB`（空闲 `9,784 MiB < 24,576 MiB`），继续 HOLD Stage 1 GPU 训练并准备在等待期补齐 Stage 1 历史采样器与 4-cell 评估流程。
+
 ### 2026-12-15 · P2 Stage 0 独立环境复跑、无穷范数修正与 Step 1 正式闭环（-Nanami × Astra）
 
 - 接续 Astra 本地裁决提交 `5a7e531`（[P2 路径 B 裁决](docs/p2-gatekeeper-ruling.md)）与独立环境 `~/.venvs/esc-a40`（`Python 3.10.12`，`include-system-site-packages = false`，`torch 2.6.0+cu124` / `numpy 1.26.4` / `open_spiel 1.6.11` 全部位于独立前缀内，`/home` 剩余 `12.01 GiB`，`/tmp/pip-cache-esc` 已清理，ALFWorld 环境未触碰）。
