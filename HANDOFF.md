@@ -43,6 +43,15 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · P2 Stage 1 完整流水线与 0-GPU 端到端 CPU 冒烟闭环（-Nanami）
+
+- 完成 P1 全部 Stage 1 流水线模块并同步至 `sdxsrv03:~/p2-dev/`（全程 0 GPU，旧 v5 / v5.1 冻结制品与封存面板零触碰）：
+  - [可见历史采样与精确边际 NLL 训练器](src/p2_stage1_train.py)：交替坐席可见手牌采样（揭牌/遮蔽双模式，零未来事件泄漏）、向量化隐藏类型边缘化 `marginal_nll_loss`、AdamW（`lr=1e-3, batch=64, epochs=20`）、独立验证集 NLL 及 CPU/GPU FP32 一致性校验（`<= 1e-5`）。
+  - [向量化精确树 DP 与四格 Flat MC 评估器](src/p2_stage1_eval.py)：分层 $O(H)$ 精确树 DP 计算双席四格（`00/10/01/11`）参考简单遗憾 `R_ij(N)`、`H`、`I` 与闭环 `ΔV`；二元收益 7 点 Gauss–Legendre 精确平局积分、无放回余数分配向量化 Flat MC 与 10,000 次种子内配对重采样门控（种子 `31099`）。
+  - [Stage 1 带锁启动器](scripts/run_p2_stage1.py)：内置 `/tmp/alfworld-a40-shared.lock` 非阻塞独占 `flock`、锁内外双重检查 GPU UUID 与 `>= 24,576 MiB` 空闲显存、5 预热 + 20 计时 `< 3×` 自动止损门控、`<= 4 GPU-h` 硬超时与 `--cpu-smoke` 模式。
+- 在 `sdxsrv03` 独立环境 `~/.venvs/esc-a40`（`CUDA_VISIBLE_DEVICES=""`）跑通全链路 `--cpu-smoke`（微小规模：2 批 × 64 局 × 4 轮，仅作流程贯通验证、不作 Stage 1 效应裁决），收据[p2_stage1_cpu_smoke_2026-12-15.json](results/p2_stage1_cpu_smoke_2026-12-15.json)（SHA-256 `ac71621f5603a9b4dee66659b9ee2a18d69c3707d71381ded6f449d8062c7d37`，墙钟 `118.62 s` / CPU `1,070.41 s`，`gpu_used=false`）：`univ_6r2s:S/M` 呈 `H=+0.09109/+0.09294`、`I=+0.00961/+0.01553`、`ΔV11=-0.01483/-0.01691`；`liars_dice_1x6:S/M` 呈 `H=-0.03833/-0.03674`、`I=-0.07195/-0.06462`、`ΔV11=+0.12597/+0.12130`。
+- 双端验证全部通过：`sdxsrv03` 上 `tests.test_p2_stage1_pipeline` **4/4 OK**（`52.99 s`）；本机 Windows `.venv` 上 `test_p2_stage1_pipeline` **3 passed / 1 skipped**、`verify_p2_stage0.py` 与 `verify_v5_1_paper.py` 均 `exit=0`、8 个安全公开单测模块 **31/31 OK**。A40 当前仍被外部进程占用 `35,620 / 46,068 MiB`（空闲 `9,784 MiB`），待空出 `>= 24,576 MiB` 后立刻按锁执行正式 Stage 1（`16 批 × 256 局 × 20 轮`）。
+
 ### 2026-12-15 · P2 Stage 1 精确投影引擎与 S/M 神经拟合器骨架入库（0 GPU，-Nanami）
 
 - 新增[Stage 1 核心引擎](src/p2_stage1_engine.py)与[单元测试](tests/test_p2_stage1_engine.py)（已同步至 `sdxsrv03:~/p2-dev/`），在不占 GPU 的前提下完成 Stage 1 基础设施：
