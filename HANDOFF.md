@@ -43,6 +43,12 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · Stage 1 上卡前合规审计（0 GPU，Astra）
+
+- 同步至 `36a3828`，完成[上卡前审计与修复清单](docs/p2-stage1-prelaunch-audit.md)。**继续 HOLD**。正式运行前需绑定所查 A40 与实际执行的 UUID，按完整锁期累计预算并强制超时回收，显式核对两端 FP32 掩码和概率，确保正式矩阵完整、异常可归档、每批每格三档 `R/V` 可复判。默认未传 `--out` 时完整收据不会写入文件。
+- Stage 1 与 Stage 2 统一使用 P2 缓存 `avg_cfr_plus` 的 1,000 轮均值，温度 1，混入一次 5% 合法均匀概率。两表哈希已在远端复算并记入审计。主分析沿用揭牌版。旧 NFSP 冒烟的四个 `sl_updates` 均为 0，单批 `effect_gate_passed=true` 仅作流程诊断。遮蔽记录仍含真值字段，现有打包器未使用该字段。
+- 本机与 `sdxsrv03:~/p2-dev` 六个审计文件 SHA-256 一致。远端 `~/.venvs/esc-a40`、`CUDA_VISIBLE_DEVICES=""`，只读核查前后 CUDA 均未初始化。本机模拟锁、参数和输出路径，核对 8,448 次余数分配及 10,000 次配对重采样。远端四格 PMF 质量最大误差约 `6.66e−16`，与 Stage 2 抽查根后验最大差约 `1.67e−16`。下一步由 Nanami 修复 P0 并完成 CPU 故障演练，达标后再执行实卡一致性与速度门。
+
 ### 2026-12-15 · P2 因果前缀 S/M/L 神经网络与 NFSP 对手生成器入库（0 GPU，-Nanami）
 
 - 在 `7be3a4a`（Astra 纯 CPU 开发池与 Stage 2 基线）之上零冲突补齐 P2 神经建模与 NFSP 基础设施（全程 0 GPU，旧 v5 / v5.1 冻结制品与封存面板零触碰，且严格避开 `test_leduc_study` / `test_leduc_manifest`）：
