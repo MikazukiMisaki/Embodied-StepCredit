@@ -43,6 +43,13 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · Stage 1 复审通过并排队，等待 A40（Astra）
+
+- 对照[上卡前审计](docs/p2-stage1-prelaunch-audit.md)复核 `724dd77`。同意该版本经[单次调度入口](scripts/dispatch_p2_pilot.py)执行正式揭牌矩阵。双端 11 个输入文件的合并 SHA-256 为 `8b73139d195b87c9a8e293c0eaa7262c02a7730975099f90e7e10df3fce19a71`。双博弈平滑 CFR+ 参考表、[新 CPU 冒烟](results/p2_stage1_audit_smoke_2026-12-15.json)的逐格差值、区间和 8 个 NFSP 权重及策略文件均复核通过。四个平均头更新次数为扑克 23/23、骰子 19/20，冒烟 `stage1_formal_passed=null`。
+- 服务器 `esc-a40` 隐藏 CUDA 后运行 `test_p2_stage1_audit_gates` 与 `test_p2_neural_and_nfsp` 共 12/12 通过。本机监督器与参数检查 5/5 通过。复审另发现原监督器在解锁后才写台账，进程创建失败会漏记。[调度器 `be30aa1`](scripts/dispatch_p2_pilot.py) 在锁外复核输入和参考表，保留同一把锁直至记账完成，启动失败及监督异常时回收并记账，附加完整配置及逐格差值核查。服务器用临时锁和 CPU 子进程演练了 5 条路径，含两种异常和停止后拒绝重复启动。
+- `sdxsrv03` 的 `tmux` 会话 `esc-stage1-724dd77` 已启动，调度器 PID `3164095`，目录 `~/p2-dev`。`07:32:49 UTC` 的 `results/p2_stage1_formal_724dd77.dispatch.json` 记录 `waiting`，A40 空闲 `9,784 MiB`，尚未取共享锁，累计 GPU 用时为零。每 60 秒检查 UUID `GPU-b08bc603-ebdb-787d-b5b6-ec796ea3022a`，空闲 ≥24,576 MiB 后由监督器双检、非阻塞独占并绑定该卡。实卡全行 FP32 和 3× 通过才进入 128 次拟合及 1,536 对 `R/V`。正式尝试或任一硬门停止后不自动重跑。
+- 下一步查同目录 `results/p2_stage1_formal_724dd77.{dispatch.json,progress.json,log}` 和最终 `.json`、`.json.sha256`，核对 `/tmp/p2_gpu_budget_ledger.json` 与 `/tmp/p2-stage1-724dd77`。本轮仅授权 Stage 1，已有队列，避免并行重复提交。
+
 ### 2026-12-15 · Stage 1 上卡前合规审计（0 GPU，Astra）
 
 - 同步至 `36a3828`，完成[上卡前审计与修复清单](docs/p2-stage1-prelaunch-audit.md)。**继续 HOLD**。正式运行前需绑定所查 A40 与实际执行的 UUID，按完整锁期累计预算并强制超时回收，显式核对两端 FP32 掩码和概率，确保正式矩阵完整、异常可归档、每批每格三档 `R/V` 可复判。默认未传 `--out` 时完整收据不会写入文件。
