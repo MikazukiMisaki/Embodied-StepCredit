@@ -3,20 +3,21 @@
 Implements:
 - Vectorized depth-leveled O(H) bottom-up and top-down DP over CompiledTree for exact
   Q_{ij}(I, a), exact terminal payoff PMFs pmf_{ij}(I, a), and exact closed-loop return V.
-- Exact Gauss-Legendre Binomial Flat MC tie integration for binary-payoff games (when N % k == 0)
-  plus fast exact-PMF Flat MC recommendation estimation with exact without-replacement remainder
-  allocation for arbitrary (N, k).
-- Stage 1 primary estimands (R_{ij}, D_{ij}, H, I, closed-loop Delta V) and 10,000-replicate
-  within-seed paired bootstrap (seed 31099) against ruling thresholds (0.005 poker / 0.002 dice).
+- Strict numerical checks on policies and PMFs before any clipping/normalization (no silent NaNs).
+- Exact Gauss-Legendre Binomial Flat MC tie integration using math.lgamma (handles arbitrary n).
+- Stage 1 primary estimands (R_{ij}, D_{ij}, H, I, closed-loop Delta V), exact unrounded
+  10,000-replicate within-seed paired bootstrap (seed 31099), and independent receipt
+  recomputation verifier.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import comb
+from math import lgamma
 from typing import Any
 
 import numpy as np
 
+from src.p2_opponents import check_policy
 from src.p2_stage1_engine import CELLS, CompiledTree
 
 STAGE1_BUDGETS = (64, 256, 1024)
@@ -67,7 +68,8 @@ def build_fast_tree_dp(ctree: CompiledTree) -> FastTreeDP:
                     depths[ch] = d_next
                     queue.append(ch)
 
-    assert int(depths.min()) >= 0, "Unreachable history found in CompiledTree"
+    if int(depths.min()) < 0:
+        raise ValueError("Unreachable history found in CompiledTree")
     max_depth = int(depths.max())
 
     term_mask = ctree.hist_is_terminal
@@ -110,6 +112,8 @@ def build_fast_tree_dp(ctree: CompiledTree) -> FastTreeDP:
 def fast_exact_ev0(dp: FastTreeDP, pol0: np.ndarray, pol1: np.ndarray) -> float:
     """Vectorized O(H) exact player-0 expected return."""
     ct = dp.ctree
+    check_policy(ct, pol0)
+    check_policy(ct, pol1)
     ev = np.zeros(len(ct.hist_is_terminal), dtype=np.float64)
     pols = (np.asarray(pol0, dtype=np.float64), np.asarray(pol1, dtype=np.float64))
 
@@ -136,7 +140,10 @@ def fast_exact_ev0(dp: FastTreeDP, pol0: np.ndarray, pol1: np.ndarray) -> float:
                 probs = pols[s][ii]
                 ev[d_hids] = np.sum(np.where(valid, probs * ev[ch_safe], 0.0), axis=1)
 
-    return float(ev[0])
+    val = float(ev[0])
+    if not np.isfinite(val):
+        raise ValueError(f"Non-finite fast_exact_ev0: {val}")
+    return val
 
 
 def fast_seat_averaged_return(dp: FastTreeDP, player_pol: np.ndarray, opp_pol: np.ndarray) -> float:
@@ -210,25 +217,40 @@ def _top_down_reach(dp: FastTreeDP, pol0: np.ndarray, pol1: np.ndarray) -> np.nd
     return reach
 
 
+def validate_legal_pmfs(ct: CompiledTree, pmfs: np.ndarray, label: str = "pmfs") -> None:
+    """Reject non-finite, negative, or unnormalized legal action PMFs before any sampling."""
+    if pmfs.shape[:2] != ct.legal_masks.shape:
+        raise ValueError(f"{label}: shape mismatch {pmfs.shape[:2]} != {ct.legal_masks.shape}")
+    legal_slice = pmfs[ct.legal_masks]
+    if not np.isfinite(legal_slice).all():
+        raise ValueError(f"{label}: non-finite PMF entries")
+    if float(np.min(legal_slice)) < -1e-12:
+        raise ValueError(f"{label}: negative PMF entry {float(np.min(legal_slice))}")
+    masses = legal_slice.sum(axis=-1)
+    max_mass_err = float(np.max(np.abs(masses - 1.0)))
+    if max_mass_err > 1e-9:
+        raise ValueError(f"{label}: legal PMF mass error {max_mass_err} > 1e-9")
+
+
 def compute_four_cell_pmfs_and_truth(
     dp: FastTreeDP,
     ref_pol: np.ndarray,
     true_opp: np.ndarray,
     fitted_opp: np.ndarray,
 ) -> dict[str, Any]:
-    """Compute exact Q_{00}, normalized seat reach weights w_s(I), and 4-cell player-payoff PMFs.
-
-    All player-payoff PMFs are aligned to dp.payoff_values (for seat 1, payoff_values is symmetric
-    around zero so reversing the payoff axis flips player-0 payoff to player-1 payoff).
-    """
+    """Compute exact Q_{00}, normalized seat reach weights w_s(I), and 4-cell player-payoff PMFs."""
     ct = dp.ctree
+    check_policy(ct, ref_pol, full_support=True)
+    check_policy(ct, true_opp, full_support=True)
+    check_policy(ct, fitted_opp, full_support=True)
+    if not np.allclose(dp.payoff_values, -dp.payoff_values[::-1], atol=1e-12):
+        raise ValueError("Payoff support must be symmetric around zero")
+
     num_i = len(ct.info_keys)
     num_a = ct.num_actions
     num_p = len(dp.payoff_values)
-    assert np.allclose(dp.payoff_values, -dp.payoff_values[::-1], atol=1e-12), "Payoff support must be symmetric"
-
     opps = (true_opp, fitted_opp)
-    # Precompute bottom-up PMFs & top-down reaches for both seats and j/i in {0, 1}
+
     pmf_by_sj: dict[tuple[int, int], np.ndarray] = {}
     reach_by_si: dict[tuple[int, int], np.ndarray] = {}
     for s in (0, 1):
@@ -253,10 +275,12 @@ def compute_four_cell_pmfs_and_truth(
             np.add.at(w_info, infos, r_vec)
             if cell == "00":
                 tot = float(w_info.sum())
-                seat_weights[s] = w_info / tot if tot > 0.0 else 0.0
+                if tot <= 0.0 or not np.isfinite(tot):
+                    raise ValueError(f"Invalid total seat {s} reach mass: {tot}")
+                seat_weights[s] = w_info / tot
 
             pmf_j = pmf_by_sj[(s, j_bit)]
-            ch_mat = ct.hist_action_to_child[hids]  # [D, A]
+            ch_mat = ct.hist_action_to_child[hids]
             for a in range(num_a):
                 ch_a = ch_mat[:, a]
                 valid = ch_a >= 0
@@ -266,10 +290,12 @@ def compute_four_cell_pmfs_and_truth(
                 weighted = r_vec[valid, None] * pmf_j[ch_a[valid]]
                 np.add.at(out_pmf[:, a, :], v_infos, weighted)
 
-            # Normalize by w_info on reached infosets
             reached = (dp.info_seat == s) & (w_info > 0.0)
+            if not np.all(reached[dp.info_seat == s]):
+                raise ValueError(f"Unreached infoset in cell {cell} seat {s} under full-support policies")
             out_pmf[reached] /= w_info[reached, None, None]
 
+        validate_legal_pmfs(ct, out_pmf, label=f"cell_{cell}_pmf")
         cell_pmfs[cell] = out_pmf
         if cell == "00":
             q00 = out_pmf @ dp.payoff_values
@@ -284,18 +310,22 @@ def compute_four_cell_pmfs_and_truth(
 def exact_binary_flat_mc_row(p_win: np.ndarray, n_per_action: int) -> np.ndarray:
     """Exact Flat MC recommendation probabilities for binary {-1, +1} payoffs with equal draws n.
 
-    Uses 7-point Gauss-Legendre quadrature on [0, 1], which is exact for polynomials of degree
-    up to 13 (covering k <= 14 actions).
+    Uses log-gamma binomial coefficients (safe for arbitrary n) and 7-point Gauss-Legendre
+    quadrature on [0, 1] (exact for polynomials of degree up to 13, covering k <= 14 actions).
     """
     k = len(p_win)
     n = int(n_per_action)
     s_vals = np.arange(n + 1, dtype=np.int64)
-    log_c = np.array([np.log(comb(n, int(s))) for s in s_vals], dtype=np.float64)
+    lg_n = lgamma(n + 1)
+    log_c = np.array([lg_n - lgamma(int(s) + 1) - lgamma(n - int(s) + 1) for s in s_vals], dtype=np.float64)
 
     pmfs = np.zeros((k, n + 1), dtype=np.float64)
     cdfs = np.zeros((k, n + 1), dtype=np.float64)
     for a in range(k):
-        p = float(np.clip(p_win[a], 0.0, 1.0))
+        p = float(p_win[a])
+        if not np.isfinite(p) or p < -1e-12 or p > 1.0 + 1e-12:
+            raise ValueError(f"Invalid win probability: {p}")
+        p = float(np.clip(p, 0.0, 1.0))
         if p == 0.0:
             pmfs[a, 0] = 1.0
         elif p == 1.0:
@@ -305,18 +335,16 @@ def exact_binary_flat_mc_row(p_win: np.ndarray, n_per_action: int) -> np.ndarray
             pmfs[a] = np.exp(log_p)
         cdfs[a, 1:] = np.cumsum(pmfs[a, :-1])
 
-    # Gauss-Legendre nodes/weights on [0, 1]
     gl_x, gl_w = np.polynomial.legendre.leggauss(7)
-    t_nodes = 0.5 * (gl_x + 1.0)  # [7]
-    w_nodes = 0.5 * gl_w          # [7]
+    t_nodes = 0.5 * (gl_x + 1.0)
+    w_nodes = 0.5 * gl_w
 
-    # G_b(s) + t * p_b(s) -> shape [k, n+1, 7]
     gtp = cdfs[:, :, None] + pmfs[:, :, None] * t_nodes[None, None, :]
     probs = np.zeros(k, dtype=np.float64)
     for a in range(k):
         others = np.delete(gtp, a, axis=0)
-        prod_other = np.prod(others, axis=0)  # [n+1, 7]
-        integral = prod_other @ w_nodes       # [n+1]
+        prod_other = np.prod(others, axis=0)
+        integral = prod_other @ w_nodes
         probs[a] = float(np.dot(pmfs[a], integral))
     return probs / probs.sum()
 
@@ -331,9 +359,11 @@ def flat_mc_policy_from_pmfs(
     """Vectorized Flat MC recommendation law from exact per-action terminal PMFs.
 
     Allocates total_budget evenly across k legal actions with remainder distributed uniformly
-    without replacement, breaking sample-mean ties uniformly at random.
+    without replacement, breaking sample-mean ties uniformly at random. Forced single-action
+    infosets (k=1) take 0 draws and select the unique legal action deterministically.
     """
     ct = dp.ctree
+    validate_legal_pmfs(ct, pmfs, label="flat_mc_input")
     num_i = len(ct.info_keys)
     num_a = ct.num_actions
     num_p = len(dp.payoff_values)
@@ -354,7 +384,6 @@ def flat_mc_policy_from_pmfs(
                 out[ii, a0] = 1.0
             continue
 
-        # Gather legal action indices [M, k] and PMFs [M, k, P]
         m_cnt = len(idxs)
         leg_acts = np.array([np.flatnonzero(ct.legal_masks[ii]) for ii in idxs], dtype=np.int32)
         sub_pmf = pmfs[idxs[:, None], leg_acts]  # [M, k, P]
@@ -362,7 +391,6 @@ def flat_mc_policy_from_pmfs(
         base_n = total_budget // k_int
         rem = total_budget % k_int
 
-        # Sample remainder masks [M, R, k] with exactly `rem` ones per (infoset, repeat)
         n_mat = np.full((m_cnt, repeats, k_int), base_n, dtype=np.int32)
         if rem > 0:
             keys = rng.random((m_cnt, repeats, k_int))
@@ -370,22 +398,23 @@ def flat_mc_policy_from_pmfs(
             np.put_along_axis(n_mat, top_rem, base_n + 1, axis=2)
 
         if is_binary:
-            p_win = np.clip(sub_pmf[:, :, 1], 0.0, 1.0)[:, None, :]  # [M, 1, k]
+            p_raw = sub_pmf[:, :, 1]
+            if not np.isfinite(p_raw).all() or np.any(p_raw < -1e-12) or np.any(p_raw > 1.0 + 1e-12):
+                raise ValueError("Invalid binary win probabilities in flat_mc_policy_from_pmfs")
+            p_win = np.clip(p_raw, 0.0, 1.0)[:, None, :]
             wins = rng.binomial(n_mat, np.broadcast_to(p_win, n_mat.shape))
             means = (2.0 * wins - n_mat) / n_mat.astype(np.float64)
         else:
-            # General discrete PMFs via cumulative distribution inverse transform or multinomial
-            # Vectorize across all M*R*k action draws grouped by draw count (at most 2 counts: base_n, base_n+1)
             means = np.zeros((m_cnt, repeats, k_int), dtype=np.float64)
             payoffs = dp.payoff_values
             for ii_loc in range(m_cnt):
                 for a_loc in range(k_int):
-                    p_vec = sub_pmf[ii_loc, a_loc]
-                    s_p = float(p_vec.sum())
-                    if s_p <= 0.0:
-                        continue
-                    p_vec = np.clip(p_vec / s_p, 0.0, 1.0)
-                    p_vec = p_vec / p_vec.sum()
+                    p_raw = sub_pmf[ii_loc, a_loc]
+                    s_p = float(p_raw.sum())
+                    if not np.isfinite(p_raw).all() or float(np.min(p_raw)) < -1e-12 or abs(s_p - 1.0) > 1e-9:
+                        raise ValueError(f"Invalid PMF at loc ({ii_loc},{a_loc}): min={np.min(p_raw)}, sum={s_p}")
+                    p_vec = np.clip(p_raw, 0.0, 1.0)
+                    p_vec = p_vec / float(p_vec.sum())
                     n_col = n_mat[ii_loc, :, a_loc]
                     if rem == 0:
                         counts = rng.multinomial(base_n, p_vec, size=repeats)
@@ -401,16 +430,16 @@ def flat_mc_policy_from_pmfs(
                             c_lo = rng.multinomial(base_n, p_vec, size=n_lo)
                             means[ii_loc, ~mask_hi, a_loc] = (c_lo @ payoffs) / float(base_n)
 
-        # Uniform tie-breaking among exact sample-mean maximizers
         max_val = np.max(means, axis=2, keepdims=True)
         is_max = np.abs(means - max_val) <= 1e-12
         tie_noise = rng.random(means.shape)
-        chosen_loc = np.argmax(np.where(is_max, tie_noise + 1.0, -1.0), axis=2)  # [M, R]
+        chosen_loc = np.argmax(np.where(is_max, tie_noise + 1.0, -1.0), axis=2)
 
         for a_loc in range(k_int):
             freq = np.mean(chosen_loc == a_loc, axis=1)
             out[idxs, leg_acts[:, a_loc]] = freq
 
+    check_policy(ct, out, full_support=False)
     return out
 
 
@@ -422,13 +451,17 @@ def compute_reference_simple_regret(
 ) -> float:
     """Equal-seat reference simple regret R(N) = 0.5 * sum_s sum_I w_s(I) (max_a Q00 - sum_a P Q00)."""
     ct = dp.ctree
+    check_policy(ct, rec_pol, full_support=False)
     q_masked = np.where(ct.legal_masks, q00, -np.inf)
     q_star = np.max(q_masked, axis=1)
     q_play = np.sum(np.where(ct.legal_masks, rec_pol * q00, 0.0), axis=1)
     local_regret = np.maximum(0.0, q_star - q_play)
     r0 = float(np.dot(seat_weights[0], local_regret))
     r1 = float(np.dot(seat_weights[1], local_regret))
-    return 0.5 * (r0 + r1)
+    val = 0.5 * (r0 + r1)
+    if not np.isfinite(val):
+        raise ValueError(f"Non-finite simple regret: {val}")
+    return val
 
 
 def evaluate_four_cells_batch(
@@ -446,49 +479,61 @@ def evaluate_four_cells_batch(
     seat_weights = bundle["seat_weights"]
     cell_pmfs = bundle["cell_pmfs"]
 
+    legal_counts = dp.ctree.legal_masks.sum(axis=1)
+    forced_infosets = int(np.sum(legal_counts == 1))
+    non_forced_infosets = int(np.sum(legal_counts > 1))
+
     lo_b, hi_b = budgets[0], budgets[-1]
     regrets: dict[str, dict[str, float]] = {c: {} for c in CELLS}
     values: dict[str, dict[str, float]] = {c: {} for c in CELLS}
+    eval_substreams: dict[str, dict[str, int]] = {c: {} for c in CELLS}
 
     for ci, cell in enumerate(CELLS):
         for bi, b in enumerate(budgets):
             seed_cb = int(mc_seed) + ci * 1009 + bi * 37
+            eval_substreams[cell][str(b)] = seed_cb
             rec_pol = flat_mc_policy_from_pmfs(dp, cell_pmfs[cell], b, seed=seed_cb, repeats=mc_repeats)
-            regrets[cell][str(b)] = compute_reference_simple_regret(dp, q00, seat_weights, rec_pol)
-            values[cell][str(b)] = fast_seat_averaged_return(dp, rec_pol, true_opp)
+            regrets[cell][str(b)] = float(compute_reference_simple_regret(dp, q00, seat_weights, rec_pol))
+            values[cell][str(b)] = float(fast_seat_averaged_return(dp, rec_pol, true_opp))
 
-    D = {c: regrets[c][str(hi_b)] - regrets[c][str(lo_b)] for c in CELLS}
-    dV = {c: values[c][str(hi_b)] - values[c][str(lo_b)] for c in CELLS}
-    H = D["11"] - D["00"]
-    I_inter = D["11"] - D["10"] - D["01"] + D["00"]
+    D = {c: float(regrets[c][str(hi_b)] - regrets[c][str(lo_b)]) for c in CELLS}
+    dV = {c: float(values[c][str(hi_b)] - values[c][str(lo_b)]) for c in CELLS}
+    H = float(D["11"] - D["00"])
+    I_inter = float(D["11"] - D["10"] - D["01"] + D["00"])
 
     return {
         "budgets": list(budgets),
+        "mc_repeats": int(mc_repeats),
+        "forced_action_infosets_zero_draws": forced_infosets,
+        "non_forced_infosets": non_forced_infosets,
+        "eval_substreams": eval_substreams,
         "R": regrets,
         "V": values,
         "D": D,
         "dV": dV,
-        "H": float(H),
-        "I": float(I_inter),
+        "H": H,
+        "I": I_inter,
     }
 
 
 def paired_seed_bootstrap_gate(
-    per_seed_records: dict[str, list[dict[str, float]]],
+    per_seed_records: dict[str, list[dict[str, Any]]],
     delta_threshold: float,
     replicates: int = 10000,
     bootstrap_seed: int = 31099,
 ) -> dict[str, Any]:
-    """Within-seed paired bootstrap across seeds with equal seed weighting (seed 31099).
-
-    per_seed_records maps seed_id -> list of batch dicts containing keys 'H', 'I', 'dV11'.
-    """
+    """Within-seed paired bootstrap across seeds with equal seed weighting (unrounded floats)."""
     seed_keys = sorted(per_seed_records.keys())
     num_seeds = len(seed_keys)
-    assert num_seeds >= 1
-    h_arrs = [np.array([r["H"] for r in per_seed_records[k]], dtype=np.float64) for k in seed_keys]
-    i_arrs = [np.array([r["I"] for r in per_seed_records[k]], dtype=np.float64) for k in seed_keys]
-    dv_arrs = [np.array([r["dV11"] for r in per_seed_records[k]], dtype=np.float64) for k in seed_keys]
+    if num_seeds < 1:
+        raise ValueError("At least one seed is required for bootstrap gate")
+    h_arrs = [np.array([float(r["H"]) for r in per_seed_records[k]], dtype=np.float64) for k in seed_keys]
+    i_arrs = [np.array([float(r["I"]) for r in per_seed_records[k]], dtype=np.float64) for k in seed_keys]
+    dv_arrs = [np.array([float(r["dV11"]) for r in per_seed_records[k]], dtype=np.float64) for k in seed_keys]
+
+    for arr in (*h_arrs, *i_arrs, *dv_arrs):
+        if arr.size == 0 or not np.isfinite(arr).all():
+            raise ValueError("Non-finite or empty batch values in paired_seed_bootstrap_gate")
 
     h_mean = float(np.mean([a.mean() for a in h_arrs]))
     i_mean = float(np.mean([a.mean() for a in i_arrs]))
@@ -517,8 +562,67 @@ def paired_seed_bootstrap_gate(
         "replicates": int(replicates),
         "bootstrap_seed": int(bootstrap_seed),
         "delta_threshold": float(delta_threshold),
-        "H": {"mean": round(h_mean, 8), "ci95": [round(x, 8) for x in h_ci], "passes": bool(pass_h)},
-        "I": {"mean": round(i_mean, 8), "ci95": [round(x, 8) for x in i_ci], "passes": bool(pass_i)},
-        "dV11": {"mean": round(dv_mean, 8), "ci95": [round(x, 8) for x in dv_ci]},
+        "H": {"mean": h_mean, "ci95": h_ci, "passes": bool(pass_h)},
+        "I": {"mean": i_mean, "ci95": i_ci, "passes": bool(pass_i)},
+        "dV11": {"mean": dv_mean, "ci95": dv_ci},
         "passes_effect_gate": bool(pass_h or pass_i),
     }
+
+
+def verify_stage1_receipt_math(receipt: dict[str, Any]) -> None:
+    """Recompute every batch's D, dV, H, I and each config's bootstrap gate from raw R/V."""
+    cfg = receipt["config"]
+    budgets = [str(b) for b in cfg["budgets"]]
+    lo_b, hi_b = budgets[0], budgets[-1]
+    expected_seeds = [str(s) for s in cfg["pilot_seeds"]]
+    expected_batches = int(cfg["batches_per_seed"])
+
+    for cfg_key, entry in receipt["results"].items():
+        gk = entry["game"]
+        per_seed = entry["per_seed"]
+        if sorted(per_seed.keys()) != sorted(expected_seeds):
+            raise ValueError(f"{cfg_key}: seed mismatch {sorted(per_seed.keys())} != {sorted(expected_seeds)}")
+        recomputed_per_seed: dict[str, list[dict[str, Any]]] = {}
+        for sd in expected_seeds:
+            batches = per_seed[sd]
+            if len(batches) != expected_batches:
+                raise ValueError(f"{cfg_key} seed {sd}: expected {expected_batches} batches, got {len(batches)}")
+            reps = [int(b["rep"]) for b in batches]
+            if reps != list(range(expected_batches)):
+                raise ValueError(f"{cfg_key} seed {sd}: duplicate or missing batch indices {reps}")
+            re_list = []
+            for b in batches:
+                R = b["R"]
+                V = b["V"]
+                for cell in CELLS:
+                    if set(R[cell].keys()) != set(budgets) or set(V[cell].keys()) != set(budgets):
+                        raise ValueError(f"{cfg_key} seed {sd} rep {b['rep']} cell {cell}: missing budget keys")
+                    for bk in budgets:
+                        if not (np.isfinite(R[cell][bk]) and np.isfinite(V[cell][bk])):
+                            raise ValueError(f"{cfg_key} seed {sd} rep {b['rep']}: non-finite R/V")
+                D = {c: float(R[c][hi_b] - R[c][lo_b]) for c in CELLS}
+                dV = {c: float(V[c][hi_b] - V[c][lo_b]) for c in CELLS}
+                H = float(D["11"] - D["00"])
+                I_val = float(D["11"] - D["10"] - D["01"] + D["00"])
+                if abs(H - float(b["H"])) > 1e-12 or abs(I_val - float(b["I"])) > 1e-12:
+                    raise ValueError(f"{cfg_key} seed {sd} rep {b['rep']}: H/I recomputation mismatch")
+                if abs(dV["11"] - float(b["dV11"])) > 1e-12:
+                    raise ValueError(f"{cfg_key} seed {sd} rep {b['rep']}: dV11 recomputation mismatch")
+                re_list.append({"H": H, "I": I_val, "dV11": dV["11"]})
+            recomputed_per_seed[sd] = re_list
+
+        re_gate = paired_seed_bootstrap_gate(
+            per_seed_records=recomputed_per_seed,
+            delta_threshold=STAGE1_EFFECT_DELTAS[gk],
+            replicates=int(cfg["bootstrap_reps"]),
+            bootstrap_seed=int(cfg["bootstrap_seed"]),
+        )
+        stored = entry["gate"]
+        for metric in ("H", "I", "dV11"):
+            if abs(re_gate[metric]["mean"] - stored[metric]["mean"]) > 1e-12:
+                raise ValueError(f"{cfg_key} {metric} mean mismatch")
+            for idx in (0, 1):
+                if abs(re_gate[metric]["ci95"][idx] - stored[metric]["ci95"][idx]) > 1e-12:
+                    raise ValueError(f"{cfg_key} {metric} ci95[{idx}] mismatch")
+        if re_gate["passes_effect_gate"] != stored["passes_effect_gate"]:
+            raise ValueError(f"{cfg_key}: passes_effect_gate mismatch")

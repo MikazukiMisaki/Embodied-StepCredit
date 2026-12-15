@@ -1,0 +1,2455 @@
+{
+  "config": {
+    "batches_per_seed": 2,
+    "bench_batch_size": 1024,
+    "bootstrap_reps": 500,
+    "bootstrap_seed": 31099,
+    "budgets": [
+      64,
+      256,
+      1024
+    ],
+    "capacities": [
+      "S",
+      "M"
+    ],
+    "epochs": 4,
+    "games": [
+      "univ_6r2s",
+      "liars_dice_1x6"
+    ],
+    "lr": 0.001,
+    "masked": false,
+    "mc_repeats": 32,
+    "nfsp_episodes": 1024,
+    "opp_mode": "nfsp",
+    "pilot_seeds": [
+      31001,
+      31002
+    ],
+    "train_batch_size": 64,
+    "train_hands": 64,
+    "val_hands": 64,
+    "visibility_role": "primary_revealed"
+  },
+  "device_reconciliation": {
+    "cuda_initialized": false,
+    "cuda_visible_devices": "",
+    "expected_gpu_uuid": null
+  },
+  "effect_gate_passed": true,
+  "effect_gate_status": "smoke_only",
+  "env": {
+    "cpu_count": 64,
+    "hostname": "acc28b43e0d2",
+    "numpy": "1.26.4",
+    "open_spiel": "1.6.11",
+    "python": "3.10.12",
+    "torch": "2.6.0",
+    "torch_num_threads": 32
+  },
+  "formal_gate_eligible": false,
+  "generated_utc": "2026-12-15T07:11:22Z",
+  "git_head": null,
+  "gpu_gate": null,
+  "gpu_used": false,
+  "hold_or_failure_reason": null,
+  "mode": "cpu_smoke",
+  "opponents": {
+    "liars_dice_1x6": {
+      "31001": {
+        "artifacts": {
+          "policy_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_liars_dice_1x6_31001_policy.npy",
+          "policy_file_sha256": "d30baa350b9ddf46b41902bc869e3dfa09575df28d8e027887f897fc89b006e2",
+          "weights_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_liars_dice_1x6_31001_avg_state.pt",
+          "weights_file_sha256": "8b959b79db0f1f7f208ef5c0676eb770c8ca6ecbef1c7e5cdd137e289b9238c7"
+        },
+        "avg_state_sha256": "8f344752810c5189b6a62345126eff1e4785e0d874c5c50263dde6255f76c990",
+        "br_seat_episodes": 207,
+        "device": "cpu",
+        "game": "liars_dice_1x6",
+        "kind": "nfsp",
+        "last_rl_loss": 0.3337245583534241,
+        "last_sl_loss": 1.1688427925109863,
+        "layout_sha256": "985334d003db21e17014df18c7d351ce09ae47f39c986813fd4231c32ee89f18",
+        "max_illegal_prob": 0.0,
+        "min_legal_prob": 0.03187424760775821,
+        "numpy_seed": 11595164348672767151,
+        "opponent_id": 31001,
+        "policy_sha256": "5b51b6c90f990bf995d8c723278911df6ba3dbcac433abe06d505cf59cb6e4e5",
+        "recipe": {
+          "arch": "2x128_relu_mlp_q_and_avg",
+          "batch_size": 128,
+          "eps_end": 0.02,
+          "eps_start": 0.12,
+          "eta": 0.1,
+          "lr_rl": 0.001,
+          "lr_sl": 0.001,
+          "num_episodes": 1024,
+          "rl_capacity": 32768,
+          "sl_capacity": 65536,
+          "smooth": 0.05,
+          "target_sync_every": 256,
+          "update_every": 32
+        },
+        "rl_buffer_size": 3185,
+        "rl_updates": 31,
+        "sl_reservoir_seen": 297,
+        "sl_reservoir_size": 297,
+        "sl_updates": 19,
+        "split": "dev",
+        "torch_seed": 1421774278,
+        "train_seed": 11595164348672767151,
+        "wall_seconds": 0.8265
+      },
+      "31002": {
+        "artifacts": {
+          "policy_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_liars_dice_1x6_31002_policy.npy",
+          "policy_file_sha256": "94e82ce70d6706a02ccf7b61445c9fab67b3c542557ad52c16031daf3e7c08e2",
+          "weights_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_liars_dice_1x6_31002_avg_state.pt",
+          "weights_file_sha256": "03f04d1e1ba09a7fa40a864c3e007aca2963bb96950278bde315a1d385b84a82"
+        },
+        "avg_state_sha256": "30be526ac27b4237d04cb86b2a27668ca16774242c6f85a51f80b9f1c6ff2c1c",
+        "br_seat_episodes": 214,
+        "device": "cpu",
+        "game": "liars_dice_1x6",
+        "kind": "nfsp",
+        "last_rl_loss": 0.26760804653167725,
+        "last_sl_loss": 1.2447216510772705,
+        "layout_sha256": "985334d003db21e17014df18c7d351ce09ae47f39c986813fd4231c32ee89f18",
+        "max_illegal_prob": 0.0,
+        "min_legal_prob": 0.04099190583837172,
+        "numpy_seed": 6758997826564270747,
+        "opponent_id": 31002,
+        "policy_sha256": "1c8e117aaaeaf6d5ce87769712d39bcfde1bfc1d727a9c913892b35e59477f5d",
+        "recipe": {
+          "arch": "2x128_relu_mlp_q_and_avg",
+          "batch_size": 128,
+          "eps_end": 0.02,
+          "eps_start": 0.12,
+          "eta": 0.1,
+          "lr_rl": 0.001,
+          "lr_sl": 0.001,
+          "num_episodes": 1024,
+          "rl_capacity": 32768,
+          "sl_capacity": 65536,
+          "smooth": 0.05,
+          "target_sync_every": 256,
+          "update_every": 32
+        },
+        "rl_buffer_size": 3203,
+        "rl_updates": 31,
+        "sl_reservoir_seen": 309,
+        "sl_reservoir_size": 309,
+        "sl_updates": 20,
+        "split": "dev",
+        "torch_seed": 630832137,
+        "train_seed": 6758997826564270747,
+        "wall_seconds": 0.8953
+      }
+    },
+    "univ_6r2s": {
+      "31001": {
+        "artifacts": {
+          "policy_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_univ_6r2s_31001_policy.npy",
+          "policy_file_sha256": "a7cb13b031574cac30b9342352b60e5d4cbdf65211c370ae0e6eff02d06941f9",
+          "weights_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_univ_6r2s_31001_avg_state.pt",
+          "weights_file_sha256": "84f44fb26aa187f4cb95da66a89a08cdff74a5156d6f094a6a71203ce67e4b7d"
+        },
+        "avg_state_sha256": "1f86f729e391af179a3f97a554c6394cfa6ead3b7f342fa2195ea2285e7b6a7b",
+        "br_seat_episodes": 204,
+        "device": "cpu",
+        "game": "univ_6r2s",
+        "kind": "nfsp",
+        "last_rl_loss": 0.032764874398708344,
+        "last_sl_loss": 0.7838115096092224,
+        "layout_sha256": "28daaaffcab82dbfdde5572ba100db6466b5eb87911479dfd990798cc8589141",
+        "max_illegal_prob": 0.0,
+        "min_legal_prob": 0.10970333413173751,
+        "numpy_seed": 4293549327656689048,
+        "opponent_id": 31001,
+        "policy_sha256": "c7dc80449ff41b1c4ca9675bb28e1dfda4d480c7a0afb88f2d971d535d24300e",
+        "recipe": {
+          "arch": "2x128_relu_mlp_q_and_avg",
+          "batch_size": 128,
+          "eps_end": 0.02,
+          "eps_start": 0.12,
+          "eta": 0.1,
+          "lr_rl": 0.001,
+          "lr_sl": 0.001,
+          "num_episodes": 1024,
+          "rl_capacity": 32768,
+          "sl_capacity": 65536,
+          "smooth": 0.05,
+          "target_sync_every": 256,
+          "update_every": 32
+        },
+        "rl_buffer_size": 4383,
+        "rl_updates": 32,
+        "sl_reservoir_seen": 481,
+        "sl_reservoir_size": 481,
+        "sl_updates": 23,
+        "split": "dev",
+        "torch_seed": 2076417619,
+        "train_seed": 4293549327656689048,
+        "wall_seconds": 1.2257
+      },
+      "31002": {
+        "artifacts": {
+          "policy_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_univ_6r2s_31002_policy.npy",
+          "policy_file_sha256": "22450eec629cee58252ffb47eddafb6d554cfc420d6839eef2e26c728a88dae9",
+          "weights_file": "/tmp/p2-stage1-smoke-artifacts/nfsp_univ_6r2s_31002_avg_state.pt",
+          "weights_file_sha256": "7b429cabb9de148db36cf068d4d138f08ad300a19a9d1af7194daff6ad231f2d"
+        },
+        "avg_state_sha256": "0a334c3fd2b9fd66ef53f0440f757d2ed7f453e8652145ac9e170699b8ef42c3",
+        "br_seat_episodes": 178,
+        "device": "cpu",
+        "game": "univ_6r2s",
+        "kind": "nfsp",
+        "last_rl_loss": 0.0613258071243763,
+        "last_sl_loss": 0.5223363041877747,
+        "layout_sha256": "28daaaffcab82dbfdde5572ba100db6466b5eb87911479dfd990798cc8589141",
+        "max_illegal_prob": 0.0,
+        "min_legal_prob": 0.05062180366598741,
+        "numpy_seed": 18044253119286535853,
+        "opponent_id": 31002,
+        "policy_sha256": "6cff1b73f0faa1e5094402f9544da5aa008a4ae10b1772e8c93e657994b5d5e3",
+        "recipe": {
+          "arch": "2x128_relu_mlp_q_and_avg",
+          "batch_size": 128,
+          "eps_end": 0.02,
+          "eps_start": 0.12,
+          "eta": 0.1,
+          "lr_rl": 0.001,
+          "lr_sl": 0.001,
+          "num_episodes": 1024,
+          "rl_capacity": 32768,
+          "sl_capacity": 65536,
+          "smooth": 0.05,
+          "target_sync_every": 256,
+          "update_every": 32
+        },
+        "rl_buffer_size": 4429,
+        "rl_updates": 32,
+        "sl_reservoir_seen": 432,
+        "sl_reservoir_size": 432,
+        "sl_updates": 23,
+        "split": "dev",
+        "torch_seed": 2032338920,
+        "train_seed": 18044253119286535853,
+        "wall_seconds": 0.3876
+      }
+    }
+  },
+  "peak_vram_bytes": 0,
+  "pending_items": [],
+  "reference_policies": {
+    "liars_dice_1x6": {
+      "cache_file": "p2_dev_cpu_liars_dice_1x6.npz",
+      "cache_sha256": "d3c2083bdbaada5410d3a4718928c2cab6d1394024dab2068acf5599b7dad26c",
+      "cpu_pool_receipt_sha256": "963a411a63494fd552f846c08f3b8b3f4a9608c68a96fe209176c1a1960ccba0",
+      "game": "liars_dice_1x6",
+      "layout_sha256": "985334d003db21e17014df18c7d351ce09ae47f39c986813fd4231c32ee89f18",
+      "raw_avg_cfr_plus_sha256": "16e4fd07dc07be6d1241f6b0027dc3a72efe8d1ed0cb5469e88f69be624ffcf6",
+      "ref_pol_sha256": "0f089a134cb3ca23a7bce9b556333c19066ffc5c82b7218476adb0372ddd452a",
+      "smoothing": 0.05
+    },
+    "univ_6r2s": {
+      "cache_file": "p2_dev_cpu_univ_6r2s.npz",
+      "cache_sha256": "c9719452d96aa71cd19faa542874f2c2f3812989f9dc26378d0a0787e5af2a8a",
+      "cpu_pool_receipt_sha256": "963a411a63494fd552f846c08f3b8b3f4a9608c68a96fe209176c1a1960ccba0",
+      "game": "univ_6r2s",
+      "layout_sha256": "28daaaffcab82dbfdde5572ba100db6466b5eb87911479dfd990798cc8589141",
+      "raw_avg_cfr_plus_sha256": "60f7e782044e74b9419c415081161c378c231db90751b2e317bba8781b162e4a",
+      "ref_pol_sha256": "b23bb53a3259fc3a6495909385194eb08b18e748fec1faf4d0d090641f9a8b6f",
+      "smoothing": 0.05
+    }
+  },
+  "results": {
+    "liars_dice_1x6:M": {
+      "capacity": "M",
+      "game": "liars_dice_1x6",
+      "gate": {
+        "H": {
+          "ci95": [
+            -0.04520120350106824,
+            -0.03458613490377929
+          ],
+          "mean": -0.039893669202423765,
+          "passes": false
+        },
+        "I": {
+          "ci95": [
+            -0.005398173685390487,
+            -5.8349871702632894e-05
+          ],
+          "mean": -0.0027282617785465597,
+          "passes": true
+        },
+        "bootstrap_seed": 31099,
+        "dV11": {
+          "ci95": [
+            0.17370236658638796,
+            0.20557877945789088
+          ],
+          "mean": 0.18964057302213944
+        },
+        "delta_threshold": 0.002,
+        "passes_effect_gate": true,
+        "replicates": 500
+      },
+      "per_seed": {
+        "31001": [
+          {
+            "D": {
+              "00": -0.1051075968607227,
+              "01": -0.15694607847686792,
+              "10": -0.10562973167574212,
+              "11": -0.15864647223435732
+            },
+            "H": -0.05353887537363462,
+            "I": -0.0011782589424699785,
+            "R": {
+              "00": {
+                "1024": 0.005858968208768358,
+                "256": 0.034187231525968774,
+                "64": 0.11096656506949105
+              },
+              "01": {
+                "1024": 0.12466847889347055,
+                "256": 0.19073337604268828,
+                "64": 0.28161455737033847
+              },
+              "10": {
+                "1024": 0.006866386899460683,
+                "256": 0.03357939923857963,
+                "64": 0.11249611857520281
+              },
+              "11": {
+                "1024": 0.13932889348689356,
+                "256": 0.20961717901049426,
+                "64": 0.2979753657212509
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.6859703066518894,
+                "256": 0.6437472452018175,
+                "64": 0.527661183798396
+              },
+              "01": {
+                "1024": 0.5099433125498389,
+                "256": 0.4199057932119033,
+                "64": 0.2992744108422621
+              },
+              "10": {
+                "1024": 0.6844246004011878,
+                "256": 0.6471088149699447,
+                "64": 0.527926960247873
+              },
+              "11": {
+                "1024": 0.48618549629880237,
+                "256": 0.3919376135973961,
+                "64": 0.278207479166138
+              }
+            },
+            "dV": {
+              "00": 0.1583091228534934,
+              "01": 0.21066890170757685,
+              "10": 0.1564976401533148,
+              "11": 0.20797801713266434
+            },
+            "dV11": 0.20797801713266434,
+            "eval_accounting": {
+              "batch_wall_seconds": 5.220379684120417,
+              "fit_wall_seconds": 0.5423959698528051,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 4.677928727120161,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "ec77b78703a6ea4d03dfa1de6e8e96f19d748b9e13436ecf07fb4f3c8a0cdbfe",
+            "history_sha256": "b78f3cf47e078bd85d864304ddee4d145854924b3937e2be71ad79a9b39e31e7",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 8861300319604368675,
+              "eval_substreams": {
+                "00": {
+                  "1024": 8861300319604368749,
+                  "256": 8861300319604368712,
+                  "64": 8861300319604368675
+                },
+                "01": {
+                  "1024": 8861300319604370767,
+                  "256": 8861300319604370730,
+                  "64": 8861300319604370693
+                },
+                "10": {
+                  "1024": 8861300319604369758,
+                  "256": 8861300319604369721,
+                  "64": 8861300319604369684
+                },
+                "11": {
+                  "1024": 8861300319604371776,
+                  "256": 8861300319604371739,
+                  "64": 8861300319604371702
+                }
+              },
+              "train_hands_seed": 13397557151614739006,
+              "train_model_seed": 16521632351386222776,
+              "val_hands_seed": 13557165617600515055
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.9923956394195557,
+              "fitted_policy_sha256": "ec77b78703a6ea4d03dfa1de6e8e96f19d748b9e13436ecf07fb4f3c8a0cdbfe",
+              "initial_train_nll": 3.222912073135376,
+              "lr": 0.001,
+              "model_state_sha256": "d53ec692841c240ada049458c72df5d17b4103301baf1fb188745bc335f7622d",
+              "num_params": 78582,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 3.0831079483032227,
+              "val_nll_raw": 3.0831079483032227,
+              "val_nll_smoothed": 3.0830318907846572
+            },
+            "val_history_sha256": "41d5941942a31be88b6397586671a662a7a830b75f594813b4b1c1f2d0cdb506"
+          },
+          {
+            "D": {
+              "00": -0.1101816696709543,
+              "01": -0.16810844439797168,
+              "10": -0.11453204959620429,
+              "11": -0.17708822257331874
+            },
+            "H": -0.06690655290236444,
+            "I": -0.004629398250097075,
+            "R": {
+              "00": {
+                "1024": 0.006528079887195508,
+                "256": 0.0368677497423705,
+                "64": 0.1167097495581498
+              },
+              "01": {
+                "1024": 0.09760052070296316,
+                "256": 0.16771038249206977,
+                "64": 0.26570896510093484
+              },
+              "10": {
+                "1024": 0.006720288496008442,
+                "256": 0.0349648079343976,
+                "64": 0.12125233809221274
+              },
+              "11": {
+                "1024": 0.10729448822069682,
+                "256": 0.17278084619707107,
+                "64": 0.28438271079401556
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.6841659819447191,
+                "256": 0.6422398823530382,
+                "64": 0.521935680451939
+              },
+              "01": {
+                "1024": 0.5492992356025095,
+                "256": 0.44870572959711896,
+                "64": 0.31641425571947324
+              },
+              "10": {
+                "1024": 0.6848683805350625,
+                "256": 0.6441926776010043,
+                "64": 0.5144758561007012
+              },
+              "11": {
+                "1024": 0.5382000879391743,
+                "256": 0.4450760780978864,
+                "64": 0.2946799431720303
+              }
+            },
+            "dV": {
+              "00": 0.16223030149278006,
+              "01": 0.23288497988303625,
+              "10": 0.17039252443436126,
+              "11": 0.243520144767144
+            },
+            "dV11": 0.243520144767144,
+            "eval_accounting": {
+              "batch_wall_seconds": 5.241772100329399,
+              "fit_wall_seconds": 0.582206554710865,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 4.659503318369389,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "d7aca882640f39d398a1a72a856c75dc2979f0c2bf20983e5351aed1bf4c6edb",
+            "history_sha256": "2eb1970388f4ce3460f5ecc483ad5518f0122a1f72ea0d2c28df2285bf6b3275",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 17532020686949413968,
+              "eval_substreams": {
+                "00": {
+                  "1024": 17532020686949414042,
+                  "256": 17532020686949414005,
+                  "64": 17532020686949413968
+                },
+                "01": {
+                  "1024": 17532020686949416060,
+                  "256": 17532020686949416023,
+                  "64": 17532020686949415986
+                },
+                "10": {
+                  "1024": 17532020686949415051,
+                  "256": 17532020686949415014,
+                  "64": 17532020686949414977
+                },
+                "11": {
+                  "1024": 17532020686949417069,
+                  "256": 17532020686949417032,
+                  "64": 17532020686949416995
+                }
+              },
+              "train_hands_seed": 12706053611346470747,
+              "train_model_seed": 14897828353318265141,
+              "val_hands_seed": 13557165617600515055
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.6378228664398193,
+              "fitted_policy_sha256": "d7aca882640f39d398a1a72a856c75dc2979f0c2bf20983e5351aed1bf4c6edb",
+              "initial_train_nll": 2.7833197116851807,
+              "lr": 0.001,
+              "model_state_sha256": "31518c4f33d91930c4836b6f742db5d30cc1957bff1614eeb81f85596b60ae21",
+              "num_params": 78582,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 2.998969316482544,
+              "val_nll_raw": 2.998969316482544,
+              "val_nll_smoothed": 3.0023073965551967
+            },
+            "val_history_sha256": "41d5941942a31be88b6397586671a662a7a830b75f594813b4b1c1f2d0cdb506"
+          }
+        ],
+        "31002": [
+          {
+            "D": {
+              "00": -0.08604878881644389,
+              "01": -0.0994889009279484,
+              "10": -0.08207512201817943,
+              "11": -0.10168218325036785
+            },
+            "H": -0.01563339443392396,
+            "I": -0.006166949120683898,
+            "R": {
+              "00": {
+                "1024": 0.007517382752508658,
+                "256": 0.03824850942518179,
+                "64": 0.09356617156895254
+              },
+              "01": {
+                "1024": 0.08144108993844881,
+                "256": 0.11907952542060028,
+                "64": 0.18092999086639722
+              },
+              "10": {
+                "1024": 0.01039042352679123,
+                "256": 0.03696737028485047,
+                "64": 0.09246554554497066
+              },
+              "11": {
+                "1024": 0.07927383527078266,
+                "256": 0.11401140333366298,
+                "64": 0.1809560185211505
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.7098019344731024,
+                "256": 0.6590148837613916,
+                "64": 0.5762704804445395
+              },
+              "01": {
+                "1024": 0.59040986782621,
+                "256": 0.5395397188956028,
+                "64": 0.4466795481123661
+              },
+              "10": {
+                "1024": 0.704130214676321,
+                "256": 0.6584849337742231,
+                "64": 0.5730897057151876
+              },
+              "11": {
+                "1024": 0.5940387620072134,
+                "256": 0.5450640761327299,
+                "64": 0.4546120459671018
+              }
+            },
+            "dV": {
+              "00": 0.1335314540285628,
+              "01": 0.14373031971384387,
+              "10": 0.1310405089611334,
+              "11": 0.1394267160401116
+            },
+            "dV11": 0.1394267160401116,
+            "eval_accounting": {
+              "batch_wall_seconds": 6.026377899572253,
+              "fit_wall_seconds": 0.6836255043745041,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 5.342657262459397,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "8a70d9f864c1f66813125f20fb07a8af4f3d6b457b166e24d8d27b03c54c64bf",
+            "history_sha256": "682a07def78b2eb8db52e9a5a007bbcf7f6bdde99a7d0746468874bd7d94a46b",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 10725243940162746283,
+              "eval_substreams": {
+                "00": {
+                  "1024": 10725243940162746357,
+                  "256": 10725243940162746320,
+                  "64": 10725243940162746283
+                },
+                "01": {
+                  "1024": 10725243940162748375,
+                  "256": 10725243940162748338,
+                  "64": 10725243940162748301
+                },
+                "10": {
+                  "1024": 10725243940162747366,
+                  "256": 10725243940162747329,
+                  "64": 10725243940162747292
+                },
+                "11": {
+                  "1024": 10725243940162749384,
+                  "256": 10725243940162749347,
+                  "64": 10725243940162749310
+                }
+              },
+              "train_hands_seed": 13460187638071156861,
+              "train_model_seed": 185827342704516204,
+              "val_hands_seed": 13429262709703329059
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.706268310546875,
+              "fitted_policy_sha256": "8a70d9f864c1f66813125f20fb07a8af4f3d6b457b166e24d8d27b03c54c64bf",
+              "initial_train_nll": 2.850006580352783,
+              "lr": 0.001,
+              "model_state_sha256": "87a99c07b0790b136d2fea7d0a7e2e4d0373d17404e21a5c38ec77c9b92d5c27",
+              "num_params": 78582,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 2.735520839691162,
+              "val_nll_raw": 2.735520839691162,
+              "val_nll_smoothed": 2.7344439467582644
+            },
+            "val_history_sha256": "10b53e9c781f1fe70ce169bd0e0db1aefcb44dbcaff381b4cb5eab7d0c94f16c"
+          },
+          {
+            "D": {
+              "00": -0.09623919308803727,
+              "01": -0.13020687919113277,
+              "10": -0.08682892028377852,
+              "11": -0.11973504718780931
+            },
+            "H": -0.023495854099772034,
+            "I": 0.0010615591990647127,
+            "R": {
+              "00": {
+                "1024": 0.008457417078328556,
+                "256": 0.04463664476382431,
+                "64": 0.10469661016636583
+              },
+              "01": {
+                "1024": 0.05547517651121005,
+                "256": 0.10913318952877085,
+                "64": 0.1856820557023428
+              },
+              "10": {
+                "1024": 0.008300334754243263,
+                "256": 0.038553510126933976,
+                "64": 0.09512925503802178
+              },
+              "11": {
+                "1024": 0.0554230236630588,
+                "256": 0.10723956275184858,
+                "64": 0.1751580708508681
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.7074752946034465,
+                "256": 0.6480753245042572,
+                "64": 0.5573982608297745
+              },
+              "01": {
+                "1024": 0.6290083305857515,
+                "256": 0.5489582823778595,
+                "64": 0.4407315704115643
+              },
+              "10": {
+                "1024": 0.7075923481600372,
+                "256": 0.6580031208413863,
+                "64": 0.5749035435619887
+              },
+              "11": {
+                "1024": 0.6279495388158591,
+                "256": 0.5518998598298391,
+                "64": 0.4603121246672214
+              }
+            },
+            "dV": {
+              "00": 0.150077033773672,
+              "01": 0.18827676017418715,
+              "10": 0.13268880459804855,
+              "11": 0.16763741414863775
+            },
+            "dV11": 0.16763741414863775,
+            "eval_accounting": {
+              "batch_wall_seconds": 5.970397625118494,
+              "fit_wall_seconds": 0.6899460963904858,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 5.280398823320866,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "07617d0ba30df764a04508786044a55b8f0287f19e0981391d6f45caa420fbb7",
+            "history_sha256": "3d6e656e3d48d229b8f0129075702969da8b3449e15e0f13e51162a1a4348c4e",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 16625979797760622298,
+              "eval_substreams": {
+                "00": {
+                  "1024": 16625979797760622372,
+                  "256": 16625979797760622335,
+                  "64": 16625979797760622298
+                },
+                "01": {
+                  "1024": 16625979797760624390,
+                  "256": 16625979797760624353,
+                  "64": 16625979797760624316
+                },
+                "10": {
+                  "1024": 16625979797760623381,
+                  "256": 16625979797760623344,
+                  "64": 16625979797760623307
+                },
+                "11": {
+                  "1024": 16625979797760625399,
+                  "256": 16625979797760625362,
+                  "64": 16625979797760625325
+                }
+              },
+              "train_hands_seed": 8009353204716329910,
+              "train_model_seed": 13097414317488123704,
+              "val_hands_seed": 13429262709703329059
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.7705883979797363,
+              "fitted_policy_sha256": "07617d0ba30df764a04508786044a55b8f0287f19e0981391d6f45caa420fbb7",
+              "initial_train_nll": 2.923117160797119,
+              "lr": 0.001,
+              "model_state_sha256": "1e045f8a358a907328b2501817e4c4c8f31bf2e791013d7d60373dc4661e107d",
+              "num_params": 78582,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 2.6972403526306152,
+              "val_nll_raw": 2.6972403526306152,
+              "val_nll_smoothed": 2.6982972281580517
+            },
+            "val_history_sha256": "10b53e9c781f1fe70ce169bd0e0db1aefcb44dbcaff381b4cb5eab7d0c94f16c"
+          }
+        ]
+      }
+    },
+    "liars_dice_1x6:S": {
+      "capacity": "S",
+      "game": "liars_dice_1x6",
+      "gate": {
+        "H": {
+          "ci95": [
+            -0.04642024092086446,
+            -0.03651413627328532
+          ],
+          "mean": -0.04146718859707489,
+          "passes": false
+        },
+        "I": {
+          "ci95": [
+            -0.011072038293983871,
+            0.0039940185887122545
+          ],
+          "mean": -0.0035390098526358084,
+          "passes": false
+        },
+        "bootstrap_seed": 31099,
+        "dV11": {
+          "ci95": [
+            0.1820096774030663,
+            0.18771724891168348
+          ],
+          "mean": 0.1848634631573749
+        },
+        "delta_threshold": 0.002,
+        "passes_effect_gate": false,
+        "replicates": 500
+      },
+      "per_seed": {
+        "31001": [
+          {
+            "D": {
+              "00": -0.10853873110119316,
+              "01": -0.1640294477013921,
+              "10": -0.10601013373821123,
+              "11": -0.16172947817532674
+            },
+            "H": -0.05319074707413357,
+            "I": -0.00022862783691655897,
+            "R": {
+              "00": {
+                "1024": 0.0064490380672359935,
+                "256": 0.029111887712848592,
+                "64": 0.11498776916842916
+              },
+              "01": {
+                "1024": 0.12660224661483416,
+                "256": 0.1879764050661223,
+                "64": 0.29063169431622626
+              },
+              "10": {
+                "1024": 0.0065263244509961215,
+                "256": 0.03117150934013918,
+                "64": 0.11253645818920735
+              },
+              "11": {
+                "1024": 0.12781603372910977,
+                "256": 0.20549096056509356,
+                "64": 0.2895455119044365
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.6844567196093947,
+                "256": 0.6524389565560187,
+                "64": 0.5265153872697275
+              },
+              "01": {
+                "1024": 0.5050515505427613,
+                "256": 0.4233825844992345,
+                "64": 0.2839798924965298
+              },
+              "10": {
+                "1024": 0.6842523459678076,
+                "256": 0.6499466462060786,
+                "64": 0.525635617919067
+              },
+              "11": {
+                "1024": 0.503174197098105,
+                "256": 0.3956376333810329,
+                "64": 0.2905806562665279
+              }
+            },
+            "dV": {
+              "00": 0.15794133233966723,
+              "01": 0.22107165804623152,
+              "10": 0.1586167280487406,
+              "11": 0.21259354083157705
+            },
+            "dV11": 0.21259354083157705,
+            "eval_accounting": {
+              "batch_wall_seconds": 5.025219405069947,
+              "fit_wall_seconds": 0.3207491338253021,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 4.704414581879973,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "af399ef5062f832080aeac40a54e0a43d26a7ec3ec5d14e9c3c71d990b8d3f87",
+            "history_sha256": "b78f3cf47e078bd85d864304ddee4d145854924b3937e2be71ad79a9b39e31e7",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 12356049105607441929,
+              "eval_substreams": {
+                "00": {
+                  "1024": 12356049105607442003,
+                  "256": 12356049105607441966,
+                  "64": 12356049105607441929
+                },
+                "01": {
+                  "1024": 12356049105607444021,
+                  "256": 12356049105607443984,
+                  "64": 12356049105607443947
+                },
+                "10": {
+                  "1024": 12356049105607443012,
+                  "256": 12356049105607442975,
+                  "64": 12356049105607442938
+                },
+                "11": {
+                  "1024": 12356049105607445030,
+                  "256": 12356049105607444993,
+                  "64": 12356049105607444956
+                }
+              },
+              "train_hands_seed": 13397557151614739006,
+              "train_model_seed": 15991618747499533340,
+              "val_hands_seed": 13557165617600515055
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 3.0224668979644775,
+              "fitted_policy_sha256": "af399ef5062f832080aeac40a54e0a43d26a7ec3ec5d14e9c3c71d990b8d3f87",
+              "initial_train_nll": 3.0738625526428223,
+              "lr": 0.001,
+              "model_state_sha256": "818799ec42cf1a42d43860f71484274b8b56a3a6ca2cbd2c6ea4ad780cdc4fb1",
+              "num_params": 7245,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 3.0512466430664062,
+              "val_nll_raw": 3.0512466430664062,
+              "val_nll_smoothed": 3.053452497682457
+            },
+            "val_history_sha256": "41d5941942a31be88b6397586671a662a7a830b75f594813b4b1c1f2d0cdb506"
+          },
+          {
+            "D": {
+              "00": -0.10534862804980556,
+              "01": -0.14895067474757837,
+              "10": -0.08946547612530732,
+              "11": -0.1518339397738441
+            },
+            "H": -0.04648531172403854,
+            "I": -0.018766416950763976,
+            "R": {
+              "00": {
+                "1024": 0.009303520150745023,
+                "256": 0.03328149185003318,
+                "64": 0.11465214820055059
+              },
+              "01": {
+                "1024": 0.13147733111832696,
+                "256": 0.19484710667757707,
+                "64": 0.2804280058659053
+              },
+              "10": {
+                "1024": 0.007140392247399525,
+                "256": 0.03884330215570797,
+                "64": 0.09660586837270685
+              },
+              "11": {
+                "1024": 0.13053077980623926,
+                "256": 0.19190073703385585,
+                "64": 0.28236471958008336
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.6804780119466008,
+                "256": 0.6454171960212776,
+                "64": 0.5229526188302133
+              },
+              "01": {
+                "1024": 0.5007486916763975,
+                "256": 0.40940245158307026,
+                "64": 0.2995738945023027
+              },
+              "10": {
+                "1024": 0.6836562829398729,
+                "256": 0.6357657225477796,
+                "64": 0.5519467354632434
+              },
+              "11": {
+                "1024": 0.5020598204777427,
+                "256": 0.4151086066578715,
+                "64": 0.2933338029926389
+              }
+            },
+            "dV": {
+              "00": 0.15752539311638758,
+              "01": 0.20117479717409475,
+              "10": 0.13170954747662955,
+              "11": 0.20872601748510378
+            },
+            "dV11": 0.20872601748510378,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.970171511173248,
+              "fit_wall_seconds": 0.3205739166587591,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 4.649522840976715,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "af562de3865ec4942c2b609d9ab8a88f377e97ab8dfb79d7c15532561cfc42c9",
+            "history_sha256": "2eb1970388f4ce3460f5ecc483ad5518f0122a1f72ea0d2c28df2285bf6b3275",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 198949146210311859,
+              "eval_substreams": {
+                "00": {
+                  "1024": 198949146210311933,
+                  "256": 198949146210311896,
+                  "64": 198949146210311859
+                },
+                "01": {
+                  "1024": 198949146210313951,
+                  "256": 198949146210313914,
+                  "64": 198949146210313877
+                },
+                "10": {
+                  "1024": 198949146210312942,
+                  "256": 198949146210312905,
+                  "64": 198949146210312868
+                },
+                "11": {
+                  "1024": 198949146210314960,
+                  "256": 198949146210314923,
+                  "64": 198949146210314886
+                }
+              },
+              "train_hands_seed": 12706053611346470747,
+              "train_model_seed": 11886078234012080718,
+              "val_hands_seed": 13557165617600515055
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.7453107833862305,
+              "fitted_policy_sha256": "af562de3865ec4942c2b609d9ab8a88f377e97ab8dfb79d7c15532561cfc42c9",
+              "initial_train_nll": 2.7748780250549316,
+              "lr": 0.001,
+              "model_state_sha256": "9e4c709d7266c7587d14e552dee4dedf01557e35da884801b7960a698421c6e9",
+              "num_params": 7245,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 3.061652421951294,
+              "val_nll_raw": 3.061652421951294,
+              "val_nll_smoothed": 3.0633093235127853
+            },
+            "val_history_sha256": "41d5941942a31be88b6397586671a662a7a830b75f594813b4b1c1f2d0cdb506"
+          }
+        ],
+        "31002": [
+          {
+            "D": {
+              "00": -0.08533674505670949,
+              "01": -0.11348557984120586,
+              "10": -0.08035321145754146,
+              "11": -0.11187970587924159
+            },
+            "H": -0.026542960822532102,
+            "I": -0.003377659637203767,
+            "R": {
+              "00": {
+                "1024": 0.009020716367316927,
+                "256": 0.034435978108672674,
+                "64": 0.09435746142402641
+              },
+              "01": {
+                "1024": 0.0690345163011524,
+                "256": 0.11919153659691342,
+                "64": 0.18252009614235826
+              },
+              "10": {
+                "1024": 0.011674658787331978,
+                "256": 0.040594070418341656,
+                "64": 0.09202787024487344
+              },
+              "11": {
+                "1024": 0.06609419719391338,
+                "256": 0.10856572603411112,
+                "64": 0.17797390307315497
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.7068574917925002,
+                "256": 0.6663961080925689,
+                "64": 0.5675859570365871
+              },
+              "01": {
+                "1024": 0.6087366399054146,
+                "256": 0.5328532218134039,
+                "64": 0.45095390947368924
+              },
+              "10": {
+                "1024": 0.7018952499958109,
+                "256": 0.6522681584749022,
+                "64": 0.5743104254174286
+              },
+              "11": {
+                "1024": 0.6119952565098874,
+                "256": 0.5536672878051416,
+                "64": 0.45670191918885855
+              }
+            },
+            "dV": {
+              "00": 0.13927153475591314,
+              "01": 0.15778273043172536,
+              "10": 0.12758482457838227,
+              "11": 0.15529333732102885
+            },
+            "dV11": 0.15529333732102885,
+            "eval_accounting": {
+              "batch_wall_seconds": 5.014833582565188,
+              "fit_wall_seconds": 0.33914307318627834,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 4.675634978339076,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "a010f33c40cc67b4325d766c2df8db91095f21f8cf530ca690455bcff26360cc",
+            "history_sha256": "682a07def78b2eb8db52e9a5a007bbcf7f6bdde99a7d0746468874bd7d94a46b",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 12633814409863584998,
+              "eval_substreams": {
+                "00": {
+                  "1024": 12633814409863585072,
+                  "256": 12633814409863585035,
+                  "64": 12633814409863584998
+                },
+                "01": {
+                  "1024": 12633814409863587090,
+                  "256": 12633814409863587053,
+                  "64": 12633814409863587016
+                },
+                "10": {
+                  "1024": 12633814409863586081,
+                  "256": 12633814409863586044,
+                  "64": 12633814409863586007
+                },
+                "11": {
+                  "1024": 12633814409863588099,
+                  "256": 12633814409863588062,
+                  "64": 12633814409863588025
+                }
+              },
+              "train_hands_seed": 13460187638071156861,
+              "train_model_seed": 12218042007648294759,
+              "val_hands_seed": 13429262709703329059
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.817859649658203,
+              "fitted_policy_sha256": "a010f33c40cc67b4325d766c2df8db91095f21f8cf530ca690455bcff26360cc",
+              "initial_train_nll": 2.847188949584961,
+              "lr": 0.001,
+              "model_state_sha256": "69908a68669b746e325c59fd595afd321283772b0453ba21ee2286defc13870e",
+              "num_params": 7245,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 2.716792583465576,
+              "val_nll_raw": 2.716792583465576,
+              "val_nll_smoothed": 2.717736822641212
+            },
+            "val_history_sha256": "10b53e9c781f1fe70ce169bd0e0db1aefcb44dbcaff381b4cb5eab7d0c94f16c"
+          },
+          {
+            "D": {
+              "00": -0.0811629859622985,
+              "01": -0.12029380825309764,
+              "10": -0.08989856345343578,
+              "11": -0.12081272072989385
+            },
+            "H": -0.039649734767595354,
+            "I": 0.008216665014341068,
+            "R": {
+              "00": {
+                "1024": 0.011966436417077564,
+                "256": 0.04024555078495029,
+                "64": 0.09312942237937606
+              },
+              "01": {
+                "1024": 0.06621977561501295,
+                "256": 0.12097713184393619,
+                "64": 0.1865135838681106
+              },
+              "10": {
+                "1024": 0.00783983921189254,
+                "256": 0.03692787088514325,
+                "64": 0.09773840266532832
+              },
+              "11": {
+                "1024": 0.06614581352038224,
+                "256": 0.116556115347642,
+                "64": 0.1869585342502761
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 0.7014055260157132,
+                "256": 0.6555094784441233,
+                "64": 0.5765803213996774
+              },
+              "01": {
+                "1024": 0.6144703750129579,
+                "256": 0.5338216812200585,
+                "64": 0.44545139384283783
+              },
+              "10": {
+                "1024": 0.7089368647325501,
+                "256": 0.6588694738634848,
+                "64": 0.5671453859032001
+              },
+              "11": {
+                "1024": 0.610295456761735,
+                "256": 0.5402062408293207,
+                "64": 0.4474544997699451
+              }
+            },
+            "dV": {
+              "00": 0.12482520461603575,
+              "01": 0.16901898117012004,
+              "10": 0.14179147882935006,
+              "11": 0.1628409569917899
+            },
+            "dV11": 0.1628409569917899,
+            "eval_accounting": {
+              "batch_wall_seconds": 5.4031359273940325,
+              "fit_wall_seconds": 0.3352725002914667,
+              "forced_action_infosets_zero_draws": 12288,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 12288,
+              "offline_eval_wall_seconds": 5.067780455574393,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "83daafd950ee1affe1cc899608bab9aff090a0f11cca941cf539e559fc430067",
+            "history_sha256": "3d6e656e3d48d229b8f0129075702969da8b3449e15e0f13e51162a1a4348c4e",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 4483180509158003451,
+              "eval_substreams": {
+                "00": {
+                  "1024": 4483180509158003525,
+                  "256": 4483180509158003488,
+                  "64": 4483180509158003451
+                },
+                "01": {
+                  "1024": 4483180509158005543,
+                  "256": 4483180509158005506,
+                  "64": 4483180509158005469
+                },
+                "10": {
+                  "1024": 4483180509158004534,
+                  "256": 4483180509158004497,
+                  "64": 4483180509158004460
+                },
+                "11": {
+                  "1024": 4483180509158006552,
+                  "256": 4483180509158006515,
+                  "64": 4483180509158006478
+                }
+              },
+              "train_hands_seed": 8009353204716329910,
+              "train_model_seed": 6673877329984503721,
+              "val_hands_seed": 13429262709703329059
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 2.8750789165496826,
+              "fitted_policy_sha256": "83daafd950ee1affe1cc899608bab9aff090a0f11cca941cf539e559fc430067",
+              "initial_train_nll": 2.90226411819458,
+              "lr": 0.001,
+              "model_state_sha256": "2d8a0d57250093fe146ab536c892c53bcf813557f132c4b34a85a8f732b30924",
+              "num_params": 7245,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 2.7180755138397217,
+              "val_nll_raw": 2.7180755138397217,
+              "val_nll_smoothed": 2.7189267042651486
+            },
+            "val_history_sha256": "10b53e9c781f1fe70ce169bd0e0db1aefcb44dbcaff381b4cb5eab7d0c94f16c"
+          }
+        ]
+      }
+    },
+    "univ_6r2s:M": {
+      "capacity": "M",
+      "game": "univ_6r2s",
+      "gate": {
+        "H": {
+          "ci95": [
+            -0.038036027519735185,
+            -0.018981346094681953
+          ],
+          "mean": -0.02850868680720857,
+          "passes": false
+        },
+        "I": {
+          "ci95": [
+            -0.008328215609699097,
+            0.006342602148221466
+          ],
+          "mean": -0.0009928067307388155,
+          "passes": false
+        },
+        "bootstrap_seed": 31099,
+        "dV11": {
+          "ci95": [
+            0.26950554755449974,
+            0.3644571054559076
+          ],
+          "mean": 0.31698132650520366
+        },
+        "delta_threshold": 0.005,
+        "passes_effect_gate": false,
+        "replicates": 500
+      },
+      "per_seed": {
+        "31001": [
+          {
+            "D": {
+              "00": -0.1632446347872346,
+              "01": -0.18946623290467418,
+              "10": -0.1587477807377803,
+              "11": -0.19002676403598576
+            },
+            "H": -0.026782129248751146,
+            "I": -0.0050573851807659,
+            "R": {
+              "00": {
+                "1024": 0.009416165438755843,
+                "256": 0.04078020518404479,
+                "64": 0.17266080022599045
+              },
+              "01": {
+                "1024": 0.07967719129077518,
+                "256": 0.12719356801072407,
+                "64": 0.26914342419544934
+              },
+              "10": {
+                "1024": 0.011728613113672223,
+                "256": 0.04178228482776381,
+                "64": 0.17047639385145252
+              },
+              "11": {
+                "1024": 0.07497415068842603,
+                "256": 0.13796580302607242,
+                "64": 0.2650009147244118
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.7455147371391484,
+                "256": 2.6276825750033495,
+                "64": 2.3203416744233305
+              },
+              "01": {
+                "1024": 2.3794062154242406,
+                "256": 2.3276586713885496,
+                "64": 2.1410982331208412
+              },
+              "10": {
+                "1024": 2.737148289834826,
+                "256": 2.646659493155291,
+                "64": 2.3175023469165987
+              },
+              "11": {
+                "1024": 2.3878198537254622,
+                "256": 2.332769731785894,
+                "64": 2.157445009313868
+              }
+            },
+            "dV": {
+              "00": 0.4251730627158179,
+              "01": 0.23830798230339933,
+              "10": 0.4196459429182271,
+              "11": 0.23037484441159428
+            },
+            "dV11": 0.23037484441159428,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.525945853441954,
+              "fit_wall_seconds": 0.137387378141284,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.388515289872885,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "8a0f4f5273a45db30df98fa7260a2af1435ca44a5c81d456fc160bc99b92e4c5",
+            "history_sha256": "64470e80b11720cf1af6f0eb539f03582eccbf6a4f53b89bae7999db8a19f80c",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 2237715193961248123,
+              "eval_substreams": {
+                "00": {
+                  "1024": 2237715193961248197,
+                  "256": 2237715193961248160,
+                  "64": 2237715193961248123
+                },
+                "01": {
+                  "1024": 2237715193961250215,
+                  "256": 2237715193961250178,
+                  "64": 2237715193961250141
+                },
+                "10": {
+                  "1024": 2237715193961249206,
+                  "256": 2237715193961249169,
+                  "64": 2237715193961249132
+                },
+                "11": {
+                  "1024": 2237715193961251224,
+                  "256": 2237715193961251187,
+                  "64": 2237715193961251150
+                }
+              },
+              "train_hands_seed": 8363768541582088060,
+              "train_model_seed": 473998451871969290,
+              "val_hands_seed": 5103097149239615187
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.1153897047042847,
+              "fitted_policy_sha256": "8a0f4f5273a45db30df98fa7260a2af1435ca44a5c81d456fc160bc99b92e4c5",
+              "initial_train_nll": 1.2519716024398804,
+              "lr": 0.001,
+              "model_state_sha256": "401158a95fbc69b50ace1c2daa33125854a3e103c72d25aca263437cf3bcc059",
+              "num_params": 77004,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.4149693250656128,
+              "val_nll_raw": 1.4149693250656128,
+              "val_nll_smoothed": 1.4103613426475796
+            },
+            "val_history_sha256": "2553b00c871ae52c733bb8cedc6e778813a7ac7e7ec14406d9adc8e3a7402a37"
+          },
+          {
+            "D": {
+              "00": -0.14916678945522005,
+              "01": -0.18550456100783919,
+              "10": -0.1618727743197852,
+              "11": -0.18190129738056673
+            },
+            "H": -0.032734507925346684,
+            "I": 0.016309248491837597,
+            "R": {
+              "00": {
+                "1024": 0.009148705283556383,
+                "256": 0.05318621068772768,
+                "64": 0.15831549473877643
+              },
+              "01": {
+                "1024": 0.030181877409734877,
+                "256": 0.08512770930448785,
+                "64": 0.21568643841757407
+              },
+              "10": {
+                "1024": 0.010824007912599319,
+                "256": 0.05241768787800963,
+                "64": 0.17269678223238452
+              },
+              "11": {
+                "1024": 0.023930602013880233,
+                "256": 0.07859904979443412,
+                "64": 0.20583189939444696
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.749133171521109,
+                "256": 2.6165931072658957,
+                "64": 2.3407493063598226
+              },
+              "01": {
+                "1024": 2.6582686711254526,
+                "256": 2.5360696776262137,
+                "64": 2.2598199135106443
+              },
+              "10": {
+                "1024": 2.74076133446434,
+                "256": 2.6032899570090886,
+                "64": 2.3194123581452106
+              },
+              "11": {
+                "1024": 2.663781187873306,
+                "256": 2.5455845372946233,
+                "64": 2.2578295264126433
+              }
+            },
+            "dV": {
+              "00": 0.40838386516128633,
+              "01": 0.39844875761480836,
+              "10": 0.42134897631912915,
+              "11": 0.40595166146066264
+            },
+            "dV11": 0.40595166146066264,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.361017636954784,
+              "fit_wall_seconds": 0.12050687149167061,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.24043720215559,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "ca93b52bc1be29c4a5d172d119339c69b6bb01ad92d7d4f3575459ceae9d00cd",
+            "history_sha256": "c4c35a0ef8f9993e1ff9f3d17d46a769b965b4e85ab695b05120ca65c49c7aa9",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 3564338743707481769,
+              "eval_substreams": {
+                "00": {
+                  "1024": 3564338743707481843,
+                  "256": 3564338743707481806,
+                  "64": 3564338743707481769
+                },
+                "01": {
+                  "1024": 3564338743707483861,
+                  "256": 3564338743707483824,
+                  "64": 3564338743707483787
+                },
+                "10": {
+                  "1024": 3564338743707482852,
+                  "256": 3564338743707482815,
+                  "64": 3564338743707482778
+                },
+                "11": {
+                  "1024": 3564338743707484870,
+                  "256": 3564338743707484833,
+                  "64": 3564338743707484796
+                }
+              },
+              "train_hands_seed": 13584808228702869282,
+              "train_model_seed": 9648809084122281150,
+              "val_hands_seed": 5103097149239615187
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.2459930181503296,
+              "fitted_policy_sha256": "ca93b52bc1be29c4a5d172d119339c69b6bb01ad92d7d4f3575459ceae9d00cd",
+              "initial_train_nll": 1.3544236421585083,
+              "lr": 0.001,
+              "model_state_sha256": "5c4211a3679076c2519cd180ec4007ba465ae54b559fb52c6b9a9cac432ee358",
+              "num_params": 77004,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.387661337852478,
+              "val_nll_raw": 1.387661337852478,
+              "val_nll_smoothed": 1.3814910277266097
+            },
+            "val_history_sha256": "2553b00c871ae52c733bb8cedc6e778813a7ac7e7ec14406d9adc8e3a7402a37"
+          }
+        ],
+        "31002": [
+          {
+            "D": {
+              "00": -0.15026963580511046,
+              "01": -0.19061959908846035,
+              "10": -0.1496331754404896,
+              "11": -0.19360718291923415
+            },
+            "H": -0.04333754711412369,
+            "I": -0.0036240441953946656,
+            "R": {
+              "00": {
+                "1024": 0.018128429448480206,
+                "256": 0.04776540911917487,
+                "64": 0.16839806525359066
+              },
+              "01": {
+                "1024": 0.06745254178573859,
+                "256": 0.1231698680228788,
+                "64": 0.25807214087419894
+              },
+              "10": {
+                "1024": 0.017619792960375164,
+                "256": 0.053224619881654736,
+                "64": 0.16725296840086476
+              },
+              "11": {
+                "1024": 0.07347999690039195,
+                "256": 0.12663454709772404,
+                "64": 0.2670871798196261
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.1325651365094243,
+                "256": 2.1586741561150142,
+                "64": 1.9678473542448756
+              },
+              "01": {
+                "1024": 2.2722983885458676,
+                "256": 2.187036640493356,
+                "64": 1.936060661333863
+              },
+              "10": {
+                "1024": 2.127999449800427,
+                "256": 2.0849208536217954,
+                "64": 2.002038293519268
+              },
+              "11": {
+                "1024": 2.2820996616586298,
+                "256": 2.181213495945657,
+                "64": 1.9591371122074772
+              }
+            },
+            "dV": {
+              "00": 0.1647177822645487,
+              "01": 0.33623772721200473,
+              "10": 0.1259611562811589,
+              "11": 0.32296254945115255
+            },
+            "dV11": 0.32296254945115255,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.403154078871012,
+              "fit_wall_seconds": 0.12781273946166039,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.275270257145166,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "69d2773d688c6ad7c212ab6d6997e297d58c0110411a4b7bb23d89b97660f291",
+            "history_sha256": "03a9ce770c479e9a98f0aaf86222b6d6ef84a6f8d9ebbd88c8e15aa5f7aab6f6",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 16799959336724916095,
+              "eval_substreams": {
+                "00": {
+                  "1024": 16799959336724916169,
+                  "256": 16799959336724916132,
+                  "64": 16799959336724916095
+                },
+                "01": {
+                  "1024": 16799959336724918187,
+                  "256": 16799959336724918150,
+                  "64": 16799959336724918113
+                },
+                "10": {
+                  "1024": 16799959336724917178,
+                  "256": 16799959336724917141,
+                  "64": 16799959336724917104
+                },
+                "11": {
+                  "1024": 16799959336724919196,
+                  "256": 16799959336724919159,
+                  "64": 16799959336724919122
+                }
+              },
+              "train_hands_seed": 7857072092862278356,
+              "train_model_seed": 3837707057760657868,
+              "val_hands_seed": 270098922868066264
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.3678423166275024,
+              "fitted_policy_sha256": "69d2773d688c6ad7c212ab6d6997e297d58c0110411a4b7bb23d89b97660f291",
+              "initial_train_nll": 1.5356277227401733,
+              "lr": 0.001,
+              "model_state_sha256": "9e288a7f39382f0e24542ad68c2689af2efb5e8ee385b6b645db1b9c0ad7e1f0",
+              "num_params": 77004,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.2289199829101562,
+              "val_nll_raw": 1.2289199829101562,
+              "val_nll_smoothed": 1.2312844517515105
+            },
+            "val_history_sha256": "8df9dca307968fb36b9487763959dfeb13a47df3ea1a55cc8e5e5274585304f2"
+          },
+          {
+            "D": {
+              "00": -0.15095382831010284,
+              "01": -0.1505696725510913,
+              "10": -0.15091950097109486,
+              "11": -0.1621343912507156
+            },
+            "H": -0.01118056294061276,
+            "I": -0.011599046038632294,
+            "R": {
+              "00": {
+                "1024": 0.016383707966480553,
+                "256": 0.05705727079297693,
+                "64": 0.1673375362765834
+              },
+              "01": {
+                "1024": 0.12714668610172788,
+                "256": 0.15376395984058186,
+                "64": 0.2777163586528192
+              },
+              "10": {
+                "1024": 0.01979512758899737,
+                "256": 0.05587710086055198,
+                "64": 0.17071462856009223
+              },
+              "11": {
+                "1024": 0.1238587400213035,
+                "256": 0.17230149317409976,
+                "64": 0.2859931312720191
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.14063295689025,
+                "256": 2.105078604400273,
+                "64": 1.9969505967132646
+              },
+              "01": {
+                "1024": 2.2146737058651973,
+                "256": 2.144943010134462,
+                "64": 1.928008192372122
+              },
+              "10": {
+                "1024": 2.122945875897991,
+                "256": 2.1285310570386997,
+                "64": 1.9395476760956898
+              },
+              "11": {
+                "1024": 2.2153277482282983,
+                "256": 2.1366516632514663,
+                "64": 1.906691497530893
+              }
+            },
+            "dV": {
+              "00": 0.1436823601769852,
+              "01": 0.28666551349307534,
+              "10": 0.18339819980230132,
+              "11": 0.3086362506974052
+            },
+            "dV11": 0.3086362506974052,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.396686933934689,
+              "fit_wall_seconds": 0.1202608086168766,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.276387110352516,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "4fbd627dd36fc3ca9fa018da94d9f26258a355c78b5de85f418988d47c06cf13",
+            "history_sha256": "836dcdd5e6dede987baf63e938570dd02e8ceedbebeb57f50e36cc1210648ce5",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 15479928684040506948,
+              "eval_substreams": {
+                "00": {
+                  "1024": 15479928684040507022,
+                  "256": 15479928684040506985,
+                  "64": 15479928684040506948
+                },
+                "01": {
+                  "1024": 15479928684040509040,
+                  "256": 15479928684040509003,
+                  "64": 15479928684040508966
+                },
+                "10": {
+                  "1024": 15479928684040508031,
+                  "256": 15479928684040507994,
+                  "64": 15479928684040507957
+                },
+                "11": {
+                  "1024": 15479928684040510049,
+                  "256": 15479928684040510012,
+                  "64": 15479928684040509975
+                }
+              },
+              "train_hands_seed": 12822748935329415003,
+              "train_model_seed": 3457147655767744636,
+              "val_hands_seed": 270098922868066264
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "M",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.0867469310760498,
+              "fitted_policy_sha256": "4fbd627dd36fc3ca9fa018da94d9f26258a355c78b5de85f418988d47c06cf13",
+              "initial_train_nll": 1.2871942520141602,
+              "lr": 0.001,
+              "model_state_sha256": "3887675988dc6a67db7212274f89f95723bb13a0361613b9e4cfb23ad6db8d12",
+              "num_params": 77004,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.2482435703277588,
+              "val_nll_raw": 1.2482435703277588,
+              "val_nll_smoothed": 1.2469041533317835
+            },
+            "val_history_sha256": "8df9dca307968fb36b9487763959dfeb13a47df3ea1a55cc8e5e5274585304f2"
+          }
+        ]
+      }
+    },
+    "univ_6r2s:S": {
+      "capacity": "S",
+      "game": "univ_6r2s",
+      "gate": {
+        "H": {
+          "ci95": [
+            -0.03638467880573586,
+            -0.016492091318748583
+          ],
+          "mean": -0.02643838506224222,
+          "passes": false
+        },
+        "I": {
+          "ci95": [
+            -0.013197294587379907,
+            0.001922299639067107
+          ],
+          "mean": -0.0056374974741564,
+          "passes": false
+        },
+        "bootstrap_seed": 31099,
+        "dV11": {
+          "ci95": [
+            0.1502781490502645,
+            0.19642384720482342
+          ],
+          "mean": 0.17335099812754395
+        },
+        "delta_threshold": 0.005,
+        "passes_effect_gate": false,
+        "replicates": 500
+      },
+      "per_seed": {
+        "31001": [
+          {
+            "D": {
+              "00": -0.15984744001562076,
+              "01": -0.1958024989274706,
+              "10": -0.1557896709780513,
+              "11": -0.19402305290296346
+            },
+            "H": -0.03417561288734269,
+            "I": -0.0022783230130623278,
+            "R": {
+              "00": {
+                "1024": 0.011289702687801802,
+                "256": 0.051041657504136154,
+                "64": 0.17113714270342256
+              },
+              "01": {
+                "1024": 0.06119415884223211,
+                "256": 0.10970675490290492,
+                "64": 0.2569966577697027
+              },
+              "10": {
+                "1024": 0.009427941420608613,
+                "256": 0.053470703231914815,
+                "64": 0.1652176123986599
+              },
+              "11": {
+                "1024": 0.06011727482090938,
+                "256": 0.10644602994470112,
+                "64": 0.25414032772387285
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.736558324261156,
+                "256": 2.6110949573149895,
+                "64": 2.336409761191679
+              },
+              "01": {
+                "1024": 2.538103169194252,
+                "256": 2.500795799410679,
+                "64": 2.291368437969841
+              },
+              "10": {
+                "1024": 2.73242569585563,
+                "256": 2.605042821947933,
+                "64": 2.3137785744934423
+              },
+              "11": {
+                "1024": 2.5435002066744636,
+                "256": 2.51186928639474,
+                "64": 2.3070897529228533
+              }
+            },
+            "dV": {
+              "00": 0.400148563069477,
+              "01": 0.2467347312244108,
+              "10": 0.41864712136218785,
+              "11": 0.2364104537516103
+            },
+            "dV11": 0.2364104537516103,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.363912915810943,
+              "fit_wall_seconds": 0.06241505220532417,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.3014616798609495,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "59bcccf2011c1d12b6874e4c422500a11cbfa5a891931a4b552b6be8ba3256fd",
+            "history_sha256": "64470e80b11720cf1af6f0eb539f03582eccbf6a4f53b89bae7999db8a19f80c",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 11470541578048732298,
+              "eval_substreams": {
+                "00": {
+                  "1024": 11470541578048732372,
+                  "256": 11470541578048732335,
+                  "64": 11470541578048732298
+                },
+                "01": {
+                  "1024": 11470541578048734390,
+                  "256": 11470541578048734353,
+                  "64": 11470541578048734316
+                },
+                "10": {
+                  "1024": 11470541578048733381,
+                  "256": 11470541578048733344,
+                  "64": 11470541578048733307
+                },
+                "11": {
+                  "1024": 11470541578048735399,
+                  "256": 11470541578048735362,
+                  "64": 11470541578048735325
+                }
+              },
+              "train_hands_seed": 8363768541582088060,
+              "train_model_seed": 14564380875269523769,
+              "val_hands_seed": 5103097149239615187
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.3080546855926514,
+              "fitted_policy_sha256": "59bcccf2011c1d12b6874e4c422500a11cbfa5a891931a4b552b6be8ba3256fd",
+              "initial_train_nll": 1.3353772163391113,
+              "lr": 0.001,
+              "model_state_sha256": "5fcdf28bd6617ef056d95e3c94d7ae3b244021769869909fdd83effcd8f40a3a",
+              "num_params": 11651,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.4239180088043213,
+              "val_nll_raw": 1.4239180088043213,
+              "val_nll_smoothed": 1.4248116293860078
+            },
+            "val_history_sha256": "2553b00c871ae52c733bb8cedc6e778813a7ac7e7ec14406d9adc8e3a7402a37"
+          },
+          {
+            "D": {
+              "00": -0.146433667601235,
+              "01": -0.1721262605222229,
+              "10": -0.1535014672774954,
+              "11": -0.19085845203641072
+            },
+            "H": -0.044424784435175724,
+            "I": -0.011664391837927418,
+            "R": {
+              "00": {
+                "1024": 0.010995629885946762,
+                "256": 0.049380584834784455,
+                "64": 0.15742929748718176
+              },
+              "01": {
+                "1024": 0.0992792205466576,
+                "256": 0.14845869626748037,
+                "64": 0.2714054810688805
+              },
+              "10": {
+                "1024": 0.009474919037099312,
+                "256": 0.049778436558186236,
+                "64": 0.1629763863145947
+              },
+              "11": {
+                "1024": 0.08983082497347883,
+                "256": 0.1490284756884031,
+                "64": 0.28068927700988955
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.7366695373253815,
+                "256": 2.629385451938175,
+                "64": 2.3477086921513433
+              },
+              "01": {
+                "1024": 2.4441891588702176,
+                "256": 2.432233789150537,
+                "64": 2.2766321135848706
+              },
+              "10": {
+                "1024": 2.744744595764012,
+                "256": 2.609811750531844,
+                "64": 2.354566550875012
+              },
+              "11": {
+                "1024": 2.458358618252322,
+                "256": 2.415286553608431,
+                "64": 2.2571095260198986
+              }
+            },
+            "dV": {
+              "00": 0.3889608451740383,
+              "01": 0.16755704528534698,
+              "10": 0.3901780448890002,
+              "11": 0.20124909223242327
+            },
+            "dV11": 0.20124909223242327,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.432008339092135,
+              "fit_wall_seconds": 0.06266944482922554,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.369294464588165,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "27646155fa566f9aefc916347ce6f43c8e3f6bc0c469f115415e8a076a824402",
+            "history_sha256": "c4c35a0ef8f9993e1ff9f3d17d46a769b965b4e85ab695b05120ca65c49c7aa9",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 17584595176242894632,
+              "eval_substreams": {
+                "00": {
+                  "1024": 17584595176242894706,
+                  "256": 17584595176242894669,
+                  "64": 17584595176242894632
+                },
+                "01": {
+                  "1024": 17584595176242896724,
+                  "256": 17584595176242896687,
+                  "64": 17584595176242896650
+                },
+                "10": {
+                  "1024": 17584595176242895715,
+                  "256": 17584595176242895678,
+                  "64": 17584595176242895641
+                },
+                "11": {
+                  "1024": 17584595176242897733,
+                  "256": 17584595176242897696,
+                  "64": 17584595176242897659
+                }
+              },
+              "train_hands_seed": 13584808228702869282,
+              "train_model_seed": 18240886647311956991,
+              "val_hands_seed": 5103097149239615187
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.4362950325012207,
+              "fitted_policy_sha256": "27646155fa566f9aefc916347ce6f43c8e3f6bc0c469f115415e8a076a824402",
+              "initial_train_nll": 1.467451810836792,
+              "lr": 0.001,
+              "model_state_sha256": "10874a4fb3075059d09d4085720f1b2e052c4f3e29df16edea5a1385262d14d4",
+              "num_params": 11651,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.4729559421539307,
+              "val_nll_raw": 1.4729559421539307,
+              "val_nll_smoothed": 1.4713341244872273
+            },
+            "val_history_sha256": "2553b00c871ae52c733bb8cedc6e778813a7ac7e7ec14406d9adc8e3a7402a37"
+          }
+        ],
+        "31002": [
+          {
+            "D": {
+              "00": -0.15603549890500423,
+              "01": -0.169494313349294,
+              "10": -0.1475081765020655,
+              "11": -0.1548440686551587
+            },
+            "H": 0.0011914302498455265,
+            "I": 0.006122922291196542,
+            "R": {
+              "00": {
+                "1024": 0.013841027596161334,
+                "256": 0.05084997178330085,
+                "64": 0.16987652650116558
+              },
+              "01": {
+                "1024": 0.22329601824419204,
+                "256": 0.2893487123664378,
+                "64": 0.39279033159348603
+              },
+              "10": {
+                "1024": 0.015732491698206258,
+                "256": 0.05747612194959026,
+                "64": 0.16324066820027175
+              },
+              "11": {
+                "1024": 0.22769156683263853,
+                "256": 0.28615694416474485,
+                "64": 0.38253563548779723
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.168161290725589,
+                "256": 2.1239895025784907,
+                "64": 1.9853152880549076
+              },
+              "01": {
+                "1024": 1.9968657233240201,
+                "256": 1.974760449302624,
+                "64": 1.886280597908042
+              },
+              "10": {
+                "1024": 2.1505117096431423,
+                "256": 2.1212617737932975,
+                "64": 1.9544310250605559
+              },
+              "11": {
+                "1024": 1.9930373844726994,
+                "256": 1.967314622374062,
+                "64": 1.8937301786045937
+              }
+            },
+            "dV": {
+              "00": 0.1828460026706813,
+              "01": 0.1105851254159782,
+              "10": 0.19608068458258643,
+              "11": 0.09930720586810571
+            },
+            "dV11": 0.09930720586810571,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.715047651901841,
+              "fit_wall_seconds": 0.12121477723121643,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.5937833320349455,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "2bf84dc6ca018405485ef384e0a7d3eeb83208f87dc179396137029386aea980",
+            "history_sha256": "03a9ce770c479e9a98f0aaf86222b6d6ef84a6f8d9ebbd88c8e15aa5f7aab6f6",
+            "rep": 0,
+            "streams": {
+              "eval_mc_seed": 4553834967968302153,
+              "eval_substreams": {
+                "00": {
+                  "1024": 4553834967968302227,
+                  "256": 4553834967968302190,
+                  "64": 4553834967968302153
+                },
+                "01": {
+                  "1024": 4553834967968304245,
+                  "256": 4553834967968304208,
+                  "64": 4553834967968304171
+                },
+                "10": {
+                  "1024": 4553834967968303236,
+                  "256": 4553834967968303199,
+                  "64": 4553834967968303162
+                },
+                "11": {
+                  "1024": 4553834967968305254,
+                  "256": 4553834967968305217,
+                  "64": 4553834967968305180
+                }
+              },
+              "train_hands_seed": 7857072092862278356,
+              "train_model_seed": 8461274225473494043,
+              "val_hands_seed": 270098922868066264
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.5273792743682861,
+              "fitted_policy_sha256": "2bf84dc6ca018405485ef384e0a7d3eeb83208f87dc179396137029386aea980",
+              "initial_train_nll": 1.5615941286087036,
+              "lr": 0.001,
+              "model_state_sha256": "fcaa480b422b2eca92acbad7701dd8e1d8a2b1289ccedd6c92ac6073c1f780ad",
+              "num_params": 11651,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.367080807685852,
+              "val_nll_raw": 1.367080807685852,
+              "val_nll_smoothed": 1.3666967868267532
+            },
+            "val_history_sha256": "8df9dca307968fb36b9487763959dfeb13a47df3ea1a55cc8e5e5274585304f2"
+          },
+          {
+            "D": {
+              "00": -0.15446523026745368,
+              "01": -0.1604289966141471,
+              "10": -0.16211583976022384,
+              "11": -0.18280980344374967
+            },
+            "H": -0.02834457317629599,
+            "I": -0.014730197336832396,
+            "R": {
+              "00": {
+                "1024": 0.018884683628970875,
+                "256": 0.05160065790786594,
+                "64": 0.17334991389642454
+              },
+              "01": {
+                "1024": 0.18867623314690235,
+                "256": 0.241003751137045,
+                "64": 0.34910522976104946
+              },
+              "10": {
+                "1024": 0.016715202289794805,
+                "256": 0.05688200071900233,
+                "64": 0.17883104205001865
+              },
+              "11": {
+                "1024": 0.1852103100480608,
+                "256": 0.23358662486262083,
+                "64": 0.36802011349181046
+              }
+            },
+            "V": {
+              "00": {
+                "1024": 2.148410775354878,
+                "256": 2.138932241056736,
+                "64": 1.987735693453966
+              },
+              "01": {
+                "1024": 2.07450058085204,
+                "256": 2.0736538889949374,
+                "64": 1.9564128725988883
+              },
+              "10": {
+                "1024": 2.1429071663324333,
+                "256": 2.1304893663476654,
+                "64": 1.9349133385279231
+              },
+              "11": {
+                "1024": 2.0764699576037606,
+                "256": 2.0810115864276266,
+                "64": 1.920032716945724
+              }
+            },
+            "dV": {
+              "00": 0.16067508190091173,
+              "01": 0.11808770825315151,
+              "10": 0.20799382780451015,
+              "11": 0.15643724065803655
+            },
+            "dV11": 0.15643724065803655,
+            "eval_accounting": {
+              "batch_wall_seconds": 4.610304923728108,
+              "fit_wall_seconds": 0.06944147869944572,
+              "forced_action_infosets_zero_draws": 0,
+              "mc_repeats_per_infoset": 32,
+              "nominal_root_budgets": [
+                64,
+                256,
+                1024
+              ],
+              "non_forced_infosets": 4032,
+              "offline_eval_wall_seconds": 4.5408175475895405,
+              "offline_projection_method": "cpu_exact_tree_dp_plus_pmf_flat_mc",
+              "timing_note": "offline_eval_wall_seconds measures full-tree table evaluation, not per-decision online latency."
+            },
+            "fitted_policy_sha256": "20b4e1b0ce46678056e69e6cdd529024638ca54e09d04977090760f98b218978",
+            "history_sha256": "836dcdd5e6dede987baf63e938570dd02e8ceedbebeb57f50e36cc1210648ce5",
+            "rep": 1,
+            "streams": {
+              "eval_mc_seed": 16587623047431164127,
+              "eval_substreams": {
+                "00": {
+                  "1024": 16587623047431164201,
+                  "256": 16587623047431164164,
+                  "64": 16587623047431164127
+                },
+                "01": {
+                  "1024": 16587623047431166219,
+                  "256": 16587623047431166182,
+                  "64": 16587623047431166145
+                },
+                "10": {
+                  "1024": 16587623047431165210,
+                  "256": 16587623047431165173,
+                  "64": 16587623047431165136
+                },
+                "11": {
+                  "1024": 16587623047431167228,
+                  "256": 16587623047431167191,
+                  "64": 16587623047431167154
+                }
+              },
+              "train_hands_seed": 12822748935329415003,
+              "train_model_seed": 416194568213884333,
+              "val_hands_seed": 270098922868066264
+            },
+            "train": {
+              "batch_size": 64,
+              "capacity": "S",
+              "device": "cpu",
+              "epochs": 4,
+              "final_train_nll": 1.2850167751312256,
+              "fitted_policy_sha256": "20b4e1b0ce46678056e69e6cdd529024638ca54e09d04977090760f98b218978",
+              "initial_train_nll": 1.3234885931015015,
+              "lr": 0.001,
+              "model_state_sha256": "5a7092ce42f76f83329da10e5e35dea75be4ac3c44ba8ce03cded47b377778c0",
+              "num_params": 11651,
+              "smooth": 0.05,
+              "train_hands": 64,
+              "val_nll": 1.3555214405059814,
+              "val_nll_raw": 1.3555214405059814,
+              "val_nll_smoothed": 1.3556656030093381
+            },
+            "val_history_sha256": "8df9dca307968fb36b9487763959dfeb13a47df3ea1a55cc8e5e5274585304f2"
+          }
+        ]
+      }
+    }
+  },
+  "sealed_opponents_touched": false,
+  "source_sha256": {
+    "docs/p2-gatekeeper-ruling.md": "bf5ef14b41f229e1339d670cb5e38d0d52413ea63ce27ac5da3ca83142795c71",
+    "docs/p2-stage1-prelaunch-audit.md": "966c45e63a4643d8b46da1626618544226a1124fa8f985d33f8f6e7771a5bb6d",
+    "scripts/run_p2_stage1.py": "1457b689f2ceb156cfbb49320e6090abbcde8899fce013f2dbd8f7216e4008a7",
+    "src/p2_neural_models.py": "b58e3601572f7dcb02d1ee20fa6152ce986f6418bcc623cb45ed7d6b3b254dc9",
+    "src/p2_nfsp.py": "687cfcec6f8e4466c50a4670690dff1e4c8e6d68176a5119909e8a4d870aaff8",
+    "src/p2_stage1_engine.py": "1566ef8acfbf42994ad0cb76e20922ead46fb0a198337dcd865c611668a9aa3a",
+    "src/p2_stage1_eval.py": "c9638e405031a19108ab257d0a0db718be314186eb414a0793bec3698d2ee6f5",
+    "src/p2_stage1_train.py": "3bea3458814cbd42960dbb5f1c2970ec53d09201ea904a5b0dfe16ef1d824099"
+  },
+  "stage": "P2_STAGE1_CPU_SMOKE",
+  "stage1_formal_passed": null,
+  "status": "DEVELOPMENT_ONLY",
+  "timings": {
+    "cpu_seconds": 1147.7122264470001,
+    "end_to_end_wall_seconds": 94.67145809344947,
+    "precompute_wall_seconds": 12.344406394287944
+  },
+  "validation_history_sha256": {
+    "liars_dice_1x6": {
+      "31001": "41d5941942a31be88b6397586671a662a7a830b75f594813b4b1c1f2d0cdb506",
+      "31002": "10b53e9c781f1fe70ce169bd0e0db1aefcb44dbcaff381b4cb5eab7d0c94f16c"
+    },
+    "univ_6r2s": {
+      "31001": "2553b00c871ae52c733bb8cedc6e778813a7ac7e7ec14406d9adc8e3a7402a37",
+      "31002": "8df9dca307968fb36b9487763959dfeb13a47df3ea1a55cc8e5e5274585304f2"
+    }
+  }
+}

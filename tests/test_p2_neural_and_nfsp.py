@@ -120,19 +120,23 @@ class P2NeuralAndNFSPTests(unittest.TestCase):
         for gk in games:
             ctree = compile_tree(gk)
             pol1, meta1, _ = train_nfsp_opponent(
-                ctree=ctree, seed=31001, num_episodes=256, eta=0.1, device_str="cpu", smooth=0.05
+                ctree=ctree, seed=31001, num_episodes=1024, eta=0.1, device_str="cpu", smooth=0.05
             )
             pol1_b, meta1_b, _ = train_nfsp_opponent(
-                ctree=ctree, seed=31001, num_episodes=256, eta=0.1, device_str="cpu", smooth=0.05
+                ctree=ctree, seed=31001, num_episodes=1024, eta=0.1, device_str="cpu", smooth=0.05
             )
             pol2, meta2, _ = train_nfsp_opponent(
-                ctree=ctree, seed=31002, num_episodes=256, eta=0.1, device_str="cpu", smooth=0.05
+                ctree=ctree, seed=31002, num_episodes=1024, eta=0.1, device_str="cpu", smooth=0.05
             )
             self.assertEqual(meta1["policy_sha256"], meta1_b["policy_sha256"])
             self.assertTrue(np.array_equal(pol1, pol1_b))
             self.assertNotEqual(meta1["policy_sha256"], meta2["policy_sha256"])
             self.assertGreater(meta1["rl_updates"], 0)
             self.assertGreater(meta1["sl_reservoir_size"], 0)
+            self.assertGreater(meta1["sl_updates"], 0)
+            self.assertIsNotNone(meta1["last_sl_loss"])
+            self.assertEqual(meta1["avg_state_sha256"], meta1_b["avg_state_sha256"])
+            self.assertNotEqual(meta1["avg_state_sha256"], meta2["avg_state_sha256"])
             for i in range(len(ctree.info_keys)):
                 m = ctree.legal_masks[i]
                 k = int(m.sum())

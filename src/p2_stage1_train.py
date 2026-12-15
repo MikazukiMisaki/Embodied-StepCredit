@@ -2,25 +2,27 @@
 
 Implements:
 - Domain-separated alternating-seat visible hand sampling from CompiledTree.
-- Exact marginal log-likelihood over compatible hidden opponent private types
-  (both revealed-at-showdown/challenge and fully masked modes), with zero future leakage.
-- Fixed Stage 1/2 optimizer recipe: AdamW (lr=1e-3, batch_size=64 hands, epochs=20, last epoch).
-- Independent validation NLL reporting and CPU/GPU FP32 parity verification (<= 1e-5).
+- Strict visibility boundary: VisibleHandRecord never stores hidden opponent private types
+  (revealed showdowns/challenges collapse to a single compatible branch; masked or fold
+  hands retain only the uniform prior over all compatible hidden types).
+- Exact marginal log-likelihood over compatible hidden opponent private types, both in
+  PyTorch (for training) and pure NumPy (for exact smoothed-policy validation NLL).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
-from typing import Any
+import math
+from typing import Any, Sequence
 
 import numpy as np
 
+from src.p2_opponents import check_policy
 from src.p2_stage1_engine import (
     CompiledTree,
     HAS_TORCH,
     OpponentModelNet,
     apply_legal_smoothing,
-    domain_seed,
     load_p2_game,
 )
 
@@ -78,7 +80,8 @@ def build_history_index(ctree: CompiledTree) -> HistoryTreeIndex:
                 get_hid(ch)
                 stack.append(ch)
 
-    assert len(nodes) == len(ctree.hist_is_terminal), "CompiledTree node count mismatch"
+    if len(nodes) != len(ctree.hist_is_terminal):
+        raise ValueError("CompiledTree node count mismatch")
     chance_slot_to_action = np.full((len(nodes), ctree.chance_width), -1, dtype=np.int32)
     for hid, st in enumerate(nodes):
         if st.is_chance_node():
@@ -94,13 +97,16 @@ def build_history_index(ctree: CompiledTree) -> HistoryTreeIndex:
     )
 
 
-@dataclass
+@dataclass(frozen=True)
 class VisibleHandRecord:
-    """One visible hand expanded into all compatible hidden-type opponent trajectories."""
+    """One visible hand expanded into all compatible hidden-type opponent trajectories.
+
+    Hidden opponent private truth is intentionally absent from this record. On revealed
+    showdowns/challenges (`not masked and is_showdown`), `compat_types` has length 1.
+    """
 
     obs_seat: int
     own_priv: int
-    true_opp_priv: int
     board_card: int | None
     is_showdown: bool
     compat_types: tuple[int, ...]
@@ -122,7 +128,7 @@ def _extract_compatible_branches(
 ) -> VisibleHandRecord:
     opp_seat = 1 - obs_seat
     if (not masked) and is_showdown:
-        compat = (true_opp_priv,)
+        compat = (int(true_opp_priv),)
     elif ctree.game_key == "univ_6r2s":
         compat = tuple(
             z for z in range(12) if z != own_priv and (board_card is None or z != board_card)
@@ -130,7 +136,9 @@ def _extract_compatible_branches(
     else:
         compat = tuple(range(6))
 
-    log_prior = -float(np.log(len(compat)))
+    if not compat:
+        raise ValueError("No compatible hidden types for visible hand")
+    log_prior = -math.log(len(compat))
     compat_log_priors = tuple(log_prior for _ in compat)
     compat_steps: list[tuple[tuple[int, int], ...]] = []
 
@@ -145,17 +153,19 @@ def _extract_compatible_branches(
                 seat = int(ctree.hist_player[hid])
                 if seat == opp_seat:
                     ii = int(ctree.hist_info_idx[hid])
-                    assert ctree.legal_masks[ii, ev], f"Illegal action {ev} at info {ii}"
+                    if not ctree.legal_masks[ii, ev]:
+                        raise ValueError(f"Illegal action {ev} at info {ii}")
+                    if ctree.info_keys[ii][0] != opp_seat:
+                        raise ValueError(f"Seat mismatch at info {ii}")
                     steps.append((ii, ev))
             prefix.append(ev)
         compat_steps.append(tuple(steps))
 
     return VisibleHandRecord(
-        obs_seat=obs_seat,
-        own_priv=own_priv,
-        true_opp_priv=true_opp_priv,
-        board_card=board_card,
-        is_showdown=is_showdown,
+        obs_seat=int(obs_seat),
+        own_priv=int(own_priv),
+        board_card=int(board_card) if board_card is not None else None,
+        is_showdown=bool(is_showdown),
         compat_types=compat,
         compat_log_priors=compat_log_priors,
         compat_steps=tuple(compat_steps),
@@ -172,6 +182,8 @@ def sample_visible_hands(
     masked: bool = False,
 ) -> list[VisibleHandRecord]:
     """Sample num_hands alternating-seat visible hands against opp_pol."""
+    check_policy(ctree, logger_pol)
+    check_policy(ctree, opp_pol)
     rng = np.random.default_rng(int(seed))
     records: list[VisibleHandRecord] = []
 
@@ -179,12 +191,10 @@ def sample_visible_hands(
         obs_seat = t % 2
         opp_seat = 1 - obs_seat
         hid = 0
-        # Two initial private chance draws
         priv = [0, 0]
         for seat_c in (0, 1):
             probs = ctree.hist_chance_prob[hid]
-            valid = probs > 0.0
-            slots = np.flatnonzero(valid)
+            slots = np.flatnonzero(probs > 0.0)
             slot = int(rng.choice(slots, p=probs[slots]))
             priv[seat_c] = int(hindex.chance_slot_to_action[hid, slot])
             hid = int(ctree.hist_chance_to_child[hid, slot])
@@ -235,14 +245,43 @@ def sample_visible_hands(
     return records
 
 
-def hash_visible_hands(records: list[VisibleHandRecord]) -> str:
-    """Deterministic SHA-256 over sampled visible hand records (excluding hidden truth)."""
+def hash_visible_hands(records: Sequence[VisibleHandRecord]) -> str:
+    """Deterministic SHA-256 over sampled visible hand records."""
     h = sha256()
     for r in records:
         payload = (r.obs_seat, r.own_priv, r.board_card, r.is_showdown, r.compat_types, r.compat_steps)
         h.update(repr(payload).encode("utf-8"))
         h.update(b"\n")
     return h.hexdigest()
+
+
+def exact_table_marginal_nll(
+    ctree: CompiledTree,
+    policy_table: np.ndarray,
+    records: Sequence[VisibleHandRecord],
+) -> float:
+    """Exact mean marginal NLL of a full behavioral policy table on visible hands."""
+    check_policy(ctree, policy_table, full_support=True)
+    if not records:
+        raise ValueError("Empty records for marginal NLL evaluation")
+    total = 0.0
+    for rec in records:
+        branch_lls = []
+        for lp, steps in zip(rec.compat_log_priors, rec.compat_steps):
+            ll = float(lp)
+            for ii, act in steps:
+                p = float(policy_table[ii, act])
+                if not math.isfinite(p) or p <= 0.0:
+                    raise ValueError(f"Non-positive or non-finite policy probability at ({ii}, {act}): {p}")
+                ll += math.log(p)
+            branch_lls.append(ll)
+        m = max(branch_lls)
+        hand_ll = m + math.log(sum(math.exp(x - m) for x in branch_lls))
+        total -= hand_ll
+    mean_nll = total / len(records)
+    if not math.isfinite(mean_nll):
+        raise ValueError(f"Non-finite table marginal NLL: {mean_nll}")
+    return float(mean_nll)
 
 
 @dataclass
@@ -257,18 +296,22 @@ class PackedMarginalBatch:
     branch_log_prior: Any   # FloatTensor [num_hands, max_compat] (-inf for padded slots)
 
 
-def pack_marginal_batch(records: list[VisibleHandRecord], device: Any) -> PackedMarginalBatch:
+def pack_marginal_batch(records: Sequence[VisibleHandRecord], device: Any) -> PackedMarginalBatch:
     if torch is None:
         raise ImportError("PyTorch is required to pack marginal NLL batches")
+    if not records:
+        raise ValueError("Cannot pack an empty batch of visible hands")
     num_hands = len(records)
     max_compat = max(len(r.compat_types) for r in records)
-    prior = np.full((num_hands, max_compat), -1e30, dtype=np.float32)
+    prior = np.full((num_hands, max_compat), -np.inf, dtype=np.float32)
 
     step_infos: list[int] = []
     step_acts: list[int] = []
     step_branches: list[int] = []
 
     for hi, rec in enumerate(records):
+        if len(rec.compat_log_priors) != len(rec.compat_steps) or not rec.compat_steps:
+            raise ValueError(f"Malformed compatible branches at hand {hi}")
         for bi, (lp, steps) in enumerate(zip(rec.compat_log_priors, rec.compat_steps)):
             prior[hi, bi] = float(lp)
             flat_b = hi * max_compat + bi
@@ -294,13 +337,15 @@ def marginal_nll_loss(
     batch: PackedMarginalBatch,
 ) -> Any:
     """Compute exact mean visible-trajectory marginal negative log-likelihood."""
-    neg_inf = torch.tensor(-1e9, device=info_tensors_dev.device, dtype=torch.float32)
+    neg_inf = torch.tensor(float("-inf"), device=info_tensors_dev.device, dtype=torch.float32)
     if batch.step_info_idx.numel() == 0:
         hand_ll = torch.logsumexp(batch.branch_log_prior, dim=1)
         return -hand_ll.mean()
 
     uniq_idx, inv = torch.unique(batch.step_info_idx, return_inverse=True)
     logits = model(info_tensors_dev[uniq_idx])
+    if not torch.isfinite(logits).all():
+        raise ValueError("Non-finite logits produced during marginal NLL forward")
     masked_logits = torch.where(legal_masks_dev[uniq_idx], logits, neg_inf)
     log_probs = F_nn.log_softmax(masked_logits, dim=-1)
     step_ll = log_probs[inv, batch.step_action]
@@ -308,13 +353,16 @@ def marginal_nll_loss(
     branch_ll = batch.branch_log_prior.reshape(-1).clone()
     branch_ll.scatter_add_(0, batch.step_flat_branch, step_ll)
     hand_ll = torch.logsumexp(branch_ll.view(batch.num_hands, batch.max_compat), dim=1)
-    return -hand_ll.mean()
+    loss = -hand_ll.mean()
+    if not torch.isfinite(loss):
+        raise ValueError(f"Non-finite marginal NLL loss: {loss.item()}")
+    return loss
 
 
 def evaluate_marginal_nll(
     model: Any,
     ctree: CompiledTree,
-    records: list[VisibleHandRecord],
+    records: Sequence[VisibleHandRecord],
     device: Any,
 ) -> float:
     """Evaluate exact mean marginal NLL on a validation set without gradient tracking."""
@@ -329,8 +377,8 @@ def evaluate_marginal_nll(
 
 def train_neural_opponent(
     ctree: CompiledTree,
-    train_records: list[VisibleHandRecord],
-    val_records: list[VisibleHandRecord] | None,
+    train_records: Sequence[VisibleHandRecord],
+    val_records: Sequence[VisibleHandRecord] | None,
     capacity: str,
     train_seed: int,
     device_str: str = "cpu",
@@ -374,55 +422,33 @@ def train_neural_opponent(
         epoch_losses.append(tot_loss / max(1, tot_count))
 
     model.eval()
-    neg_inf = torch.tensor(-1e9, device=device, dtype=torch.float32)
+    neg_inf = torch.tensor(float("-inf"), device=device, dtype=torch.float32)
     with torch.no_grad():
         logits = model(info_t)
+        if not torch.isfinite(logits).all():
+            raise ValueError("Non-finite logits at inference")
         masked_logits = torch.where(mask_t, logits, neg_inf)
         probs = torch.softmax(masked_logits, dim=-1).cpu().numpy().astype(np.float64)
+    if not np.isfinite(probs).all():
+        raise ValueError("Non-finite raw probabilities before smoothing")
+    if (not np.isfinite(probs).all()) or np.any(probs < 0) or np.any(probs[~ctree.legal_masks] != 0) or float(np.max(np.abs(probs.sum(axis=1) - 1.0))) > 1e-5:
+        raise ValueError("Invalid FP32 softmax probabilities before smoothing")
     fitted_pol = apply_legal_smoothing(ctree, probs, smooth=smooth)
+    check_policy(ctree, fitted_pol, full_support=True)
+    fitted_pol.setflags(write=False)
 
     val_nll = evaluate_marginal_nll(model, ctree, val_records, device) if val_records else None
+    val_nll_smoothed = exact_table_marginal_nll(ctree, fitted_pol, val_records) if val_records else None
     metrics = {
         "capacity": capacity,
         "train_hands": n,
         "epochs": epochs,
         "batch_size": batch_size,
         "lr": lr,
-        "initial_train_nll": round(epoch_losses[0], 6),
-        "final_train_nll": round(epoch_losses[-1], 6),
-        "val_nll": round(val_nll, 6) if val_nll is not None else None,
+        "initial_train_nll": float(epoch_losses[0]),
+        "final_train_nll": float(epoch_losses[-1]),
+        "val_nll": float(val_nll) if val_nll is not None else None,
+        "val_nll_smoothed": float(val_nll_smoothed) if val_nll_smoothed is not None else None,
         "device": str(device),
     }
     return model, fitted_pol, metrics
-
-
-def verify_cpu_gpu_fp32_parity(ctree: CompiledTree, capacity: str, seed: int = 31001) -> dict[str, Any]:
-    """Verify CPU vs CUDA FP32 masked probabilities agree within <= 1e-5."""
-    if torch is None or not torch.cuda.is_available():
-        raise RuntimeError("CUDA is required for CPU/GPU FP32 parity check")
-    torch.manual_seed(int(seed))
-    net_cpu = OpponentModelNet(ctree.info_dim, ctree.num_actions, capacity=capacity).eval()
-    net_gpu = OpponentModelNet(ctree.info_dim, ctree.num_actions, capacity=capacity).eval().cuda()
-    net_gpu.load_state_dict(net_cpu.state_dict())
-
-    x_cpu = torch.from_numpy(ctree.info_tensors).to(dtype=torch.float32)
-    m_cpu = torch.from_numpy(ctree.legal_masks)
-    x_gpu = x_cpu.cuda()
-    m_gpu = m_cpu.cuda()
-
-    with torch.no_grad():
-        lc = net_cpu(x_cpu)
-        pc = torch.softmax(torch.where(m_cpu, lc, torch.tensor(-1e9)), dim=-1).numpy()
-        lg = net_gpu(x_gpu)
-        pg = torch.softmax(torch.where(m_gpu, lg, torch.tensor(-1e9, device="cuda")), dim=-1).cpu().numpy()
-
-    max_abs_err = float(np.max(np.abs(pc - pg)))
-    illegal_max_gpu = float(np.max(np.abs(pg[~ctree.legal_masks]))) if (~ctree.legal_masks).any() else 0.0
-    assert max_abs_err <= 1e-5, f"CPU/GPU FP32 parity failed: {max_abs_err} > 1e-5"
-    assert illegal_max_gpu < 1e-6, f"Illegal probability leak on GPU: {illegal_max_gpu}"
-    return {
-        "capacity": capacity,
-        "max_abs_prob_diff": max_abs_err,
-        "max_illegal_prob_gpu": illegal_max_gpu,
-        "passed_1e5_gate": max_abs_err <= 1e-5,
-    }
