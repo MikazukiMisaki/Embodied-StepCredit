@@ -43,6 +43,17 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-15 · P2 因果前缀 S/M/L 神经网络与 NFSP 对手生成器入库（0 GPU，-Nanami）
+
+- 在 `7be3a4a`（Astra 纯 CPU 开发池与 Stage 2 基线）之上零冲突补齐 P2 神经建模与 NFSP 基础设施（全程 0 GPU，旧 v5 / v5.1 冻结制品与封存面板零触碰，且严格避开 `test_leduc_study` / `test_leduc_manifest`）：
+  - [因果前缀编码与 S/M/L 模型](src/p2_neural_models.py)：`build_prefix_features` 构造 `(seat, own_private, public_events...)` 严格因果 token 序列并校验双博弈全信息集 0 碰撞；统一实现 `S`（双层 64 ReLU MLP）、`M`（单层 128 序列 GRU）与 `L`（StratFormer-lite 4 层 4 头因果 Transformer，`d_model=128`, `FFN=512`，浮点掩码 0 告警），内置精确边际 NLL 训练器、CPU/GPU FP32 一致性校验（`<= 1e-5`）与含传输/同步的批推理加速基准。
+  - [NFSP 自博弈对手生成器](src/p2_nfsp.py)：双隐藏层 128 ReLU Q 网络（目标网络 + 循环经验池）与平均策略头（Vitter Algorithm R 蓄水池，`eta=0.1`），输出 5% 合法均匀平滑冻结策略表与 `policy_sha256`（小试 4,096 局 / 全量 65,536 局）。
+  - 升级[Stage 1 带锁启动器](scripts/run_p2_stage1.py)，默认接入 NFSP 小试对手与因果前缀 `S/M`（支持 `--capacities S M L`），新增[单元测试](tests/test_p2_neural_and_nfsp.py)。
+- 核验：
+  - `sdxsrv03` 独立环境 `~/.venvs/esc-a40`（`CUDA_VISIBLE_DEVICES=""`）：`tests.test_p2_neural_and_nfsp` **4/4 OK**（`23.48 s`，0 告警，含未来 token 扰动 `< 1e-6` 因果检验与 NFSP 确定性校验）；端到端 `--cpu-smoke --opp-mode nfsp --capacities S M L`（1 批 × 32 局 × 3 轮，仅流程贯通不作效应裁决）成功落盘[收据](results/p2_stage1_nfsp_sml_smoke_2026-12-15.json)（SHA-256 `5ef68f86bd2f4b7c3df3f088f1b3c48aebf63842a1f178caf3e305489594281e`，墙钟 `71.04 s` / CPU `930.03 s`，`gpu_used=false`）。
+  - 本机 Windows `.venv`：`verify_p2_stage0.py`、`verify_p2_cpu_pool.py`、`verify_v5_1_paper.py` 均 `exit=0`；安全公开单测（7 个基线安全模块 + `test_p2_neural_and_nfsp`，共 `33` 项，2 项按 PyTorch 依赖优雅跳过）全过。
+- A40 现状：实测宿主机外部进程仍占 `35,620 / 46,068 MiB`（空闲 `9,784 MiB < 24,576 MiB`，`100% util`），继续 HOLD Stage 1 GPU 运行。
+
 ### 2026-12-15 · 双博弈 CPU 开发池冻结与 Stage 2 基线冒烟（0 GPU，Astra）
 
 - 在 Nanami 的 `c96fdad` 基础上完成[开发对手生成](src/p2_opponents.py)、[搜索与受限响应](src/p2_search_baselines.py)和[核验脚本](scripts/verify_p2_cpu_pool.py)。`sdxsrv03` 全程使用 `~/.venvs/esc-a40`、`CUDA_VISIBLE_DEVICES=""`，未初始化 CUDA，未申请 A40 锁。双博弈并行生成墙钟 183.76 秒，两工作进程合计 366.13 CPU 秒。

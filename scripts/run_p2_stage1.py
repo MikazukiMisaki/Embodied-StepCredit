@@ -3,12 +3,12 @@
 Follows docs/p2-gatekeeper-ruling.md Stage 1 gates:
 1. Non-blocking exclusive flock on /tmp/alfworld-a40-shared.lock + >= 24,576 MiB free VRAM
    verified both before and inside the lock before CUDA initialization.
-2. CPU vs GPU FP32 masked probability parity (max abs diff <= 1e-5).
-3. Batched neural inference + legal normalization speedup gate (5 warmup, 20 repeats,
-   aggregate CPU_sum / GPU_sum >= 3.0x; stops and archives immediately if < 3.0x).
-4. Pilot matrix: 2 games (univ_6r2s, liars_dice_1x6) x 2 dev seeds (31001, 31002) x S/M
-   x 16 batches (T=256) x 4 cells (00/10/01/11) x N in {64, 256, 1024}, plus 10,000-rep
-   within-seed paired bootstrap (seed 31099) against delta = 0.005 (poker) / 0.002 (dice).
+2. CPU vs GPU FP32 masked probability parity (max abs diff <= 1e-5) for S/M causal prefix models.
+3. Batched neural inference + legal normalization speedup gate (including host/device transfer
+   and sync, 5 warmup, 20 repeats, aggregate CPU_sum / GPU_sum >= 3.0x; stops if < 3.0x).
+4. Pilot matrix: 2 games (univ_6r2s, liars_dice_1x6) x 2 dev seeds (31001, 31002; NFSP 4,096
+   episodes, 5% smoothed) x S/M x 16 batches (T=256) x 4 cells (00/10/01/11) x N in {64, 256, 1024},
+   plus 10,000-rep within-seed paired bootstrap (seed 31099) against delta = 0.005 (poker) / 0.002 (dice).
 """
 from __future__ import annotations
 
@@ -31,10 +31,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.p2_neural_models import (  # noqa: E402
+    benchmark_p2_batch_inference,
+    build_p2_model,
+    build_prefix_features,
+    train_p2_neural_opponent,
+    verify_p2_cpu_gpu_fp32_parity,
+)
+from src.p2_nfsp import NFSP_PILOT_EPISODES, hash_policy_table, train_nfsp_opponent  # noqa: E402
 from src.p2_stage1_engine import (  # noqa: E402
     PILOT_SEEDS,
-    OpponentModelNet,
-    benchmark_batch_inference,
+    apply_legal_smoothing,
     build_pilot_opponent_pool,
     compile_tree,
     domain_seed,
@@ -50,15 +57,13 @@ from src.p2_stage1_train import (  # noqa: E402
     build_history_index,
     hash_visible_hands,
     sample_visible_hands,
-    train_neural_opponent,
-    verify_cpu_gpu_fp32_parity,
 )
 
 LOCK_PATH = Path("/tmp/alfworld-a40-shared.lock")
 MIN_FREE_MIB = 24576
 MAX_STAGE1_GPU_SECONDS = 4 * 3600
 GAMES = ("univ_6r2s", "liars_dice_1x6")
-CAPACITIES = ("S", "M")
+DEFAULT_CAPACITIES = ("S", "M")
 
 
 def query_gpu_status() -> dict[str, Any]:
@@ -111,7 +116,11 @@ def acquire_a40_lock(lock_path: Path = LOCK_PATH):
             os.close(fd)
 
 
-def run_gpu_speedup_and_parity_gate(trees: dict[str, Any], batch_size: int = 256) -> dict[str, Any]:
+def run_gpu_speedup_and_parity_gate(
+    feats_by_game: dict[str, Any],
+    capacities: tuple[str, ...],
+    batch_size: int = 1024,
+) -> dict[str, Any]:
     import torch
 
     parity_results: dict[str, Any] = {}
@@ -119,14 +128,14 @@ def run_gpu_speedup_and_parity_gate(trees: dict[str, Any], batch_size: int = 256
     cpu_sum = 0.0
     gpu_sum = 0.0
 
-    for game_key, ctree in trees.items():
-        for cap in CAPACITIES:
+    for game_key, feats in feats_by_game.items():
+        for cap in capacities:
             key = f"{game_key}:{cap}"
-            parity_results[key] = verify_cpu_gpu_fp32_parity(ctree, cap, seed=31001)
-            torch.manual_seed(domain_seed("dev", game_key, 31001, 0, f"bench_{cap}"))
-            net = OpponentModelNet(ctree.info_dim, ctree.num_actions, capacity=cap)
-            b_cpu = benchmark_batch_inference(net, ctree, batch_size=batch_size, warmup=5, repeats=20, use_cuda=False)
-            b_gpu = benchmark_batch_inference(net, ctree, batch_size=batch_size, warmup=5, repeats=20, use_cuda=True)
+            parity_results[key] = verify_p2_cpu_gpu_fp32_parity(feats, cap, seed=31001)
+            torch.manual_seed(domain_seed("dev", game_key, 31001, 0, f"bench_{cap}") % (2**31 - 1))
+            net = build_p2_model(cap, feats)
+            b_cpu = benchmark_p2_batch_inference(net, feats, batch_size=batch_size, warmup=5, repeats=20, use_cuda=False)
+            b_gpu = benchmark_p2_batch_inference(net, feats, batch_size=batch_size, warmup=5, repeats=20, use_cuda=True)
             cpu_sum += b_cpu["median_ms"]
             gpu_sum += b_gpu["median_ms"]
             bench_results[key] = {
@@ -147,8 +156,49 @@ def run_gpu_speedup_and_parity_gate(trees: dict[str, Any], batch_size: int = 256
     }
 
 
+def _build_pilot_opponents(
+    trees: dict[str, Any],
+    opp_mode: str,
+    nfsp_episodes: int,
+    device_str: str,
+) -> tuple[dict[str, dict[int, np.ndarray]], dict[str, dict[str, Any]]]:
+    opps: dict[str, dict[int, np.ndarray]] = {}
+    metas: dict[str, dict[str, Any]] = {}
+    for gk, ctree in trees.items():
+        opps[gk] = {}
+        metas[gk] = {}
+        if opp_mode == "nfsp":
+            for sd in PILOT_SEEDS:
+                pol, meta, _ = train_nfsp_opponent(
+                    ctree=ctree,
+                    seed=sd,
+                    num_episodes=nfsp_episodes,
+                    eta=0.1,
+                    device_str=device_str,
+                    smooth=0.05,
+                )
+                opps[gk][sd] = pol
+                metas[gk][str(sd)] = meta
+        elif opp_mode == "mccfr":
+            pool = build_pilot_opponent_pool(gk, seeds=PILOT_SEEDS)
+            for sd in PILOT_SEEDS:
+                pol = pool[f"mccfr_4k_s{sd}"]
+                opps[gk][sd] = pol
+                metas[gk][str(sd)] = {
+                    "kind": "mccfr_4k",
+                    "seed": int(sd),
+                    "policy_sha256": hash_policy_table(pol),
+                }
+        else:
+            raise ValueError(f"Unsupported opp_mode: {opp_mode}")
+    return opps, metas
+
+
 def execute_pilot(
     cpu_smoke: bool,
+    capacities: tuple[str, ...],
+    opp_mode: str,
+    nfsp_episodes: int,
     batches_per_seed: int,
     train_hands: int,
     val_hands: int,
@@ -156,6 +206,7 @@ def execute_pilot(
     mc_repeats: int,
     bootstrap_reps: int,
     masked: bool,
+    bench_batch_size: int,
     gpu_info: dict[str, Any] | None,
 ) -> dict[str, Any]:
     t_wall0 = time.perf_counter()
@@ -165,10 +216,11 @@ def execute_pilot(
     trees = {gk: compile_tree(gk) for gk in GAMES}
     dps = {gk: build_fast_tree_dp(trees[gk]) for gk in GAMES}
     hindices = {gk: build_history_index(trees[gk]) for gk in GAMES}
+    feats_by_game = {gk: build_prefix_features(trees[gk], hindices[gk]) for gk in GAMES}
 
     gpu_gate = None
     if not cpu_smoke:
-        gpu_gate = run_gpu_speedup_and_parity_gate(trees, batch_size=256)
+        gpu_gate = run_gpu_speedup_and_parity_gate(feats_by_game, capacities=capacities, batch_size=bench_batch_size)
         if not gpu_gate["passes_3x_gate"]:
             return {
                 "status": "DEVELOPMENT_ONLY",
@@ -183,9 +235,16 @@ def execute_pilot(
                 "cpu_seconds": round(time.process_time() - t_cpu0, 6),
             }
 
-    # Build pilot pools and reference policy (uniform-smoothed MCCFR reference on dev pool)
-    pools = {gk: build_pilot_opponent_pool(gk, seeds=PILOT_SEEDS) for gk in GAMES}
-    ref_pols = {gk: pools[gk]["uniform"] for gk in GAMES}
+    opps_by_game, opp_metas = _build_pilot_opponents(
+        trees=trees,
+        opp_mode=opp_mode,
+        nfsp_episodes=nfsp_episodes,
+        device_str=device_str,
+    )
+    ref_pols = {
+        gk: apply_legal_smoothing(trees[gk], trees[gk].legal_masks.astype(np.float64), smooth=0.0)
+        for gk in GAMES
+    }
 
     results_by_config: dict[str, Any] = {}
     any_effect_pass = False
@@ -194,13 +253,13 @@ def execute_pilot(
         ctree = trees[gk]
         dp = dps[gk]
         hindex = hindices[gk]
+        feats = feats_by_game[gk]
         ref_pol = ref_pols[gk]
-        for cap in CAPACITIES:
+        for cap in capacities:
             cfg_key = f"{gk}:{cap}"
             per_seed_batches: dict[str, list[dict[str, Any]]] = {}
             for sd in PILOT_SEEDS:
-                opp_key = f"mccfr_4k_s{sd}"
-                opp_pol = pools[gk][opp_key]
+                opp_pol = opps_by_game[gk][sd]
                 seed_list: list[dict[str, Any]] = []
                 val_seed = domain_seed("dev", gk, sd, 0, "val_hands")
                 val_records = sample_visible_hands(ctree, hindex, ref_pol, opp_pol, val_hands, val_seed, masked=masked)
@@ -213,8 +272,9 @@ def execute_pilot(
                     e_seed = domain_seed("dev", gk, sd, rep, f"eval_{cap}")
 
                     train_recs = sample_visible_hands(ctree, hindex, ref_pol, opp_pol, train_hands, h_seed, masked=masked)
-                    _, fitted_pol, tr_metrics = train_neural_opponent(
+                    _, fitted_pol, tr_metrics = train_p2_neural_opponent(
                         ctree=ctree,
+                        feats=feats,
                         train_records=train_recs,
                         val_records=val_records,
                         capacity=cap,
@@ -272,7 +332,9 @@ def execute_pilot(
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "config": {
             "games": list(GAMES),
-            "capacities": list(CAPACITIES),
+            "capacities": list(capacities),
+            "opp_mode": opp_mode,
+            "nfsp_episodes": nfsp_episodes if opp_mode == "nfsp" else None,
             "pilot_seeds": list(PILOT_SEEDS),
             "budgets": list(STAGE1_BUDGETS),
             "batches_per_seed": batches_per_seed,
@@ -283,6 +345,7 @@ def execute_pilot(
             "bootstrap_reps": bootstrap_reps,
             "masked": masked,
         },
+        "opponents": opp_metas,
         "gpu_gate": gpu_gate,
         "results": results_by_config,
         "effect_gate_passed": bool(any_effect_pass),
@@ -296,19 +359,27 @@ def main():
     parser.add_argument("--cpu-smoke", action="store_true", help="Run tiny 0-GPU end-to-end CPU smoke test")
     parser.add_argument("--out", type=Path, default=None, help="Output JSON receipt path")
     parser.add_argument("--masked", action="store_true", help="Mask showdown/challenge private labels")
+    parser.add_argument("--opp-mode", choices=("nfsp", "mccfr"), default="nfsp")
+    parser.add_argument("--nfsp-episodes", type=int, default=NFSP_PILOT_EPISODES)
+    parser.add_argument("--capacities", nargs="+", default=list(DEFAULT_CAPACITIES))
     parser.add_argument("--batches", type=int, default=16)
     parser.add_argument("--train-hands", type=int, default=256)
     parser.add_argument("--val-hands", type=int, default=256)
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--mc-repeats", type=int, default=256)
     parser.add_argument("--bootstrap-reps", type=int, default=10000)
+    parser.add_argument("--bench-batch-size", type=int, default=1024)
     args = parser.parse_args()
 
+    caps = tuple(args.capacities)
     if args.cpu_smoke:
         if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
             os.environ["CUDA_VISIBLE_DEVICES"] = ""
         receipt = execute_pilot(
             cpu_smoke=True,
+            capacities=caps,
+            opp_mode=args.opp_mode,
+            nfsp_episodes=min(args.nfsp_episodes, 256),
             batches_per_seed=min(args.batches, 2),
             train_hands=min(args.train_hands, 64),
             val_hands=min(args.val_hands, 64),
@@ -316,12 +387,16 @@ def main():
             mc_repeats=min(args.mc_repeats, 64),
             bootstrap_reps=min(args.bootstrap_reps, 500),
             masked=args.masked,
+            bench_batch_size=args.bench_batch_size,
             gpu_info=None,
         )
     else:
         with acquire_a40_lock() as gpu_info:
             receipt = execute_pilot(
                 cpu_smoke=False,
+                capacities=caps,
+                opp_mode=args.opp_mode,
+                nfsp_episodes=args.nfsp_episodes,
                 batches_per_seed=args.batches,
                 train_hands=args.train_hands,
                 val_hands=args.val_hands,
@@ -329,6 +404,7 @@ def main():
                 mc_repeats=args.mc_repeats,
                 bootstrap_reps=args.bootstrap_reps,
                 masked=args.masked,
+                bench_batch_size=args.bench_batch_size,
                 gpu_info=gpu_info,
             )
 
