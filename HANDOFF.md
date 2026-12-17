@@ -43,6 +43,14 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-18 · 完成 Step 1 服务器保全清理、Step 2 v5.3 全部 8 项 P0 勘误与 Step 3 独立复现包（0 GPU，-Nanami）
+
+- 严格按 [v5.2 复审与封箱路线图](docs/v52-review-and-closure-plan.md)（`51e0c6c`）完成 Step 1–3，全程 0 GPU，保持冻结 `v5` / `v5.1` / `v5.2` 制品与封存面板零改动：
+  - **Step 1（`sdxsrv03` 保全与清理）：** 23 份关键文件（`/tmp/p2_gpu_budget_ledger.json`、8 件 NFSP `.npy/.pt`、2 份 CPU 池 `.npz`、正式/Stage 0/CPU 池收据、`esc-a40` 环境清单）双副本流式归档至本地两块独立磁盘并逐字节及张量哈希复验通过；原位保留 `/tmp/p2_gpu_budget_ledger.json`（`463 B`）与 `~/p2-dev/results/` 5 份轻量证据并写入 `~/p2-dev/CLOSURE_NOTE.md`，释放 `/tmp/p2-stage1-724dd77`、`~/p2-dev` 重复检出/缓存及 P2 独占 `~/.venvs/esc-a40`（`5.4G`），`/home` 余量由 `12G` 恢复至 `17G`（`83% used`）。详见 [服务器封箱验收记录](docs/p2-server-closure-2026-12-18.md)。
+  - **Step 2（`v5.3` 单轮勘误，32 页 0 告警）：** 独立构建 [manuscript-v5.3.typ](paper/manuscript-v5.3.typ) → [manuscript-v5.3-2026-12-18.pdf](paper/manuscript-v5.3-2026-12-18.pdf)（SHA-256 `fcc8afe690714f67187db0ccbb20256417609cfca285d026f40baca902e8dbea`）与构建收据 [paper_v5_3_2026-12-18.json](results/paper_v5_3_2026-12-18.json)（SHA-256 `c30a80e7bf659f592f999190d0760d411e2ee544107f0c100227d44b99f330b8`），附 [纯 ASCII arXiv 摘要](paper/arxiv-abstract-v5.3.txt)（`1,907 <= 1,920` 字符）与 [Stage 1 报告勘误说明](docs/p2-stage1-results-2026-12-17-errata-v5.3.md)。一次性关闭全部 8 项 P0 与 P1（含 FP32 `<= 1.1921e-7`、单项加速 `0.973/6.256/1.020/8.360×`、Table 18 窗口/单位/门控口径、Table D.5a/D.5b 不跨页补全 4 格 `ΔV` 与首末轮训练 NLL、披露单批 `ΔV11 = -0.00506` 与 `Dice S` `R10(64) < R00(64)` 反例、校正 §1/§3.6/Table 1/§6/附录 B、恢复一级标题正上距最小 `16.41 pt`、修复 Table E.1 列宽并撤除全库测试发现命令）。[verify_v5_3_paper.py](scripts/verify_v5_3_paper.py) 内置纯 NumPy 独立复算 1,536 对 `R/V`、10,000 次重采样与 20 次计时中位数。
+  - **Step 3（独立公开复现包与 README）：** 新增 [package_v5_3_paper.py](scripts/package_v5_3_paper.py) 按白名单生成 [leduc-development-2026-12-18-v5.3.zip](paper/leduc-development-2026-12-18-v5.3.zip)（68 文件 + `SHA256SUMS`，`8,700,219 B`，SHA-256 `a386c3056fcf98d9c1b99f0d32d0baec780719ebea0a3f40e20b4654b89c8082`，不含封存入口、盲写材料、嵌套旧包或第三方 PDF），在全新空目录解包实测 `SHA256SUMS`、`verify_v5_3_paper.py`、`verify_p2_stage0.py` 与 `verify_p2_cpu_pool.py` 全部通过；同步更新 [paper/README.md](paper/README.md)。
+- 仓库回归核验：`verify_v5_3_paper.py`、`package_v5_3_paper.py`、`verify_v5_2_paper.py`、`verify_v5_1_paper.py`、`verify_p2_stage0.py`、`verify_p2_cpu_pool.py` 全部 `exit=0`。待 Astra 执行第 4 步终审放行。
+
 ### 2026-12-18 · Astra 复审 f858d61 / a83f490，P2 封箱，v5.2 暂缓外发
 
 - `git pull origin main` 已同步至 `a83f490`。以[复审与封箱路线图](docs/v52-review-and-closure-plan.md)取代页首旧的排队与扩容安排。仅文档，0 GPU、0 SSH，未修改论文、冻结制品或接触封存面板。未执行远端清理、打包或投稿。

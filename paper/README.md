@@ -1,8 +1,49 @@
 # Reproducing the Leduc working paper
 
-[v5.1 PDF](manuscript-v5.1-2026-12-14.pdf) · [Typst source](manuscript.typ) · [v5.1 build receipt](../results/paper_v5_1_2026-12-14.json) · [v5.1 archive](leduc-development-2026-12-14-v5.1.zip) · [v5.1 evidence digests](v51-evidence.csv) · [v5 archive](manuscript-v5-2026-12-14.pdf)
+[v5.3 PDF](manuscript-v5.3-2026-12-18.pdf) · [v5.3 Typst source](manuscript-v5.3.typ) · [v5.3 build receipt](../results/paper_v5_3_2026-12-18.json) · [v5.3 standalone archive](leduc-development-2026-12-18-v5.3.zip) · [ZIP SHA-256](leduc-development-2026-12-18-v5.3.zip.sha256) · [arXiv ASCII abstract](arxiv-abstract-v5.3.txt) · [v5.1 frozen PDF](manuscript-v5.1-2026-12-14.pdf)
 
-## v5.1 release of 14 December 2026
+## v5.3 release of 18 December 2026 (current public development candidate)
+
+The [v5.3 paper](manuscript-v5.3-2026-12-18.pdf) has 32 pages: six main sections (1–19), references (19–20), and appendices A–E (20–32). It preserves all frozen v5 / v5.1 / v5.2 artifacts untouched, integrates the 2026-12-16 literature boundaries and the pre-specified P2 Stage 0/1 larger-game null screen (`724dd77`, permanently closing Stage 2), and closes all eight P0 audit errata from [docs/v52-review-and-closure-plan.md](../docs/v52-review-and-closure-plan.md).
+
+### 1. Standalone public ZIP verification (no parent repository required)
+
+Extract `leduc-development-2026-12-18-v5.3.zip` into an empty directory and run the approved read-only allowlist below with Python 3.13.7 and [requirements-win-py313.lock](requirements-win-py313.lock) (Typst Python binding 0.15.2 embeds compiler 0.15.1; byte-exact PDF SHA-256 is the release criterion). This verifies all `v5.3` source/receipt digests, independently recomputes all 1,536 Stage 1 `R`/`V` pairs, 10,000-replicate paired bootstrap intervals (`seed=31099`) and 20-repeat timing medians in pure NumPy, and rebuilds the 32-page PDF byte for byte without retraining models, re-running games, or touching any sealed entry points:
+
+```powershell
+$env:CUDA_VISIBLE_DEVICES = ""
+$env:PYTHONDONTWRITEBYTECODE = "1"
+python scripts/verify_v5_3_paper.py
+python scripts/verify_p2_stage0.py
+python scripts/verify_p2_cpu_pool.py
+```
+
+### 2. Internal repository frozen-release regressions (full repo only)
+
+Within the full repository checkout (not bundled in the standalone v5.3 ZIP), verify that historical frozen releases remain byte-for-byte intact:
+
+```powershell
+$env:CUDA_VISIBLE_DEVICES = ""
+$env:PYTHONDONTWRITEBYTECODE = "1"
+.\.venv\Scripts\python.exe scripts\verify_v5_1_paper.py
+.\.venv\Scripts\python.exe scripts\verify_v5_2_paper.py
+```
+
+*Note:* Do not run `python -m unittest discover` against the full repository during public or audit verification; full-tree discovery includes sealed-panel protocol tests.
+
+### 3. Original offline generation & provenance
+
+- Original Leduc development experiments (v5 + v5.1) recorded `11,323.359375` CPU seconds on Windows (Python 3.13.7, OpenSpiel 2.0.2, NumPy 2.5.5).
+- Pre-specified P2 Stage 0 (`10.03` CPU s, 0 GPU) and Stage 1 (`1,968.45` s locked NVIDIA A40 wall time = `0.5468` GPU-h, `9,035.97` CPU s) ran in an isolated Linux environment (Python 3.10.12, OpenSpiel 1.6.11, NumPy 1.26.4, PyTorch 2.6.0+cu124). Server evidence preservation and cleanup are documented in [docs/p2-server-closure-2026-12-18.md](../docs/p2-server-closure-2026-12-18.md) and errata to the frozen 2026-12-17 report in [docs/p2-stage1-results-2026-12-17-errata-v5.3.md](../docs/p2-stage1-results-2026-12-17-errata-v5.3.md).
+- The public signed ZIP preserves byte-exact original JSON receipts (`DEVELOPMENT_ONLY`, `sealed_opponents_touched = false`); an anonymous journal submission package (e.g., TMLR) must strip environment identifiers into derived copies with separate checksums rather than mutating the original receipts.
+
+| v5.3 artifact | SHA-256 |
+|---|---|
+| `manuscript-v5.3-2026-12-18.pdf` | `fcc8afe690714f67187db0ccbb20256417609cfca285d026f40baca902e8dbea` |
+| `../results/paper_v5_3_2026-12-18.json` | `c30a80e7bf659f592f999190d0760d411e2ee544107f0c100227d44b99f330b8` |
+| `leduc-development-2026-12-18-v5.3.zip` | See external sidecar `leduc-development-2026-12-18-v5.3.zip.sha256` |
+
+## v5.1 release of 14 December 2026 (frozen)
 
 The [v5.1 paper](manuscript-v5.1-2026-12-14.pdf) has 27 pages: six main sections (1–16), references (16–17), and appendices A–E (17–27). It binds four new development receipts, the frozen v5 evidence index and 17 supporting source files.
 
