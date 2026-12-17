@@ -43,6 +43,13 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-18 · Astra 复审 f858d61 / a83f490，P2 封箱，v5.2 暂缓外发
+
+- `git pull origin main` 已同步至 `a83f490`。以[复审与封箱路线图](docs/v52-review-and-closure-plan.md)取代页首旧的排队与扩容安排。仅文档，0 GPU、0 SSH，未修改论文、冻结制品或接触封存面板。未执行远端清理、打包或投稿。
+- 本机 `.venv` 无写入参数运行 `verify_v5_2_paper.py`、`verify_v5_1_paper.py`、`verify_p2_stage0.py`、`verify_p2_cpu_pool.py` 全部退出 0。30/27 页重建均无告警，CPU 池仅验收据。独立复算[正式收据](results/p2_stage1_formal_724dd77.json)的 1,536 对 R/V、种子内配对区间、原始计时和调度清单。[PDF](paper/manuscript-v5.2-2026-12-17.pdf)关键页目检，Table 18、D.5 已刊数值及 E.2 六个摘要相符。
+- 更正旧交接用语。FP32 最大误差约 `1.1921e-7`，速度门按汇总 `5.7023×` 判定。双头更新不证明 NFSP 收敛。四组平均 ΔV11 均正，但 Leduc M 种子 31001 的 `rep=6` 为负。Dice S 的低预算 R10 低于 R00。四组均未过效应门，按原裁决永久关闭本协议 Stage 2，不补遮蔽诊断。附录 E 未执行，保持封存。
+- 待 Owner 确认后，Nanami 先保全服务器临时权重与账本，按计划处理 8 项 P0，补独立 ZIP 及 README。附录全库发现命令不可执行。Astra 验收后再按署名预印本、匿名 TMLR 的顺序申请外发。封箱即切回既定研究线，方向 A 仅作另批的两周 CPU 备选。
+
 ### 2026-12-17 · 发布 v5.2 审稿防御版英文稿（合并近邻查重边界与 Stage 1 负结果，0 GPU，-Nanami）
 
 - 严格保持冻结 v5 / v5.1 制品（`paper/manuscript.typ`、`v51-data.typ`、17 份锁定源码、27 页 PDF 与收据）及封存测试集零改动，以独立命名空间构建并发布 30 页可复现英文稿 [manuscript-v5.2-2026-12-17.pdf](paper/manuscript-v5.2-2026-12-17.pdf) 与构建收据 [paper_v5_2_2026-12-17.json](results/paper_v5_2_2026-12-17.json)：
