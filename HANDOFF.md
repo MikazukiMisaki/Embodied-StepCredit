@@ -43,6 +43,16 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-17 · 发布 v5.2 审稿防御版英文稿（合并近邻查重边界与 Stage 1 负结果，0 GPU，-Nanami）
+
+- 严格保持冻结 v5 / v5.1 制品（`paper/manuscript.typ`、`v51-data.typ`、17 份锁定源码、27 页 PDF 与收据）及封存测试集零改动，以独立命名空间构建并发布 30 页可复现英文稿 [manuscript-v5.2-2026-12-17.pdf](paper/manuscript-v5.2-2026-12-17.pdf) 与构建收据 [paper_v5_2_2026-12-17.json](results/paper_v5_2_2026-12-17.json)：
+  - 新增源码与数据绑定：[manuscript-v5.2.typ](paper/manuscript-v5.2.typ)、[v52-data.typ](paper/v52-data.typ)、[v52-evidence.csv](paper/v52-evidence.csv)、[v52-related.bib](paper/v52-related.bib)、[verify_v5_2_paper.py](scripts/verify_v5_2_paper.py)，并一并入库补齐断链的 [2026-12-16 查重与后续方向](references/2026-12-16-novelty-and-next-directions.md)（本地论文 PDF 不入库）。
+  - **文献边界补齐（Table 1 + Section 6）：** 逐篇核实本地 PDF 元数据后，在摘要、引言定位表、相关工作与局限中明确划清与 Chen (2026)、Kingston et al. (2026)、Ganzfried et al. (2022)、Grimm et al. (2020)、Voelcker et al. (2025) 以及已有 Al Mamun et al. (2026)、Guo (2026)、Nguyen et al. (2026)、Ganzfried (2026)、Southey et al. (2005) 的边界，收缩主张至「固定 Flat MC 双用途交互、修复不可识别边界与被动发牌逆」。
+  - **预注册负结果整合（Section 5.3 Table 18 + Appendix D Table D.5 + Appendix E Table E.2）：** 直接绑定 `p2_stage0_preflight_2026-12-15.json` 与 `p2_stage1_formal_724dd77.json`（零手抄数字），完整报告 6-Rank Leduc 与六面 Liar’s Dice 的 Stage 0 精确数值核验与 Stage 1 实测结果（工程门控 FP32 `<= 1.19e-7`、`5.7023×` 核级加速全部通过；效应门控 4/4 失败、`ΔV11 ∈ [+0.13905, +0.18586]`，按规终止 Stage 2 节省 16 GPU-h）。
+- 核验（全部 `exit=0`，0 告警）：
+  - `verify_v5_2_paper.py`：**30 页，0 告警，逐字节可复现**；PDF SHA-256 `f1778adeb38a59bebe1752af43aa2e411d04fad9a94cabfdc3ea4f1a994981c4`，Receipt SHA-256 `f159111df497f8699cf409a139e585e939830a48f180d5cfeec8178bdc0385ee`。
+  - `verify_v5_1_paper.py`（27 页冻结基线 `3b702542...`）、`verify_p2_stage0.py`（`P2_STAGE0_OK`）、`verify_p2_cpu_pool.py`（`P2_CPU_POOL_OK`）全部通过。
+
 ### 2026-12-17 · P2 Stage 1 正式实测无信号（`a40_formal_no_signal`），按规止损归档并关闭 Stage 2（-Nanami）
 
 - `sdxsrv03` 排队调度器（`scripts/dispatch_p2_pilot.py`，PID `3164095`）在 A40 空闲达 `45,390 MiB` 后，按审核基线 `724dd77`（11 文件合并清单 SHA-256 `8b73139d195b87c9a8e293c0eaa7262c02a7730975099f90e7e10df3fce19a71`）自动完成正式 Stage 1 揭牌主矩阵（UTC `2026-12-17T09:19:49Z`–`09:52:37Z`，锁内墙钟 **`1,968.45 s` / `0.5468 A40 GPU-h`**，进程 CPU `9,035.97 s`，峰值显存 `~298 MiB`）。

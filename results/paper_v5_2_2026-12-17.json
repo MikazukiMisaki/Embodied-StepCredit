@@ -1,0 +1,43 @@
+{
+  "archived_v5_1_manifest_sha256": "162866b7771022ddb9ac23b2c7d41b400e68bacf16411bdae838722d548cfb64",
+  "ignore_system_fonts": true,
+  "inputs_sha256_lf": {
+    "docs/p2-gatekeeper-ruling.md": "bf5ef14b41f229e1339d670cb5e38d0d52413ea63ce27ac5da3ca83142795c71",
+    "docs/p2-stage1-results-2026-12-17.md": "579564b731672d3fe7e84e261629ed99961aab4a4bebb6d4ea69033a5d205f68",
+    "paper/manuscript-v5.2.typ": "de983701626401ad6cc6a339994183f6cbc9dedd296701acd3ed8dafa7225c99",
+    "paper/v52-data.typ": "d46969ea48836036f34c43a82a74245953ca99354dbe8a593901f8ca12987b2f",
+    "paper/v52-evidence.csv": "6cdf0a185d2ce7c0fd07f781ebecb1f5cb822df38e2019cf4f476939384680c3",
+    "paper/v52-related.bib": "acb8163e56fed214a89b644cd9b5d585e73bceec2ca7a3a3ec62d223b3660b00",
+    "references/2026-12-16-novelty-and-next-directions.md": "521488d516f76878a4c1aa01b50fb5da89e99094557c3768e9329e2acd439409",
+    "scripts/verify_v5_2_paper.py": "f91f31d31d30bf4ad78efc80406c23563136f4e8b422839617f0dabab0b7e0cc"
+  },
+  "p2_evidence_sha256": {
+    "results/p2_stage0_preflight_2026-12-15.json": "8a769ebaed338892201f82693dbe10ac5f4c11316d9180a8ebf6e8681263eacd",
+    "results/p2_stage1_formal_724dd77.json": "7b42acffd760eacc85500f336c8a89d4750203330f6c717119e6541a69b4ba79"
+  },
+  "p2_recorded_a40_gpu_seconds": 1968.4474379047751,
+  "p2_recorded_cpu_seconds": 9046.00584335,
+  "pages": 30,
+  "pdf": "manuscript-v5.2-2026-12-17.pdf",
+  "pdf_sha256": "f1778adeb38a59bebe1752af43aa2e411d04fad9a94cabfdc3ea4f1a994981c4",
+  "sealed_opponents_touched": false,
+  "section_pages": {
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 8,
+    "5": 13,
+    "6": 16,
+    "A": 19,
+    "B": 22,
+    "C": 23,
+    "D": 27,
+    "E": 29,
+    "References": 18
+  },
+  "status": "DEVELOPMENT_ONLY",
+  "timestamp": 1797465600,
+  "typst": "0.15.2",
+  "v5_1_recorded_experiment_cpu_seconds": 11323.359375,
+  "warnings": []
+}
