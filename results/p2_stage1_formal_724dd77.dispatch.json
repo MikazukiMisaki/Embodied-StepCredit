@@ -1,0 +1,10 @@
+{
+  "manifest": "8b73139d195b87c9a8e293c0eaa7262c02a7730975099f90e7e10df3fce19a71",
+  "mode": "a40_formal_no_signal",
+  "pid": 3164095,
+  "receipt": "/home/lizening/p2-dev/results/p2_stage1_formal_724dd77.json",
+  "receipt_sha256": "7b42acffd760eacc85500f336c8a89d4750203330f6c717119e6541a69b4ba79",
+  "revision": "724dd7742c91155749587b6b920466cc6ff1005c",
+  "utc": "2026-12-17T09:52:38Z",
+  "uuid": "GPU-b08bc603-ebdb-787d-b5b6-ec796ea3022a"
+}

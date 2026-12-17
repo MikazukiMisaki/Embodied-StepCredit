@@ -43,6 +43,19 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-17 · P2 Stage 1 正式实测无信号（`a40_formal_no_signal`），按规止损归档并关闭 Stage 2（-Nanami）
+
+- `sdxsrv03` 排队调度器（`scripts/dispatch_p2_pilot.py`，PID `3164095`）在 A40 空闲达 `45,390 MiB` 后，按审核基线 `724dd77`（11 文件合并清单 SHA-256 `8b73139d195b87c9a8e293c0eaa7262c02a7730975099f90e7e10df3fce19a71`）自动完成正式 Stage 1 揭牌主矩阵（UTC `2026-12-17T09:19:49Z`–`09:52:37Z`，锁内墙钟 **`1,968.45 s` / `0.5468 A40 GPU-h`**，进程 CPU `9,035.97 s`，峰值显存 `~298 MiB`）。
+- **两道门槛实测结论：**
+  - **工程门槛（PASS）：** 4 组全信息集 FP32 一致性最大误差 `5.96e-8 ~ 1.19e-7 <= 1e-5`；核级批推理汇总加速比 **`5.7023× >= 3.0×`**（`17.1036 / 2.9994 ms`）；4 个 NFSP（4,096 局）双头均实训收敛（`rl_upd=127–128`, `sl_upd=115–119`）。
+  - **效应门槛（4/4 FAIL，`stage1_formal_passed = false`）：** `univ_6r2s:S`（`H=-0.004313`, `I=-0.000783`, `ΔV11=+0.139053`）、`univ_6r2s:M`（`H=+0.003620 [-0.000628,+0.008141]`, `I=+0.000136`, `ΔV11=+0.141832`）、`liars_dice_1x6:S`（`H=-0.009601`, `I=-0.001686`, `ΔV11=+0.179798`）、`liars_dice_1x6:M`（`H=-0.013877`, `I=+0.002222 [-0.000437,+0.004760]`, `ΔV11=+0.185857`）。全部配置与四格均呈预算加大时参考简单遗憾单调下降、闭环收益强正提升。
+- **按规止损与归档：** 已拉回并入库[正式收据](results/p2_stage1_formal_724dd77.json)（`645,496` 字节，SHA-256 `7b42acffd760eacc85500f336c8a89d4750203330f6c717119e6541a69b4ba79`）、[校验文件](results/p2_stage1_formal_724dd77.json.sha256)、[调度记录](results/p2_stage1_formal_724dd77.dispatch.json)与[Stage 1 结果归档报告](docs/p2-stage1-results-2026-12-17.md)。本地复算 `verify_stage1_receipt_math`、`dispatch_p2_pilot.verify_result`、`verify_p2_stage0.py`、`verify_p2_cpu_pool.py`、`verify_v5_1_paper.py` 均通过；冻结 v5/v5.1 制品与封存测试集零触碰。按[P2 裁决](docs/p2-gatekeeper-ruling.md)正式关闭 Stage 2，保留 `16 A40 GPU-h` 预算不予消耗。
+
+### 2026-12-16 · v5.1 论文查重与后续方向（Kandima / Astra / Iris / Orion）
+
+- 完成 [查重矩阵与两个备选方向](references/2026-12-16-novelty-and-next-directions.md)，按现稿 976fa64 与冻结 v5.1 审查。现有工作已覆盖通用搜索退化与部分观测估计，仍可保留四格机制和单修复识别边界，开发面板不支持纯交互普遍成立。
+- 原稿及 P2 门槛不变。公开论文 PDF 仅存本机；未运行实验、未访问封存测试、未改动冻结成果。若另开非游戏题，先做真实跨版本口径的两周 CPU 数据门禁；用户模拟备选等数据许可。
+
 ### 2026-12-15 · Stage 1 复审通过并排队，等待 A40（Astra）
 
 - 对照[上卡前审计](docs/p2-stage1-prelaunch-audit.md)复核 `724dd77`。同意该版本经[单次调度入口](scripts/dispatch_p2_pilot.py)执行正式揭牌矩阵。双端 11 个输入文件的合并 SHA-256 为 `8b73139d195b87c9a8e293c0eaa7262c02a7730975099f90e7e10df3fce19a71`。双博弈平滑 CFR+ 参考表、[新 CPU 冒烟](results/p2_stage1_audit_smoke_2026-12-15.json)的逐格差值、区间和 8 个 NFSP 权重及策略文件均复核通过。四个平均头更新次数为扑克 23/23、骰子 19/20，冒烟 `stage1_formal_passed=null`。
