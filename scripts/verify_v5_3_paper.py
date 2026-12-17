@@ -1,15 +1,19 @@
-"""Standalone verifier and deterministic Typst builder for the v5.3 preprint.
+"""Standalone public verifier and deterministic Typst builder for the v5.3 preprint.
 
 Checks:
-1. LF-normalized SHA-256 of all v5.3 sources and errata/closure docs.
+1. LF-normalized SHA-256 of all v5.3 public release sources (no internal audit docs).
 2. Archived v5.1 manifest and v51-evidence.csv integrity (read-only).
-3. Stage 0 & Stage 1 P2 receipts in v53-evidence.csv, including an independent
-   pure-NumPy recomputation of all 1,536 raw R/V pairs, per-batch D/dV/H/I,
-   10,000-replicate within-seed paired bootstrap (seed 31099), and unrounded
-   20-repeat GPU/CPU benchmark medians and aggregate speedup.
+3. Derived public Stage 0 & Stage 1 P2 receipts in paper/v53-evidence.csv, including
+   pure-NumPy receipt-level verification over all 1,536 archived Stage 1 (R, V) pairs:
+   finiteness, three-budget monotonicity of all 16 configuration-by-cell mean paths
+   (R(64) > R(256) > R(1024) and V(64) < V(256) < V(1024)), endpoint differences D/dV,
+   contrasts H/I, 10,000-replicate within-seed paired bootstrap intervals (seed 31099),
+   effect-gate decisions, and unrounded 20-repeat benchmark medians / aggregate speedup.
+   (Does not regenerate raw R/V tables from policies, retrain models, or re-run games.)
 4. arXiv ASCII abstract companion (<= 1,920 chars, pure ASCII).
-5. Zero-warning deterministic Typst 0.15.2 compilation (binding 0.15.2 / compiler 0.15.1),
-   layout/section invariants, and containment checks (no unittest discover or sealed paths).
+5. Zero-warning deterministic Typst compilation using the active Python environment's
+   typst==0.15.2 binding (embedding compiler 0.15.1; no external fallback cache),
+   layout/section/wording invariants, and byte-exact PDF and build receipt matching.
 """
 from __future__ import annotations
 
@@ -19,15 +23,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-import sys
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from scripts.verify_v4_paper import binding  # noqa: E402
 
 SOURCE = ROOT / "paper/manuscript-v5.3.typ"
 INDEX53 = ROOT / "paper/v53-evidence.csv"
@@ -44,14 +43,13 @@ SOURCES_V53 = (
     "paper/v53-data.typ",
     "paper/v53-evidence.csv",
     "paper/v52-related.bib",
+    "paper/v53-related.bib",
     "paper/arxiv-abstract-v5.3.txt",
-    "docs/p2-gatekeeper-ruling.md",
-    "docs/p2-stage1-results-2026-12-17.md",
-    "docs/p2-stage1-results-2026-12-17-errata-v5.3.md",
-    "docs/p2-server-closure-2026-12-18.md",
-    "docs/v52-review-and-closure-plan.md",
-    "references/2026-12-16-novelty-and-next-directions.md",
+    "paper/requirements-v5.3-win-py313.lock",
+    "paper/PUBLIC_README_v5.3.md",
     "scripts/verify_v5_3_paper.py",
+    "scripts/verify_v5_3_stage0_public.py",
+    "scripts/verify_v5_3_cpu_pool_public.py",
 )
 CELLS = ("00", "10", "01", "11")
 DELTAS = {"univ_6r2s": 0.005, "liars_dice_1x6": 0.002}
@@ -61,10 +59,22 @@ def digest(data: bytes) -> str:
     return sha256(data).hexdigest()
 
 
+def load_typst():
+    """Import typst directly from the active environment without external cache fallback."""
+    import typst
+
+    if typst.__version__ != "0.15.2":
+        raise RuntimeError(f"Expected typst==0.15.2, found {typst.__version__}")
+    return typst
+
+
 def independent_recompute_stage1(data: dict) -> None:
-    """Pure-NumPy independent recomputation of Stage 1 R/V, bootstrap CIs, and speedup."""
+    """Pure-NumPy receipt-level verification of Stage 1 R/V, monotonicity, CIs, and speedup."""
     if data.get("status") != "DEVELOPMENT_ONLY" or data.get("sealed_opponents_touched") is not False:
         raise ValueError("Invalid Stage 1 provenance")
+    red = data.get("public_redaction", {})
+    if red.get("derived_from_role") != "p2_stage1_formal_revealed_matrix" or red.get("scientific_payload_modified") is not False:
+        raise ValueError("Invalid Stage 1 public_redaction metadata")
     if data.get("mode") != "a40_formal_no_signal" or data.get("stage1_formal_passed") is not False:
         raise ValueError("Unexpected Stage 1 formal outcome")
     if not data.get("formal_gate_eligible") or data.get("config", {}).get("masked"):
@@ -94,7 +104,7 @@ def independent_recompute_stage1(data: dict) -> None:
     if abs(cpu_sum / gpu_sum - float(gg["aggregate_speedup"])) > 1e-12 or cpu_sum / gpu_sum < 3.0:
         raise ValueError("Aggregate speedup recomputation mismatch")
 
-    # 2. Recompute all 1,536 R/V pairs and 10,000-replicate paired bootstrap CIs
+    # 2. Verify all 1,536 archived (R, V) pairs, three-budget mean monotonicity, and bootstrap CIs
     cfg = data["config"]
     if (
         cfg["pilot_seeds"] != [31001, 31002]
@@ -118,6 +128,8 @@ def independent_recompute_stage1(data: dict) -> None:
             raise ValueError(f"{key}: unexpected seeds")
 
         h_arrs, i_arrs, dv_arrs = [], [], []
+        cell_r = {c: {"64": [], "256": [], "1024": []} for c in CELLS}
+        cell_v = {c: {"64": [], "256": [], "1024": []} for c in CELLS}
         for sd in ("31001", "31002"):
             batches = per_seed[sd]
             if len(batches) != 16 or [int(b["rep"]) for b in batches] != list(range(16)):
@@ -132,6 +144,8 @@ def independent_recompute_stage1(data: dict) -> None:
                         v_val = float(b["V"][c][bk])
                         if not (np.isfinite(r_val) and np.isfinite(v_val)):
                             raise ValueError(f"{key} {sd} rep {b['rep']}: non-finite R/V")
+                        cell_r[c][bk].append(r_val)
+                        cell_v[c][bk].append(v_val)
                         rv_pairs += 1
                     D[c] = float(b["R"][c]["1024"]) - float(b["R"][c]["64"])
                     dV[c] = float(b["V"][c]["1024"]) - float(b["V"][c]["64"])
@@ -140,7 +154,7 @@ def independent_recompute_stage1(data: dict) -> None:
                 h = D["11"] - D["00"]
                 inter = D["11"] - D["10"] - D["01"] + D["00"]
                 if abs(h - float(b["H"])) > 1e-12 or abs(inter - float(b["I"])) > 1e-12:
-                    raise ValueError(f"{key} {sd} rep {b['rep']}: H/I mismatch")
+                    raise ValueError(f"{key} {sd} rep {b['rep']}: H or I mismatch")
                 if abs(dV["11"] - float(b["dV11"])) > 1e-12:
                     raise ValueError(f"{key} {sd} rep {b['rep']}: dV11 mismatch")
                 hs.append(h)
@@ -149,6 +163,15 @@ def independent_recompute_stage1(data: dict) -> None:
             h_arrs.append(np.asarray(hs, dtype=np.float64))
             i_arrs.append(np.asarray(is_, dtype=np.float64))
             dv_arrs.append(np.asarray(dvs, dtype=np.float64))
+
+        # Assert strict three-budget monotonicity across all 4 cells of this configuration
+        for c in CELLS:
+            r64, r256, r1024 = (float(np.mean(cell_r[c][bk])) for bk in ("64", "256", "1024"))
+            v64, v256, v1024 = (float(np.mean(cell_v[c][bk])) for bk in ("64", "256", "1024"))
+            if not (r64 > r256 > r1024):
+                raise ValueError(f"{key} cell {c}: R mean path not monotone decreasing ({r64}, {r256}, {r1024})")
+            if not (v64 < v256 < v1024):
+                raise ValueError(f"{key} cell {c}: V mean path not monotone increasing ({v64}, {v256}, {v1024})")
 
         rng = np.random.default_rng(31099)
         boot_h = np.zeros(10000, dtype=np.float64)
@@ -188,6 +211,8 @@ def verify_inputs():
         raise ValueError("paper/arxiv-abstract-v5.3.txt must be pure ASCII")
     if len(abs_text) > 1920:
         raise ValueError(f"paper/arxiv-abstract-v5.3.txt exceeds 1,920 chars ({len(abs_text)})")
+    if "H/I" in abs_text:
+        raise ValueError("paper/arxiv-abstract-v5.3.txt must spell out the disjunction instead of H/I")
 
     # Verify archived v5.1 manifest and v51-evidence.csv remain untouched
     arch51_raw = ARCHIVE51.read_bytes()
@@ -206,7 +231,7 @@ def verify_inputs():
         pairs = list(csv.reader(f))
     hashes = dict(pairs)
     if len(hashes) != len(pairs) or len(hashes) != 2:
-        raise ValueError("Expected exactly 2 P2 receipts in paper/v53-evidence.csv")
+        raise ValueError("Expected exactly 2 public P2 receipts in paper/v53-evidence.csv")
 
     p2_cpu = 0.0
     p2_gpu_seconds = 0.0
@@ -217,14 +242,18 @@ def verify_inputs():
         data = json.loads(raw)
         if data["status"] != "DEVELOPMENT_ONLY" or data.get("sealed_opponents_touched") is not False:
             raise ValueError(f"Invalid provenance in results/{name}")
-        if name == "p2_stage0_preflight_2026-12-15.json":
+        if name == "p2_stage0_preflight_2026-12-15_public.json":
             if data.get("gpu_used") is not False:
                 raise ValueError("Stage 0 receipt must have gpu_used=False")
+            if data.get("public_redaction", {}).get("scientific_payload_modified") is not False:
+                raise ValueError("Stage 0 public_redaction invalid")
             p2_cpu += float(data["cpu_seconds"])
-        elif name == "p2_stage1_formal_724dd77.json":
+        elif name == "p2_stage1_formal_724dd77_public.json":
             independent_recompute_stage1(data)
             p2_cpu += float(data["timings"]["cpu_seconds"])
             p2_gpu_seconds += float(data["budget"]["lock_elapsed_seconds"])
+        else:
+            raise ValueError(f"Unexpected entry in paper/v53-evidence.csv: {name}")
 
     return (
         sources,
@@ -239,7 +268,7 @@ def verify_inputs():
 
 def build():
     sources, evidence53, arch51_sha, v51_cpu, p2_cpu, p2_gpu_s, abs_chars = verify_inputs()
-    typst = binding()
+    typst = load_typst()
     options = dict(root=str(ROOT), ignore_system_fonts=True)
     pdf, warnings = typst.compile_with_warnings(str(SOURCE), timestamp=STAMP_V53, **options)
     if warnings:
@@ -265,9 +294,16 @@ def build():
         raise ValueError("Manual page break survived the publication layout")
     if len(re.findall(r"^= ", body, re.M)) != 11 or re.findall(r"\*Lemma B\.(\d+) \(", body) != list("12"):
         raise ValueError("Expected six sections, five appendices and two supporting lemmas")
-    for forbidden in ("PREREG.md", "unittest discover", "leduc_sealed_confirmatory", "blind-author-kit"):
+    forbidden_tokens = (
+        "PREREG" + ".md",
+        "unittest " + "discover",
+        "leduc_sealed_" + "confirmatory",
+        "blind-author-" + "kit",
+        "$H/" + "I$",
+    )
+    for forbidden in forbidden_tokens:
         if forbidden in body:
-            raise ValueError(f"Forbidden reference survived in v5.3 source: {forbidden}")
+            raise ValueError(f"Forbidden token survived in v5.3 source: {forbidden}")
     if re.search(r"Prop\. \d+ on p\.", body):
         raise ValueError("Page-bound citation survived")
 
@@ -281,7 +317,7 @@ def build():
         warnings=[],
         arxiv_abstract_ascii_chars=abs_chars,
         inputs_sha256_lf=sources,
-        p2_evidence_sha256=evidence53,
+        p2_public_evidence_sha256=evidence53,
         archived_v5_1_manifest_sha256=arch51_sha,
         v5_1_recorded_experiment_cpu_seconds=v51_cpu,
         p2_recorded_cpu_seconds=p2_cpu,
@@ -311,8 +347,8 @@ def main():
         r["status"],
         r["pages"],
         "pages,",
-        len(r["p2_evidence_sha256"]),
-        "P2 receipts,",
+        len(r["p2_public_evidence_sha256"]),
+        "public P2 receipts,",
         len(r["inputs_sha256_lf"]),
         "v5.3 sources, abstract",
         r["arxiv_abstract_ascii_chars"],

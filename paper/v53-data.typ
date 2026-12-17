@@ -1,16 +1,18 @@
-// v5.3 binds the frozen v5.1 data plus the two pre-specified P2 Stage 0 & Stage 1 receipts.
+// v5.3 binds the frozen v5.1 data plus the two derived metadata-redacted public P2 Stage 0 & Stage 1 receipts.
 // Every table entry and prose constant is derived directly from archived JSON receipts and asserted.
 #import "v51-data.typ": *
 #let index53 = csv("v53-evidence.csv").to-dict()
 #assert(index53.len() == 2)
-#assert(index53.at("p2_stage0_preflight_2026-12-15.json") == "8a769ebaed338892201f82693dbe10ac5f4c11316d9180a8ebf6e8681263eacd")
-#assert(index53.at("p2_stage1_formal_724dd77.json") == "7b42acffd760eacc85500f336c8a89d4750203330f6c717119e6541a69b4ba79")
+#assert(index53.at("p2_stage0_preflight_2026-12-15_public.json") == "a33f3a9d659222572721b27d77ba18041084874d17be8bb1952bbe53ddaa0f6c")
+#assert(index53.at("p2_stage1_formal_724dd77_public.json") == "00f9c3cad791e9e9dae61ec1dc1c134ad7f258648b909b0f1042784d703397e1")
 
-#let p2s0 = json("../results/p2_stage0_preflight_2026-12-15.json")
-#let p2s1 = json("../results/p2_stage1_formal_724dd77.json")
+#let p2s0 = json("../results/p2_stage0_preflight_2026-12-15_public.json")
+#let p2s1 = json("../results/p2_stage1_formal_724dd77_public.json")
 
 #assert(p2s0.status == "DEVELOPMENT_ONLY" and p2s0.sealed_opponents_touched == false and p2s0.gpu_used == false)
+#assert(p2s0.public_redaction.scientific_payload_modified == false)
 #assert(p2s1.status == "DEVELOPMENT_ONLY" and p2s1.sealed_opponents_touched == false and p2s1.gpu_used == true)
+#assert(p2s1.public_redaction.scientific_payload_modified == false)
 #assert(p2s1.mode == "a40_formal_no_signal" and p2s1.formal_gate_eligible == true and p2s1.stage1_formal_passed == false)
 #assert(p2s1.effect_gate_status == "evaluated" and p2s1.effect_gate_passed == false)
 #assert(p2s1.gpu_gate.all_parity_passed == true and p2s1.gpu_gate.passes_3x_gate == true)
@@ -32,6 +34,10 @@
   let bs = p2-batches(key)
   bs.map(b => b.R.at(cell).at(budget)).sum() / bs.len()
 }
+#let p2-mean-V(key, cell, budget) = {
+  let bs = p2-batches(key)
+  bs.map(b => b.V.at(cell).at(budget)).sum() / bs.len()
+}
 #let p2-mean-D(key, cell) = {
   let bs = p2-batches(key)
   bs.map(b => b.D.at(cell)).sum() / bs.len()
@@ -44,6 +50,14 @@
   let bs = p2-batches(key)
   bs.map(b => b.train.at(field)).sum() / bs.len()
 }
+
+// Assert three-budget monotonicity (N = 64 -> 256 -> 1024) of all 16 config x cell mean paths
+#assert(p2-cfg-keys.all(k => ("00", "10", "01", "11").all(c =>
+  p2-mean-R(k, c, "64") > p2-mean-R(k, c, "256") and p2-mean-R(k, c, "256") > p2-mean-R(k, c, "1024")
+)))
+#assert(p2-cfg-keys.all(k => ("00", "10", "01", "11").all(c =>
+  p2-mean-V(k, c, "64") < p2-mean-V(k, c, "256") and p2-mean-V(k, c, "256") < p2-mean-V(k, c, "1024")
+)))
 
 // Engineering gate quantities
 #let p2-gpu-hours = p2s1.budget.lock_elapsed_seconds / 3600.0

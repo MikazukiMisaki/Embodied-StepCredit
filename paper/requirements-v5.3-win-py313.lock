@@ -1,0 +1,10 @@
+# Complete pinned Python 3.13.7 release lock for standalone v5.3 verification
+# (includes typst==0.15.2, which embeds Typst compiler 0.15.1).
+absl-py==2.5.1
+attrs==26.1.0
+ml-collections==1.1.0
+numpy==2.5.5
+open-spiel==2.0.2
+pyyaml==6.0.4
+scipy==1.18.1
+typst==0.15.2

@@ -1,0 +1,331 @@
+{
+  "env": {
+    "cuda_initialized": false,
+    "cuda_visible_devices": "",
+    "home_free_bytes": 12872273920,
+    "numpy": "1.26.4",
+    "open_spiel": "1.6.11",
+    "prefix": "<redacted-venv>/esc-a40",
+    "python": "3.10.12"
+  },
+  "games": {
+    "liars_dice_1x6": {
+      "average_sha256": {
+        "avg_cfr_plus": "16e4fd07dc07be6d1241f6b0027dc3a72efe8d1ed0cb5469e88f69be624ffcf6",
+        "avg_mccfr_1": "03b80ae8ed06168eb8b85021ff4b1ae681d31b419219b00900441255f4533e70",
+        "avg_mccfr_2": "e9d92b6223a934bb542da90af9a8ef58fe8c7f4b20514e52a1b0647cda53da13"
+      },
+      "bytes": 1248992,
+      "cache": "p2_dev_cpu_liars_dice_1x6.npz",
+      "cache_sha256": "d3c2083bdbaada5410d3a4718928c2cab6d1394024dab2068acf5599b7dad26c",
+      "cpu_seconds": 183.679836329,
+      "layout_sha256": "985334d003db21e17014df18c7d351ce09ae47f39c986813fd4231c32ee89f18",
+      "opponents": [
+        {
+          "average": "SIMPLE",
+          "domain_seed": 4602775625242670461,
+          "family": "external_sampling_mccfr",
+          "iterations": 10000,
+          "max_illegal": 0.0,
+          "max_row_error": 4.440892098500626e-16,
+          "min_legal": 0.004166667222872751,
+          "name": "mccfr_1",
+          "seed": 32006,
+          "sha256": "9a4ac260523486172eace0b517254fac0bc16a18634f211c489867c127e5197e",
+          "smoothing": 0.05,
+          "solver_seed": 1797989780,
+          "source": "avg_mccfr_1"
+        },
+        {
+          "average": "SIMPLE",
+          "domain_seed": 10825169286624357269,
+          "family": "external_sampling_mccfr",
+          "iterations": 10000,
+          "max_illegal": 0.0,
+          "max_row_error": 5.551115123125783e-16,
+          "min_legal": 0.004166667208904106,
+          "name": "mccfr_2",
+          "seed": 32007,
+          "sha256": "c7e3c49fdb396aadafe8196ed3d0a887f2e9bb8679d45018d8cc5d8092259511",
+          "smoothing": 0.05,
+          "solver_seed": 1462509520,
+          "source": "avg_mccfr_2"
+        },
+        {
+          "domain_seed": 13681800274206562652,
+          "family": "cfr_plus",
+          "iterations": 1000,
+          "max_illegal": 0.0,
+          "max_row_error": 5.551115123125783e-16,
+          "min_legal": 0.004166666671683248,
+          "name": "cfr_plus_tau_0.6",
+          "seed": 32008,
+          "sha256": "7bffe777379617a7419f4ae4df8d303a3881da7ae25d327a4ebe0ba876667f38",
+          "smoothing": 0.05,
+          "source": "avg_cfr_plus",
+          "tau": 0.6
+        },
+        {
+          "domain_seed": 8213617505674780342,
+          "family": "cfr_plus",
+          "iterations": 1000,
+          "max_illegal": 0.0,
+          "max_row_error": 4.440892098500626e-16,
+          "min_legal": 0.004254060613156901,
+          "name": "cfr_plus_tau_1.8",
+          "seed": 32009,
+          "sha256": "1fbcd39da30f0d2a317d31390f4f46fd4ab84e49939e8bd844ca325a8d9379bb",
+          "smoothing": 0.05,
+          "source": "avg_cfr_plus",
+          "tau": 1.8
+        },
+        {
+          "domain_seed": 17469859713519069588,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.045091553063364556,
+          "name": "conservative_bid",
+          "preference_odds": 12.213259306118752,
+          "seed": 32010,
+          "sha256": "4eabe368446e9b698c576e25b27b7a1c78b1bc8f588300c141eb4421ab30b051",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 542314216225085253,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 4.440892098500626e-16,
+          "min_legal": 0.04289042533843179,
+          "name": "jump_bid",
+          "preference_odds": 13.532742496731828,
+          "seed": 32011,
+          "sha256": "793ad3dc396d96c90340003e2d71d77b78ae699583bd138056d84f7ab0caf162",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 16777803071770429675,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 4.440892098500626e-16,
+          "min_legal": 0.040498903734997455,
+          "name": "early_challenge",
+          "preference_odds": 15.14757792682337,
+          "seed": 32012,
+          "sha256": "4949b7baf5e499f68c98524417ebd3859d0bd84ff0e14b94e30069a1190e00c2",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 10014658133571176114,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.04632812039427135,
+          "name": "late_challenge",
+          "preference_odds": 11.532429885784495,
+          "seed": 32013,
+          "sha256": "f7b73fefdbd1b956df60afeee63f3adf587abb807b544a6a9dda98ad5fc33bc9",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 2300934943592422631,
+          "family": "uniform",
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.08333333333333333,
+          "name": "uniform",
+          "public_control": true,
+          "seed": 32014,
+          "sha256": "5f669da60bdb3ae76911e2e621912266544399626a1844ac30a348b0581f225f",
+          "smoothing": 0.0
+        }
+      ],
+      "params": {
+        "bidding_rule": "reset-face",
+        "dice_sides": 6,
+        "numdice": 1,
+        "players": 2
+      },
+      "shape": [
+        24576,
+        13
+      ],
+      "wall_seconds": 183.69033159688115
+    },
+    "univ_6r2s": {
+      "average_sha256": {
+        "avg_cfr_plus": "60f7e782044e74b9419c415081161c378c231db90751b2e317bba8781b162e4a",
+        "avg_mccfr_1": "29d68756016d0fc58cc583273fe37cc52a505ab2798fc0ea82ece4825b6a5623",
+        "avg_mccfr_2": "a07a27bbf648c4d5ae0c527e5eb0911a80e2f87b6f49198d93b2600361d6784f"
+      },
+      "bytes": 221332,
+      "cache": "p2_dev_cpu_univ_6r2s.npz",
+      "cache_sha256": "c9719452d96aa71cd19faa542874f2c2f3812989f9dc26378d0a0787e5af2a8a",
+      "cpu_seconds": 182.449142321,
+      "layout_sha256": "28daaaffcab82dbfdde5572ba100db6466b5eb87911479dfd990798cc8589141",
+      "opponents": [
+        {
+          "average": "SIMPLE",
+          "domain_seed": 18340631823849291012,
+          "family": "external_sampling_mccfr",
+          "iterations": 10000,
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.01666666779225908,
+          "name": "mccfr_1",
+          "seed": 32006,
+          "sha256": "908a7c5bdfa790bc1b66246e9a8500b0757e8db4867f59d027a887f479631bf9",
+          "smoothing": 0.05,
+          "solver_seed": 231801849,
+          "source": "avg_mccfr_1"
+        },
+        {
+          "average": "SIMPLE",
+          "domain_seed": 14843262592574886031,
+          "family": "external_sampling_mccfr",
+          "iterations": 10000,
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.016666667805755393,
+          "name": "mccfr_2",
+          "seed": 32007,
+          "sha256": "dfcaa1335c79faf4e8436cfd2ea2cdfa2958e765261c9eca400c3cd9eb334da2",
+          "smoothing": 0.05,
+          "solver_seed": 1983957488,
+          "source": "avg_mccfr_2"
+        },
+        {
+          "domain_seed": 1146641257404335502,
+          "family": "cfr_plus",
+          "iterations": 1000,
+          "max_illegal": 0.0,
+          "max_row_error": 3.3306690738754696e-16,
+          "min_legal": 0.01666666666980458,
+          "name": "cfr_plus_tau_0.6",
+          "seed": 32008,
+          "sha256": "7b9c4b32c5bcdd56f6589da1d3b4af6f151215efbcc95817a9ea93f3e2199c24",
+          "smoothing": 0.05,
+          "source": "avg_cfr_plus",
+          "tau": 0.6
+        },
+        {
+          "domain_seed": 2434729348729417482,
+          "family": "cfr_plus",
+          "iterations": 1000,
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.01679002385191393,
+          "name": "cfr_plus_tau_1.8",
+          "seed": 32009,
+          "sha256": "8455acdede40cc0391e1839fceaa908f8b38cb070e1a3010aa259dcaa8cb2df9",
+          "smoothing": 0.05,
+          "source": "avg_cfr_plus",
+          "tau": 1.8
+        },
+        {
+          "domain_seed": 6178899625761742444,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 0.0,
+          "min_legal": 0.08928913040085884,
+          "name": "slow_play_pair",
+          "preference_odds": 11.081351845582184,
+          "seed": 32010,
+          "sha256": "afb37a5f7836afee22f25175d615f08ff92a82f8ba6b0986e718cffd9d480476",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 5947044677697299589,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 0.0,
+          "min_legal": 0.08660051197372401,
+          "name": "polarized",
+          "preference_odds": 11.584266614095808,
+          "seed": 32011,
+          "sha256": "b7249455381fd59a561236a7b2ad383600833a64a41e2d4f6ff3b2989e01aa73",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 8221790066850140597,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 2.220446049250313e-16,
+          "min_legal": 0.07049002134392174,
+          "name": "call_biased",
+          "preference_odds": 15.650330524668233,
+          "seed": 32012,
+          "sha256": "aa6a76d0d1d9f301a9445b4ba092a8364c9e6b368a5c5a8db5f4562f495b2fd1",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 7275526566913562693,
+          "family": "rule",
+          "max_illegal": 0.0,
+          "max_row_error": 0.0,
+          "min_legal": 0.08914423371791928,
+          "name": "tempo",
+          "preference_odds": 11.107503999523136,
+          "seed": 32013,
+          "sha256": "ac7bb9a13cb2c1cdffdbfa1c6b1ea70daaa63e3b16ed6dbd8ddb1f77b8005e97",
+          "smoothing": 0.05
+        },
+        {
+          "domain_seed": 15760229500173269894,
+          "family": "uniform",
+          "max_illegal": 0.0,
+          "max_row_error": 0.0,
+          "min_legal": 0.3333333333333333,
+          "name": "uniform",
+          "public_control": true,
+          "seed": 32014,
+          "sha256": "36a6d492becc7733f090dd4fd84f31758a91414bb64a46314141ae2abb6e1184",
+          "smoothing": 0.0
+        }
+      ],
+      "params": {
+        "betting": "limit",
+        "blind": "1 1",
+        "firstPlayer": "1 1",
+        "maxRaises": "2 2",
+        "numBoardCards": "0 1",
+        "numHoleCards": 1,
+        "numPlayers": 2,
+        "numRanks": 6,
+        "numRounds": 2,
+        "numSuits": 2,
+        "raiseSize": "2 4",
+        "stack": "100 100"
+      },
+      "shape": [
+        4032,
+        3
+      ],
+      "wall_seconds": 182.50657352991402
+    }
+  },
+  "gpu_used": false,
+  "public_redaction": {
+    "derived_from_role": "p2_dev_cpu_opponents",
+    "removed_fields": [
+      "source_sha256"
+    ],
+    "replaced_fields": {
+      "env.prefix": "<redacted-venv>/esc-a40"
+    },
+    "scientific_payload_modified": false
+  },
+  "reserved_nfsp_seeds": [
+    32001,
+    32002,
+    32003,
+    32004,
+    32005
+  ],
+  "sealed_opponents_touched": false,
+  "split": "dev",
+  "stage": "P2_DEV_CPU_OPPONENTS",
+  "status": "DEVELOPMENT_ONLY",
+  "table_encoding": "CompiledTree row order, C-order little-endian float64",
+  "wall_seconds": 183.7576964236796
+}

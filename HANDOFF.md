@@ -43,6 +43,27 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-18 · 完成 Step 4 全部 4 项阻断有界返修与漏引补齐，进入预印本封箱待签状态（0 GPU、0 SSH，-Claude）
+
+- 严格按 [docs/v53-step4-final-review.md](docs/v53-step4-final-review.md) 完成唯一一次有界返修，全程 0 GPU、0 SSH，冻结 `v5` / `v5.1` / `v5.2` 制品、原始 P2 收据、历史锁文件与封存测试面板零触碰：
+  1. **阻断 1（独立环境锁与干净环境复现）：** 保留历史 `paper/requirements-win-py313.lock` 不动，新增完整版 [paper/requirements-v5.3-win-py313.lock](paper/requirements-v5.3-win-py313.lock)（含 `typst==0.15.2`）；[scripts/verify_v5_3_paper.py](scripts/verify_v5_3_paper.py) 改为直接导入当前环境 `typst==0.15.2`（移除 `LOCALAPPDATA/uv/cache` 回退）。实测在全新临时目录解包并用独立 Python 3.13.7 虚拟环境（仅装 8 个锁定包、`PYTHONNOUSERSITE=1`、清空 `PYTHONPATH`、置空 `LOCALAPPDATA`）连续跑通全部 3 项公开只读校验并逐字节重建 PDF 与收据。
+  2. **阻断 2（脱敏公开收据与干净公开包）：** 新增内部生成与全字段等价校验脚本 [scripts/prepare_v5_3_public_receipts.py](scripts/prepare_v5_3_public_receipts.py)（不入公开包），生成 3 份脱敏派生公开 P2 收据（`results/p2_stage0_preflight_2026-12-15_public.json` `a33f3a9d…`、`results/p2_stage1_formal_724dd77_public.json` `00f9c3ca…`、`results/p2_dev_cpu_opponents_2026-12-15_public.json` `334cf9ff…`），逐字段记录红线脱敏清单并程序验证 100% 科学数值与原收据一致；新增发布专用 [paper/PUBLIC_README_v5.3.md](paper/PUBLIC_README_v5.3.md)（入包根目录 `README.md`）与两份独立公开核验器 [scripts/verify_v5_3_stage0_public.py](scripts/verify_v5_3_stage0_public.py)、[scripts/verify_v5_3_cpu_pool_public.py](scripts/verify_v5_3_cpu_pool_public.py)；重构 [scripts/package_v5_3_paper.py](scripts/package_v5_3_paper.py) 彻底剔除内部运维文档、主机/账户路径、GPU UUID、无关项目名及旧全库发现命令，明确区分 SHA-256 完整性校验和与数字签名。
+  3. **阻断 3（数学措辞、核验边界、漏引补齐与排版抛光）：** 修复 [paper/manuscript-v5.3.typ](paper/manuscript-v5.3.typ) 全部 5 处 `$H/I$` 分式为 `$H$ or $I$`（同步更新 [paper/arxiv-abstract-v5.3.txt](paper/arxiv-abstract-v5.3.txt)，`1,889 <= 1,920` 纯 ASCII 字符）；两份摘要均明确“非联合三格抽样回报向量与推荐具有相同联合分布”；统一 §6.2 与 §4.7（三规则 + 一 CFR+）；在 [paper/v53-data.typ](paper/v53-data.typ) 与 `verify_v5_3_paper.py` 双向断言 16 条三档预算均值路径单调性，并在 Appendix E.1/Table E.1/Table E.2 如实界定收据级复算与 CSV 分工；新增 [paper/v53-related.bib](paper/v53-related.bib) 补齐 `LAMIR`（Kubíček & Lisý, 2026）与 `NashDreamer`（Holeček & Lisý, 2026）边界（Table 1、§6.1、References）；表格 `tab()` 启用 `table.header(repeat: true)` 并将 Table 8/9/14/17/C.1/C.4 与题注锁定同页（全稿 32 页，0 告警，6 嵌入字体，一级标题正上距最小 `16.41 pt`，逐页隐私与符号扫描零泄漏、零残余 `H/I`）。
+  4. **阻断 4（双盘环境清单缺损勘误）：** 保留双盘原始清单与文件不动，出具内部勘误 [docs/p2-server-closure-2026-12-18-errata.md](docs/p2-server-closure-2026-12-18-errata.md)，更正“缺失项：无”为 `20/23` 完整保留、`esc_a40_env/{env_manifest.json,pip_freeze.txt,pyvenv.cfg}` 双盘零字节缺损，并明确 Linux 版本信息派生自现存收据、不包含复训环境还原承诺。
+- **新交付制品与 SHA-256（已补齐首页作者署名与 PDF 元数据 `Zening Li`）：**
+  - [paper/manuscript-v5.3-2026-12-18.pdf](paper/manuscript-v5.3-2026-12-18.pdf)（32 页）：`152a3e83ebe1bfe148af7f302ff6488fa7bd836d8e7e245c282ca9384aa02ed3`
+  - [results/paper_v5_3_2026-12-18.json](results/paper_v5_3_2026-12-18.json)：`0969f8704562891ecd49e4998c422bbfedadc9df6d0aec94b3adb44048cb8e19`
+  - [paper/leduc-development-2026-12-18-v5.3.zip](paper/leduc-development-2026-12-18-v5.3.zip)（58 干净文件 + `SHA256SUMS`，`8,651,196 B`）：`c68133b8bd952797ab06f16a0f5b34ea816d32b043cae040429294d88970a717`（校验和旁签 `.zip.sha256` 同步）
+- **核验结果（9/9 全过 + 独立干净虚拟环境全过）：** `prepare_v5_3_public_receipts.py`、`verify_v5_3_paper.py`、`verify_v5_3_stage0_public.py`、`verify_v5_3_cpu_pool_public.py`、`package_v5_3_paper.py`、`verify_v5_2_paper.py`（30 页）、`verify_v5_1_paper.py`（27 页）、`verify_p2_stage0.py`、`verify_p2_cpu_pool.py` 全部 `exit=0`。
+- **遗留与下一步（`[TODO]`）：** 上传 arXiv `cs.GT` 前由人类作者确认许可协议、公开归档托管链接与按需 AI 披露，并仅通过干净的新 Release 附件分发本次 `c68133b8…` 包；完成后即可封箱切回新研究主线。
+
+### 2026-12-18 · Astra Step 4 终审 cdcdf6a，暂缓外发，限一次返修
+
+- [终审记录与验收条件](docs/v53-step4-final-review.md)。本机 0 GPU、0 SSH，未运行封存入口。仓库六项只读核验全过，32 页逐页目检，Table 18 与 D.5a/b 共 84 个数、E.2 六个哈希均匹配。P2 止损成立，Stage 2 与遮蔽诊断继续关闭，附录 E 未执行。
+- 全新 Python 3.13.7 环境只装包内锁定依赖、屏蔽用户缓存后，论文核验缺 Typst，单独装入 `typst==0.15.2` 后重建字节一致。候选 ZIP 含运维标识和旧版全库发现命令。正文五处将 H 或 I 排为分式，E.1 仍夸大摘要覆盖范围与 R/V 复算能力。当前 PDF 和 ZIP 均不放行。
+- 更正上一条归档现状。双盘各 20/23 项与原清单相符。两边的 `env_manifest.json`、`pip_freeze.txt`、`pyvenv.cfg` 现均为零字节，原因未明。账本、NFSP 文件、策略表和 CPU 缓存通过。保留原清单，只接受原哈希匹配的恢复件。无法恢复则出具缺失勘误，限于收据级复算。
+- 下一步由 Nanami 完成一次有界返修，核署名、来源、许可和工具披露，Astra 复验后再决定 Step 5。仍有阻断项则内部封箱。未修改候选件、备份或冻结版本。
+
 ### 2026-12-18 · 完成 Step 1 服务器保全清理、Step 2 v5.3 全部 8 项 P0 勘误与 Step 3 独立复现包（0 GPU，-Nanami）
 
 - 严格按 [v5.2 复审与封箱路线图](docs/v52-review-and-closure-plan.md)（`51e0c6c`）完成 Step 1–3，全程 0 GPU，保持冻结 `v5` / `v5.1` / `v5.2` 制品与封存面板零改动：
