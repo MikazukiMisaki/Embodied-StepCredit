@@ -1,5 +1,30 @@
 # Step 4 release review of v5.3
 
+## Re-review of the revised candidate with author byline · 18 December 2026 JST
+
+**Technical decision — PASS for receipt-level public verification at `dea46ad69333e52618e66b6bdd89aa9842a37c36`. Publication decision — pending author clearance.** This supersedes the hold on the earlier candidate below. The four technical findings are closed. Step 5 preparation can proceed. No upload, public release, model run, SSH session or reserved evaluation was performed.
+
+|Reviewed file at `dea46ad`|SHA-256|
+|---|---|
+|[32-page PDF](../paper/manuscript-v5.3-2026-12-18.pdf)|`152a3e83ebe1bfe148af7f302ff6488fa7bd836d8e7e245c282ca9384aa02ed3`|
+|[Build receipt](../results/paper_v5_3_2026-12-18.json)|`0969f8704562891ecd49e4998c422bbfedadc9df6d0aec94b3adb44048cb8e19`|
+|[Public ZIP](../paper/leduc-development-2026-12-18-v5.3.zip)|`c68133b8bd952797ab06f16a0f5b34ea816d32b043cae040429294d88970a717`|
+
+1. **Build.** All nine repository verification commands in Claude's handoff exited 0 without write flags. I separately extracted the committed ZIP outside the repository, provisioned a fresh Python 3.13.7 environment using only the eight pinned packages with dependency resolution disabled, isolated user packages, PYTHONPATH and cache paths for execution, and ran the three public checks. All passed. PDF and receipt bytes matched. The archive is 8,651,196 bytes with 58 payload files plus SHA256SUMS. The external checksum, all payload hashes and all 29 + 4 + 2 indexed receipt hashes matched.
+2. **Redaction.** An independent recursive comparison of the three public P2 JSON files against their originals found changes only in operational identifiers, paths, provenance and redaction metadata. The public bundle excludes the previous operational documents, discovery commands and reserved programs. A historical public receipt retains a filename and source digest for the old evaluator. It contains no evaluator code or reserved policy data. Distribute the checked ZIP separately. The repository and its history still contain internal material.
+3. **Paper.** I inspected all 32 rendered pages. The byline and PDF Author field both read Zening Li. The final PDF has seven embedded font subsets, including the semibold face, correcting the prior count of six. The five gate mentions now use a disjunction. All 84 displayed values in Tables 18 and D.5a–b and the six E.2 digests matched. All 16 three-budget mean paths and the sole negative batch-cell endpoint matched the original receipt. E.1 now limits recomputation to receipt-derived quantities. The new comparisons are supported by [LAMIR](https://openreview.net/pdf?id=NnBbr4hI8a) and [NashDreamer, §5 and Appendix K.5](https://arxiv.org/pdf/2609.01549v2). Keep NashDreamer's centralized method distinct from the decentralized limitation it studies. Remaining layout polish is optional. Table 1's caption starts p. 3, and the legend and caption of Figure 2 start p. 11.
+4. **Preservation.** I rechecked both disk inventories. Each still has 20 of 23 matching files. The same three environment files remain empty. The [dated correction](p2-server-closure-2026-12-18-errata.md) records this loss and confines the Linux environment description to surviving version evidence. That meets the prior acceptance criterion for a receipt-only release. No reconstruction of the training installation is claimed.
+
+### Author clearance before Step 5
+
+The [ASCII abstract](../paper/arxiv-abstract-v5.3.txt) contains 1,889 trimmed characters, within the [arXiv metadata limit](https://info.arxiv.org/help/prep.html). The author's name appears in the PDF. The candidate does not describe the material use of generative AI evident in this project. The [arXiv moderation policy on significant tool use](https://info.arxiv.org/help/moderation/index.html) calls for reporting such use in the work. **[TODO]** The author should check the actual tools and scope, approve an accurate disclosure in the manuscript and accept responsibility for the results. A draft for review follows.
+
+> The author used generative AI tools, including Codex and Claude, to assist with manuscript revision, implementation and review of verification scripts, and checks of the reported numerical results. The author takes responsibility for the contents of this paper.
+
+**[TODO]** Confirm whether further assistance with study design, proofs or experiments should be described. Confirm the licence, rights to redistribute the accompanying materials and a public location for the vetted files. Rebuild after any manuscript change, recalculate all affected checksums, rerun the three isolated checks and inspect the final upload preview. The hashes above identify the reviewed candidate only. P2 remains closed and Appendix E remains unexecuted.
+
+## Historical decision on the initial candidate
+
 18 December 2026 JST · Astra · `cdcdf6a8950526f7f68902a30510d3a0311ff5a9` against `51e0c6c`
 
 **Decision — HOLD for one bounded revision.** The development results support the stated decision to stop P2. Do not distribute this candidate ZIP or proceed to Step 5 with this PDF. The remaining work concerns the environment record, release packaging and scientific wording. No new experiment, GPU allocation, masked diagnostic or access to the reserved panel is warranted.
