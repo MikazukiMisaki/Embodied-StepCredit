@@ -5,7 +5,7 @@
   "inputs_sha256_lf": {
     "paper/PUBLIC_README_v5.3.md": "a82606f3d897c3bd97fb04b60c0dcbb6e5890378bc04b254c150940b3a148a5e",
     "paper/arxiv-abstract-v5.3.txt": "ac202c32926e152d63fb0d2336e9f97c69b26187ae7cb2134d99e0d183dda523",
-    "paper/manuscript-v5.3.typ": "32b9aca02bb3d94dd4231e05b6ecb4996716664718fe99c2c7a86e188ec578cc",
+    "paper/manuscript-v5.3.typ": "06509b2b104e167ddf317e3db579136ce8722890292d4b6ae26d3524ccbd4202",
     "paper/requirements-v5.3-win-py313.lock": "a6af7dd4afa2842c5baafc2eba8a7da3117873a1a8d56bc0bcae3f29b7b988a9",
     "paper/v52-related.bib": "acb8163e56fed214a89b644cd9b5d585e73bceec2ca7a3a3ec62d223b3660b00",
     "paper/v53-data.typ": "2c73370dca93ae8546ea6ac8c24bc348e09f37c03107acd6d70157aaca571466",
@@ -23,7 +23,7 @@
   "p2_recorded_cpu_seconds": 9046.00584335,
   "pages": 32,
   "pdf": "manuscript-v5.3-2026-12-18.pdf",
-  "pdf_sha256": "152a3e83ebe1bfe148af7f302ff6488fa7bd836d8e7e245c282ca9384aa02ed3",
+  "pdf_sha256": "2544df1fbe9462e60f48720f9e408983c1571d8dfba3d27bbfb29395aa0a1bbb",
   "sealed_opponents_touched": false,
   "section_pages": {
     "1": 1,
@@ -35,9 +35,9 @@
     "A": 21,
     "B": 24,
     "C": 25,
-    "D": 28,
+    "D": 29,
     "E": 31,
-    "References": 19
+    "References": 20
   },
   "status": "DEVELOPMENT_ONLY",
   "timestamp": 1797552000,

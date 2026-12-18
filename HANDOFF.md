@@ -43,6 +43,19 @@ git status --short --branch
 
 ## 工作记录
 
+### 2026-12-18 · 补入生成式 AI 使用披露、重建 v5.3 制品与独立复现包并推送封箱（0 GPU、0 SSH，-Claude）
+
+- 响应 [docs/v53-step4-final-review.md](docs/v53-step4-final-review.md) 中唯一剩余的外发关卡，经作者确认后在 [paper/manuscript-v5.3.typ](paper/manuscript-v5.3.typ) 结论段（`== Conclusion`）末尾、`#marker("References")` 之前补入 `*Disclosure of Generative AI Use.*` 段落，如实披露 OpenAI Codex/GPT、Anthropic Claude、Google Gemini 与 xAI Grok 在研究设计完善、证明起草与核对、文献比较、实验与校验脚本实现复核、数值检查及稿件起草修订中的辅助范围，并明确由作者全程主导审核并对论文内容负全责。全程 0 GPU、0 SSH，冻结 `v5` / `v5.1` / `v5.2` 制品、原始 P2 收据与封存测试面板零触碰。
+- **重建制品与最新 SHA-256（仍为 32 页、0 Typst 告警，首页与 PDF `/Author` 保持 `Zening Li`，分页 `1:1, 2:3, 3:4, 4:8, 5:14, 6:17, References:20, A:21, B:24, C:25, D:29, E:31`）：**
+  - [paper/manuscript-v5.3.typ](paper/manuscript-v5.3.typ)（LF 规范化）：`06509b2b104e167ddf317e3db579136ce8722890292d4b6ae26d3524ccbd4202`
+  - [paper/manuscript-v5.3-2026-12-18.pdf](paper/manuscript-v5.3-2026-12-18.pdf)（32 页）：`2544df1fbe9462e60f48720f9e408983c1571d8dfba3d27bbfb29395aa0a1bbb`
+  - [results/paper_v5_3_2026-12-18.json](results/paper_v5_3_2026-12-18.json)：`fabf35647eca230becec5b3fcd79fc1f3b57c8f1327933c8a4d9f0efcb6eed43`
+  - [paper/leduc-development-2026-12-18-v5.3.zip](paper/leduc-development-2026-12-18-v5.3.zip)（58 干净文件 + `SHA256SUMS`，`8,652,192 B`）：`417c7138c44f2026002d5405f0f55656bdb6ea067c52cf3115e0eb1e746d5680`（旁签 `.zip.sha256` 同步）
+- **核验结果（仓库 9/9 + 全新隔离环境 3/3 全过，均在无 `--write` 只读模式下 `exit=0`）：**
+  - 仓库 9/9：`prepare_v5_3_public_receipts.py`、`verify_v5_3_paper.py`、`verify_v5_3_stage0_public.py`、`verify_v5_3_cpu_pool_public.py`、`package_v5_3_paper.py`、`verify_v5_2_paper.py`（30 页）、`verify_v5_1_paper.py`（27 页）、`verify_p2_stage0.py`、`verify_p2_cpu_pool.py`。
+  - 全新隔离复现 3/3：将最新 ZIP 解压至仓库外临时目录，仅用 `--no-deps` 安装 `paper/requirements-v5.3-win-py313.lock` 中的 8 个锁定包（含 `typst==0.15.2`），设置 `PYTHONNOUSERSITE=1`、清空 `PYTHONPATH`、置空 `LOCALAPPDATA` 后，跑通 `verify_v5_3_paper.py`、`verify_v5_3_stage0_public.py`、`verify_v5_3_cpu_pool_public.py`，PDF 与收据逐字节一致。
+- **下一步：** 上传 arXiv `cs.GT` 前由人类作者确认许可协议、公开归档托管链接并检查最终上传预览；P2 保持关闭、附录 E 保持未执行，科研主线正式封箱，可切换下一项研究。
+
 ### 2026-12-18 · Astra 复核 Claude 的 dea46ad，Step 4 技术通过，上传待作者签核
 
 - [终审更新](docs/v53-step4-final-review.md)取代对 `cdcdf6a` 的技术暂缓。复跑仓库 9/9，通过新锁独立安装 Python 3.13.7 环境并隔离缓存复测 3/3。PDF `152a3e83…`、收据 `0969f870…`、ZIP `c68133b8…` 与提交一致。三份脱敏收据科学字段不变。只分发经核验的独立包，不公开内部仓库快照。
